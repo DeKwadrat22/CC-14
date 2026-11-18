@@ -149,7 +149,7 @@
     name: seeds-banana-name
     packetPrototype: BananaSeeds
     productPrototypes: [ FoodBanana ]
-    mutationPrototypes: [ MimanaPlants ]
+    mutationPrototypes: [ MimanaPlants, BluespaceBananaPlants ]
   - type: Plant
     lifespan: 50
     maturation: 6
@@ -558,6 +558,7 @@
     name: seeds-teaplant-name
     packetPrototype: TeaPlantSeeds
     productPrototypes: [ LeavesTea ]
+    mutationPrototypes: [ TeaAstraPlants ]
   - type: Plant
     lifespan: 75
     maturation: 5
@@ -788,6 +789,7 @@
   categories: [HideSpawnMenu]
   name: tomato killer plant
   components:
+  - type: NPCImprinted
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/tomatokiller.rsi
   - type: PlantData
@@ -1195,6 +1197,8 @@
     yield: 2
     potency: 20
     growthStages: 3
+  - type: PlantHarvest
+    harvestRepeat: Repeat
   - type: PlantGrowth
     waterConsumption: 0.4
   - type: PlantAtmospheric
@@ -1225,6 +1229,8 @@
     production: 12
     yield: 2
     potency: 20
+  - type: PlantHarvest
+    harvestRepeat: Repeat
   - type: PlantGrowth
     nutrientConsumption: 0.5
   - type: PlantAtmospheric
@@ -1631,7 +1637,7 @@
         min: 1
         max: 2
         potencyDivisor: 10
-      Omnizine: # Don't kill me
+      ApotheosoticEnzymes:
         min: 1
         max: 3
         potencyDivisor: 35
@@ -2095,6 +2101,7 @@
     name: seeds-berries-name
     packetPrototype: BerrySeeds
     productPrototypes: [ FoodBerries ]
+    mutationPrototypes: [ GlowBerryPlants ]
   - type: Plant
     lifespan: 50
     maturation: 6
@@ -2308,7 +2315,7 @@
     name: seeds-cotton-name
     packetPrototype: CottonSeeds
     productPrototypes: [ CottonBol ]
-    mutationPrototypes: [ PyrottonPlants ]
+    mutationPrototypes: [ PyrottonPlants, DurathreadPlants ]
   - type: Plant
     lifespan: 25
     maturation: 8

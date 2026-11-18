@@ -14,6 +14,12 @@
         weight: 99
       - id: MobLavalandGoliathAncient
         weight: 1
+    - id: LavalandMobBrimdemon
+      weight: 0.5
+    - id: LavalandMobBasilisk
+      weight: 0.5
+    - id: LavalandMobHivelord
+      weight: 0.5
 
 - type: entityTable
   id: LavalandLightMobs
@@ -25,6 +31,18 @@
       - id: MobWatcherLavaland
       - id: MobWatcherMagmawing
       - id: MobWatcherIcewing
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: LavalandMobAshWhelp
+        weight: 2
+      - id: LavalandMobLegionMonkey
+    - !type:GroupSelector # Claw Command - Goldgrub/Curse Blob/Gutlunch, additive light fauna
+      weight: 0.6
+      children:
+      - id: LavalandMobGoldgrub
+      - id: LavalandMobCurseBlob
+      - id: LavalandMobGutlunch
 
 - type: entity
   name: lavaland heavy mob spawner

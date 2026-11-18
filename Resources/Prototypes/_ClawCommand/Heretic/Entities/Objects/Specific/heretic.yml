@@ -64,16 +64,15 @@
   - type: Icon
     sprite: _ClawCommand/Heretic/items.rsi
     state: eldritch_flask
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        # it's a cryostasis flash filled with healing goodies what could possibly go wrong?
-        # i will certainly not abuse it as a heretic chemist
-        maxVol: 100
-        canReact: false
-        reagents:
-        - ReagentId: EldritchEssence
-          Quantity: 100
+  - type: Solution
+    solution:
+      # it's a cryostasis flash filled with healing goodies what could possibly go wrong?
+      # i will certainly not abuse it as a heretic chemist
+      maxVol: 100
+      canReact: false
+      reagents:
+      - ReagentId: EldritchEssence
+        Quantity: 50 # Claw Command - balance: was 100, a near-full heal per water tank
   - type: Tag
     tags:
     - HereticItem

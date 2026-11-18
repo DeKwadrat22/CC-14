@@ -44,6 +44,11 @@
   parent: [ GasPipeSansLayersIndestructible, StructureHealthContainer ]
   id: GasPipeSansLayers
   components:
+  - type: RCDDeconstructable # CLAW COMMAND: Added.
+    cost: 1
+    delay: 2
+    fx: EffectRCDDeconstruct2
+    rpd: true
   - type: Damageable
     damageModifierSet: SteelMod
   - type: Destructible
@@ -74,6 +79,7 @@
         Primary: Structures/Piping/Atmospherics/pipe.rsi
         Secondary: Structures/Piping/Atmospherics/pipe_alt1.rsi
         Tertiary: Structures/Piping/Atmospherics/pipe_alt2.rsi
+  - type: SandboxCopyable
 
 - type: entity
   abstract: true
@@ -336,6 +342,11 @@
     size: Small
   - type: Damageable
     damageModifierSet: SteelMod
+  - type: RCDDeconstructable # CLAW COMMAND: RPD can clear broken pipes (used to come from GasPipeSansLayers).
+    cost: 1
+    delay: 2
+    fx: EffectRCDDeconstruct2
+    rpd: true
   - type: GuideHelp
     guides:
     - Pipes

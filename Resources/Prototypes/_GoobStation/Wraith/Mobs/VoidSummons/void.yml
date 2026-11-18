@@ -1,0 +1,315 @@
+# SPDX-FileCopyrightText: 2024 Goobstation Contributors
+# SPDX-FileCopyrightText: 2025 ClawCommand Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Goobstation for ClawCommand.
+
+# This holds all mobs that can be summoned by Summon void creature action
+- type: entity
+  id: MobSkeletonCommander
+  parent: [ BaseMob, MobCombat ]
+  name: skeleton commander
+  description: A bulky skeleton here to encourage his friends.
+  components:
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+    blackboard:
+      NavClimb: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
+  - type: NpcFactionMember
+    factions:
+    - Wraith
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 4
+  - type: Vocal
+    emoteSounds: Skeleton
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _GoobStation/Wraith/Mobs/skeletoncommander.rsi
+    layers:
+      - state: skeleton_commander
+  - type: MeleeWeapon #TO DO: Increase attack range of this fella. Parity and what not.
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcSlash
+    soundHit:
+      collection: AlienClaw
+    damage:
+      types:
+        Blunt: 7
+        Slash: 5
+  - type: MobState
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 60
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: Damageable #Reduced blunt and heat damage according to code.
+    damageModifierSet: Metallic
+  - type: NoSlip
+  - type: Pullable
+  - type: ZombieImmune
+  - type: GhostTakeoverAvailable
+  - type: Rally
+    whitelist:
+      components:
+      - WraithMinion
+  - type: ActionGrant
+    actions:
+    - ActionRally
+    - ActionSummonLesserSkeleton
+  - type: Speech
+    speechVerb: Skeleton
+  - type: SkeletonAccent
+  # Fork note: no "skeleton" TypingIndicatorPrototype exists on this fork - dropped (falls back to default).
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 75 # Claw Command - nerf, was 100 (on top of Metallic resists)
+        behaviors:
+          - !type:DoActsBehavior
+            acts: [ "Destruction" ]
+          - !type:PlaySoundBehavior
+            sound:
+              path: /Audio/Effects/bone_rattle.ogg
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              MaterialBones:
+                min: 1
+                max: 1
+  - type: NightVision # Goobstation - Nigthvision
+    enabled: true
+  - type: Prying
+    pryPowered: true
+    force: true
+    speedModifier: 2.5
+
+- type: entity
+  name: Tentacle fiend
+  parent: MobCorgiNarsi
+  id: MobVoidSpiker
+  description: Standing still is probably not a good idea.
+  components:
+  - type: MindContainer
+  - type: MindExaminable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _GoobStation/Wraith/Mobs/void.rsi
+    layers:
+      - state: spiker
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: spiker
+      Dead:
+        Base: dead_spiker
+  - type: MeleeWeapon
+    altDisarm: false
+    animation: WeaponArcBite
+    soundHit:
+      collection: AlienClaw
+    damage:
+      types:
+        Slash: 4 #Very weak damage, but makes target sleep on attack. I'm not sure if our balance fits with Goon's balance, because 4 damage is pathetically weak, but this creature might be only for kidnapping.
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        reagents:
+        - ReagentId: Nocturine
+          Quantity: 100
+  - type: MeleeChemicalInjector
+    solution: melee
+    transferAmount: 2 # Claw Command - nerf, was 4 units of Nocturine per hit
+  # Fork note: TentacleHook (ranged grapple-and-reel) is cut - see port report. Kept SpikerLash/Shuffle as
+  # the Spiker's melee kit.
+  - type: SpikerLash
+  - type: SpikerShuffle
+    statusEffectsToRemove:
+    - Stun
+    # - KnockedDown #todo goob ts is no longer a statuseffect
+    - Electrocution
+    - SlowedDown
+    - Stutter
+  - type: ActionGrant
+    actions:
+    - ActionShuffle
+    - ActionLash
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: NpcFactionMember
+    factions:
+    - Wraith
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      75: Dead # Claw Command - nerf, was 100 (on top of Infernal resists)
+  - type: Grammar
+    attributes:
+      gender: male
+      proper: true
+  - type: Vocal
+    emoteSounds: UnisexArachnid
+  - type: LanguageKnowledge
+    speaks:
+    - Dog
+    understands:
+    - Dog
+    - TauCetiBasic
+  - type: NightVision # Goobstation - Nigthvision
+    enabled: true
+  - type: Prying
+    pryPowered: true
+    force: true
+    speedModifier: 2.5
+
+- type: entity
+  name: Voidhound
+  parent: MobCorgiNarsi
+  id: MobVoidHound
+  description: You probably shouldn't be staring at this thing.
+  components:
+  - type: MindContainer
+  - type: MindExaminable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _GoobStation/Wraith/Mobs/void.rsi
+    layers:
+      - state: voidHound
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: voidHound
+      Dead:
+        Base: dead_voidHound
+  - type: MeleeWeapon
+    altDisarm: false
+    animation: WeaponArcBite
+    damage:
+      types:
+        Piercing: 5 # Claw Command - nerf, was 8
+        Slash: 4 # Claw Command - nerf, was 5
+  - type: Rushdown
+  - type: Cloak
+  - type: ActionGrant
+    actions:
+    - ActionRushdown
+    - ActionCloak
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: NpcFactionMember
+    factions:
+    - Wraith
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      75: Dead # Claw Command - nerf, was 100 (on top of Infernal resists)
+  - type: Grammar
+    attributes:
+      gender: male
+      proper: true
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - VimPilot
+  - type: Vocal
+    emoteSounds: Cerberus
+  - type: LanguageKnowledge
+    speaks:
+    - Dog
+    understands:
+    - Dog
+    - TauCetiBasic
+  # Fork note: "Sprinter" component doesn't exist on this fork - dropped (it's cosmetic/minor stamina
+  # drain-while-sprinting, not load-bearing).
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 5
+  - type: NightVision # Goobstation - Nigthvision
+    enabled: true
+  - type: Prying
+    pryPowered: true
+    force: true
+    speedModifier: 2.5
+
+# Wraith variants
+
+- type: entity
+  id: MobSkeletonCommanderWraith
+  suffix: Wraith
+  parent: MobSkeletonCommander
+  components:
+  - type: WraithMinion
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+
+- type: entity
+  id: MobVoidSpikerWraith
+  suffix: Wraith
+  parent: MobVoidSpiker
+  components:
+  - type: WraithMinion
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+
+- type: entity
+  id: MobVoidHoundWraith
+  suffix: Wraith
+  parent: MobVoidHound
+  components:
+  - type: WraithMinion
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8

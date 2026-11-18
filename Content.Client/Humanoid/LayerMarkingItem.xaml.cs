@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.Clickable; // Claw Command
 using Content.Client.Guidebook.Controls;
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
@@ -11,6 +12,10 @@ using Robust.Client.UserInterface;
 using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement; // Claw Command
+using Robust.Shared.Graphics.RSI; // Claw Command
+using Robust.Shared.Serialization.TypeSerializers.Implementations; // Claw Command
 
 namespace Content.Client.Humanoid;
 
@@ -18,6 +23,8 @@ namespace Content.Client.Humanoid;
 public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
 {
     [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IResourceCache _resourceCache = default!; // Claw Command
+    [Dependency] private IClickMapManager _clickMap = default!; // Claw Command
 
     private readonly SpriteSystem _sprite;
 
@@ -105,8 +112,56 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
 
     private void UpdateData()
     {
-        MarkingTexture.Textures = _markingPrototype.Sprites.Select(layer => _sprite.Frame0(layer)).ToList();
+        // Claw Command - markings like tails are blank facing south, so show the first direction that has pixels.
+        var direction = GetIconDirection();
+        var textures = _markingPrototype.Sprites
+            .Select(l => _sprite.GetState(l.Sprite) is var state && state.RsiDirections != RsiDirectionType.Dir1
+                ? state.GetFrame(direction, 0)
+                : state.Frame0)
+            .ToList();
+
+        MarkingTexture.Textures = textures;
         SelectButton.Text = Loc.GetString($"marking-{_markingPrototype.ID}");
+    }
+
+    // Claw Command
+    private static readonly RsiDirection[] IconDirections =
+        [RsiDirection.South, RsiDirection.North, RsiDirection.East, RsiDirection.West];
+
+    // Claw Command
+    private RsiDirection GetIconDirection()
+    {
+        foreach (var direction in IconDirections)
+        {
+            foreach (var layer in _markingPrototype.Sprites)
+            {
+                if (HasVisiblePixels(layer.Sprite, direction))
+                    return direction;
+            }
+        }
+
+        return RsiDirection.South;
+    }
+
+    // Claw Command - samples the click map, which spans ClickRadius (2) pixels around each sample point.
+    private bool HasVisiblePixels(SpriteSpecifier.Rsi sprite, RsiDirection direction)
+    {
+        if (!_resourceCache.TryGetResource(SpriteSpecifierSerializer.TextureRoot / sprite.RsiPath, out RSIResource? resource)
+            || !resource.RSI.TryGetState(sprite.RsiState, out var state)
+            || state.RsiDirections == RsiDirectionType.Dir1 && direction != RsiDirection.South)
+            return false;
+
+        var size = resource.RSI.Size;
+        for (var x = 2; x < size.X + 2; x += 5)
+        {
+            for (var y = 2; y < size.Y + 2; y += 5)
+            {
+                if (_clickMap.IsOccluding(resource.RSI, sprite.RsiState, direction, 0, new Vector2i(x, y)))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private void UpdateSelection()
@@ -133,7 +188,7 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
         if (_markingsModel.GetMarking(_organ, _layer, _markingPrototype.ID) is { } marking &&
             _colorSliders is { } sliders)
         {
-            for (var i = 0; i < _markingPrototype.Sprites.Count; i++)
+            for (var i = 0; i < _markingPrototype.GetColorCount(); i++)
             {
                 if (sliders[i].Color != marking.MarkingColors[i])
                     sliders[i].Color = marking.MarkingColors[i];
@@ -175,40 +230,36 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
         if (_markingsModel.GetMarking(_organ, _layer, _markingPrototype.ID) is not { } marking)
             return;
 
+        PopulateColorChannelsForLayers(marking);
+    }
+
+    /// <summary>
+    ///     Adds color sliders for each layer of this marking.
+    /// </summary>
+    private void PopulateColorChannelsForLayers(Marking marking)
+    {
         _colorSliders = new();
 
         for (var i = 0; i < _markingPrototype.Sprites.Count; i++)
         {
-            var container = new BoxContainer()
-            {
-                Orientation = LayoutOrientation.Vertical,
-                HorizontalExpand = true,
-            };
-
-            ColorsContainer.AddChild(container);
-
-            var selector = new ColorSelectorSliders();
-            selector.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
-
-            var label = _markingPrototype.Sprites[i] switch
-            {
-                SpriteSpecifier.Rsi rsi => Loc.GetString($"marking-{_markingPrototype.ID}-{rsi.RsiState}"),
-                SpriteSpecifier.Texture texture => Loc.GetString($"marking-{_markingPrototype.ID}-{texture.TexturePath.Filename}"),
-                _ => throw new InvalidOperationException("SpriteSpecifier not of known type"),
-            };
-
-            container.AddChild(new Label { Text = label });
-            container.AddChild(selector);
-
-            selector.Color = marking.MarkingColors[i];
-
-            _colorSliders.Add(selector);
-
+            var layer = _markingPrototype.Sprites[i];
+            var labelText = layer.GetLayerName(_markingPrototype.ID);
             var colorIndex = i;
-            selector.OnColorChanged += _ =>
+            var colorChannel = new LayerMarkingColorChannel();
+            colorChannel.SetLayerText(labelText);
+            colorChannel.SetColor(marking.MarkingColors[i]);
+            colorChannel.Visible = !layer.ForcedColoring; // may be iffy to keep invisible sliders, but whatever
+            colorChannel.OnColorChanged += _ =>
             {
-                _markingsModel.TrySetMarkingColor(_organ, _layer, _markingPrototype.ID, colorIndex, selector.Color);
+                _markingsModel.TrySetMarkingColor(_organ,
+                    _layer,
+                    _markingPrototype.ID,
+                    colorIndex,
+                    colorChannel.LayerColor);
             };
+
+            ColorsContainer.AddChild(colorChannel);
+            _colorSliders.Add(colorChannel.ColorSliders);
         }
     }
 

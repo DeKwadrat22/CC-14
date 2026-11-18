@@ -1,3 +1,9 @@
+# Experimental discipline - tech-tree layout
+#
+# Y axis: themed row clustering inside the Experimental band (rows 10-13)
+#   Rows 10-11  Robotics, anomalies, archeology, and utility
+#   Rows 12-13  Artifact manipulation, psionics, and vision technology
+
 # Tier 1
 
 - type: technology
@@ -9,6 +15,7 @@
   discipline: Experimental
   tier: 1
   cost: 5000
+  position: 0,10
   recipeUnlocks:
   - ProximitySensor
 
@@ -21,6 +28,7 @@
   discipline: Experimental
   tier: 1
   cost: 5000
+  position: 1,10
   recipeUnlocks:
   - AnomalyScanner
   - AnomalyLocator
@@ -37,6 +45,7 @@
   discipline: Experimental
   tier: 1
   cost: 5000
+  position: 2,10
   recipeUnlocks:
   - NodeScanner
   - AnalysisComputerCircuitboard
@@ -51,6 +60,7 @@
   discipline: Experimental
   tier: 1
   cost: 5000
+  position: 0,11
   recipeUnlocks:
   - TechDiskComputerCircuitboard
 
@@ -63,6 +73,7 @@
   discipline: Experimental
   tier: 1
   cost: 7500
+  position: 1,11
   recipeUnlocks:
   - ClothingShoesBootsMagSci
   - ClothingShoesBootsMoon
@@ -76,6 +87,7 @@
   discipline: Experimental
   tier: 1
   cost: 10000
+  position: 2,11
   recipeUnlocks:
   - WeaponGauntletGorilla
 
@@ -90,8 +102,11 @@
   discipline: Experimental
   tier: 2
   cost: 5000
+  position: 4,12
   recipeUnlocks:
   - ArtifactCrusherMachineCircuitboard
+  technologyPrerequisites:
+  - BasicAnomalousResearch
 
 - type: technology
   id: AdvancedAnomalyResearch
@@ -102,6 +117,7 @@
   discipline: Experimental
   tier: 2
   cost: 10000
+  position: 4,10
   recipeUnlocks:
   - WeaponPistolCHIMP
   - AnomalySynchronizerCircuitboard
@@ -118,9 +134,13 @@
   discipline: Experimental
   tier: 2
   cost: 7500
+  position: 4,11
   recipeUnlocks:
   - WeaponParticleDecelerator
   - HoloprojectorField
+  technologyPrerequisites:
+  - MagnetsTech
+  - PowerGeneration
 
 - type: technology
   id: GravityManipulation
@@ -131,9 +151,12 @@
   discipline: Experimental
   tier: 2
   cost: 10000
+  position: 5,11
   recipeUnlocks:
     - WeaponForceGun
     - WeaponTetherGun
+  technologyPrerequisites:
+  - MagnetsTech
 
 # Tier 3
 
@@ -146,8 +169,11 @@
   discipline: Experimental
   tier: 3
   cost: 10000
+  position: 7,10
   recipeUnlocks:
   - DeviceQuantumSpinInverter
+  technologyPrerequisites:
+  - BluespaceTimeManipulation
 
 - type: technology
   id: BluespaceTimeManipulation
@@ -158,8 +184,12 @@
   discipline: Experimental
   tier: 3
   cost: 10000
+  position: 7,11
   recipeUnlocks:
   - DeviceDesynchronizer
+  technologyPrerequisites:
+  - GravityManipulation
+  - AdvancedAnomalyResearch
 
 - type: technology
   id: TeleSci
@@ -170,7 +200,26 @@
   discipline: Experimental
   tier: 3
   cost: 10000
+  position: 7,12
   recipeUnlocks:
   - StationTeleportersControlCircuitboard
   - StationTeleporterMachineCircuitboard
   - TeleporterChipBlank
+  technologyPrerequisites:
+  - BluespaceTimeManipulation
+
+- type: technology
+  id: NightVisionTech
+  name: research-technology-night-vision
+  icon:
+    sprite: _ClawCommand/Clothing/Eyes/Goggles/nightvision.rsi
+    state: icon
+  discipline: Experimental
+  tier: 3
+  cost: 10000
+  recipeUnlocks:
+  - ClothingEyesNightVisionGoggles
+  - ClothingEyesNightVisionSecurityGoggles
+  - ClothingEyesNightVisionMedicalGoggles
+  - ClothingEyesNightVisionDiagnosticGoggles
+  position: 7,13

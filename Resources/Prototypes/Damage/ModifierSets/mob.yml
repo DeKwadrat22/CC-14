@@ -74,3 +74,42 @@
   id: ManifestedSpirit
   coefficients:
     Holy: 2
+
+- type: damageModifierSet
+  id: AdvancedSpirit
+  coefficients:
+    Blunt: 0.0
+    Slash: 0.0
+    Piercing: 0.0
+    Shock: 0.0
+    Cold: 0.0
+    Poison: 0.0
+    Radiation: 0.0
+    Cellular: 0.0
+    Heat: 0.0
+    Caustic: 0.0
+    Holy: 2.0
+
+- type: damageModifierSet
+  id: Horror
+  coefficients: # they take less damage from everything, heat a bit less so.
+    Blunt: 0.15
+    Slash: 0.15
+    Piercing: 0.15
+    Cold: 0.3
+    Heat: 0.3
+    Radiation: 0.15
+    Caustic: 0.3
+    Shock: 0.3
+
+- type: damageModifierSet
+  id: HeavyArmorSyndi
+  coefficients:
+    Blunt: 0.5
+    Slash: 0.5
+    Piercing: 0.4
+    Shock: 1.8
+    Heat: 0.7
+  flatReductions:
+    Blunt: 10
+    Heat: 7

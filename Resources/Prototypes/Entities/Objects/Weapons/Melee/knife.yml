@@ -26,6 +26,9 @@
     - Slicing
     useSound:
       path: /Audio/Items/Culinary/chop.ogg
+  - type: CosmicTransmutable # Claw Command - Cosmic Cult
+    transmutesTo: SwordCosmicCult
+    requiredGlyphType: CosmicGlyphBlades
 
 - type: entity
   parent: BaseKnife
@@ -189,7 +192,7 @@
     storedSprite: null
 
 - type: entity
-  parent: [ CombatKnife, BaseXenoborgContraband ]
+  parent: [ BaseXenoborgContraband, CombatKnife ]
   id: XenoborgBioKnife
   name: bio knife
   description: Melds itself to specific metabolizers and will deal extra damage to those targets!

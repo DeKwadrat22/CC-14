@@ -1,0 +1,34 @@
+# Microwave recipes for the new soups in
+# _ClawCommand/Entities/Objects/Consumable/Food/soups_extra.yml.
+
+- type: microwaveMealRecipe
+  id: RecipeSoupWish
+  result: FoodSoupWish
+  time: 10
+  group: Soup
+  reagents:
+    Water: 20
+  solids:
+    FoodBowlBig: 1
+
+- type: microwaveMealRecipe
+  id: RecipeSoupBearChili
+  result: FoodSoupBearChili
+  time: 10
+  group: Soup
+  reagents:
+    CapsaicinOil: 6
+  solids:
+    FoodBowlBig: 1
+    FoodMeatBearCooked: 1
+
+- type: microwaveMealRecipe
+  id: RecipeSoupJambalaya
+  result: FoodSoupJambalaya
+  time: 15
+  group: Soup
+  reagents:
+    CapsaicinOil: 4
+  solids:
+    FoodBowlBig: 1
+    FoodMeatXenoCutletCooked: 2

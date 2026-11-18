@@ -1,6 +1,6 @@
 - type: entity
   id: MobLegion
-  parent: BaseMobAsteroid
+  parent: [ BaseMobAsteroid, BaseMobDestructible ] # Claw Command - BaseMobDestructible: upstream split gibbing out of MobDamageable
   name: legion humanoid
   description: You can still see what was once a human under the shifting mass of corruption.
   components:
@@ -73,8 +73,8 @@
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: legion-skull
   - type: MovementSpeedModifier
-    baseWalkSpeed : 3.5
-    baseSprintSpeed : 4.0
+    baseWalkSpeed : 2.5
+    baseSprintSpeed : 3.0
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -86,7 +86,7 @@
     animation: WeaponArcPunch
     damage:
       types:
-        Blunt: 9 # Literally collides with you at full speed
+        Blunt: 6 # Literally collides with you at full speed
   - type: Ammo
     muzzleFlash: null
   - type: Destructible
@@ -111,4 +111,4 @@
       NavSmash: !type:Bool
         true
   - type: TimedDespawn
-    lifetime: 45
+    lifetime: 20

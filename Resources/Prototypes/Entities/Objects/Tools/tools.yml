@@ -44,6 +44,17 @@
   - type: StaticPrice
     price: 30
   - type: BotanySampleTaker
+  - type: Fixtures # Claw Command: custom density (18) for the wirecutter
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        density: 18
+        mask:
+        - ItemMask
+        restitution: 0.3
+        friction: 0.2
 
 - type: entity
   name: screwdriver
@@ -163,11 +174,11 @@
   - type: UserInterface
     interfaces:
       enum.NetworkConfiguratorUiKey.List:
-        type: NetworkConfiguratorBoundUserInterface
+        type: NetworkConfiguratorListBoundUserInterface
       enum.NetworkConfiguratorUiKey.Configure:
         type: NetworkConfiguratorBoundUserInterface
       enum.NetworkConfiguratorUiKey.Link:
-        type: NetworkConfiguratorBoundUserInterface
+        type: NetworkConfiguratorLinkBoundUserInterface
   - type: Tag
     tags:
       - Multitool
@@ -225,11 +236,11 @@
     - type: UserInterface
       interfaces:
         enum.NetworkConfiguratorUiKey.List:
-          type: NetworkConfiguratorBoundUserInterface
+          type: NetworkConfiguratorListBoundUserInterface
         enum.NetworkConfiguratorUiKey.Configure:
           type: NetworkConfiguratorBoundUserInterface
         enum.NetworkConfiguratorUiKey.Link:
-          type: NetworkConfiguratorBoundUserInterface
+          type: NetworkConfiguratorLinkBoundUserInterface
     - type: StaticPrice
       price: 56
     - type: GuideHelp
@@ -431,8 +442,8 @@
     materialComposition:
       Steel: 500
       Plastic: 150
-  - type: StaticPrice
-    price: 100
+  - type: StaticPrice # Claw Command - above its steel + plastic
+    price: 110
 
 - type: entity
   id: RPDEmpty
@@ -566,6 +577,7 @@
   - type: StaticPrice
     price: 25
   - type: Shovel
+  - type: SnowScoop # Claw Command - scoop snowballs off snowy tiles
 
 - type: entity
   parent: BaseItem

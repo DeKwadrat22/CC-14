@@ -18,6 +18,7 @@ heretic-ability-fail-tile-occupied = Targeted tile is occupied!
 heretic-ability-fail-rust-stage-low = You are not powerful enough to rust this surface!
 heretic-ability-fail-target-ghoul = Target is ghoul already!
 heretic-ability-fail-target-no-mind = Target has no soul!
+heretic-ability-fail-ghoul-limit = Your grasp cannot hold more than {$max} ghouls at once!
 
 heretic-ability-lose-focus-shadow-cloak = As you lose your focus, you are pulled out of the shadows!
 
@@ -100,3 +101,6 @@ heretic-speech-realignment = R'S'T!
 heretic-speech-fuckoff = F'K 'FF!!
 heretic-speech-ice-spear = D'WN 'F TH'CE!
 heretic-speech-shapeshft = SH'PE
+
+# Claw Command - restored: upstream deleted this key from ninja/katana.ftl, still used by SharedHereticAbilitySystem.Void
+dash-ability-cant-see = You can't see that!

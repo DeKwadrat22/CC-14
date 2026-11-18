@@ -1,7 +1,6 @@
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.Cloning.Components;
-using Content.Server.DeviceLinking.Systems;
 using Content.Server.EUI;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Materials;
@@ -21,6 +20,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Roles;
 using Robust.Server.Containers;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
@@ -31,6 +31,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DeviceLinking.Systems;
 
 namespace Content.Server.Cloning;
 
@@ -54,6 +55,7 @@ public sealed partial class CloningPodSystem : EntitySystem
     [Dependency] private MaterialStorageSystem _material = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedMindSystem _mindSystem = default!;
+    [Dependency] private SharedRoleSystem _roleSystem = default!;
     [Dependency] private CloningSystem _cloning = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -70,7 +72,7 @@ public sealed partial class CloningPodSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(Reset);
         SubscribeLocalEvent<BeingClonedComponent, MindAddedMessage>(HandleMindAdded);
         SubscribeLocalEvent<CloningPodComponent, ComponentInit>(OnComponentInit);
-        SubscribeLocalEvent<CloningPodComponent, PortDisconnectedEvent>(OnPortDisconnected);
+        SubscribeLocalEvent<CloningPodComponent, SinkPortDisconnectedEvent>(OnPortDisconnected);
         SubscribeLocalEvent<CloningPodComponent, AnchorStateChangedEvent>(OnAnchor);
         SubscribeLocalEvent<CloningPodComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CloningPodComponent, GotEmaggedEvent>(OnEmagged);
@@ -93,6 +95,10 @@ public sealed partial class CloningPodSystem : EntitySystem
         _mindSystem.TransferTo(mindId, entity, ghostCheckOverride: true, mind: mind);
         _mindSystem.UnVisit(mindId, mind);
         ClonesWaitingForMind.Remove(mind);
+
+        // Claw Command - clones are a fresh start: strip any antag status and objectives from the old body.
+        _roleSystem.MindRemoveAllAntagRoles((mindId, mind));
+        _mindSystem.ClearObjectives(mindId, mind);
     }
 
     private void HandleMindAdded(EntityUid uid, BeingClonedComponent clonedComponent, MindAddedMessage message)
@@ -107,9 +113,11 @@ public sealed partial class CloningPodSystem : EntitySystem
         }
         UpdateStatus(clonedComponent.Parent, CloningPodStatus.Cloning, cloningPodComponent);
     }
-    private void OnPortDisconnected(Entity<CloningPodComponent> ent, ref PortDisconnectedEvent args)
+
+    private void OnPortDisconnected(Entity<CloningPodComponent> ent, ref SinkPortDisconnectedEvent args)
     {
-        ent.Comp.ConnectedConsole = null;
+        if (ent.Comp.PodPort == args.Port)
+            ent.Comp.ConnectedConsole = null;
     }
 
     private void OnAnchor(Entity<CloningPodComponent> ent, ref AnchorStateChangedEvent args)

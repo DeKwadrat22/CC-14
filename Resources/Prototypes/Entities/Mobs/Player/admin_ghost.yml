@@ -20,6 +20,7 @@
     - NotGhostnadoWarpable
     - AllowPortalTraversal
     - PreventPortalCollision
+    - AllowGhostShownByEvent # Claw Command - aghosts are revealed at round end too
   - type: Input
     context: "aghost"
   - type: Ghost
@@ -92,9 +93,10 @@
     deviceNetId: Wireless
     receiveFrequencyId: CrewMonitor
     transmitFrequencyId: ShuttleTimer
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 500
   - type: StationLimitedNetwork
+  - type: StationTracker
   - type: Thieving
     stripTimeReduction: 9999
     stealthy: true
@@ -108,10 +110,12 @@
   - type: Loadout
     prototypes: [ MobAghostGear ]
   - type: BypassInteractionChecks
+  - type: SupermatterImmune # Claw Command - supermatter
   - type: ExplosionResistance
     damageCoefficient: 0
   - type: GluedImmune
   - type: LubedImmune
+  - type: ShowNewPlayerIcon
 
 - type: entity
   abstract: true

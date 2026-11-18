@@ -19,7 +19,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
-  parent: [ ClothingOuterBaseToggleable, AllowSuitStorageClothing, BaseMagicalContraband ]
+  parent: [ ClothingOuterStorageBase, AllowSuitStorageClothing, BaseMagicalContraband ] # Claw Command: upstream removed ClothingOuterStorageToggleableBase; storage base + explicit toggleable (as ClothingOuterJacketToggleableBase does) keeps the pockets
   id: ClothingOuterArmorHeretic
   name: ominous armor
   description: A ragged, dusty set of robes. Strange eyes line the inside.
@@ -39,13 +39,14 @@
     - Leg
     - Foot
     - Tail
+    # Claw Command - balance: was 0.5 across the board, far above security armor (0.7) for a table and a gas mask.
     modifiers:
       coefficients:
-        Blunt: 0.5
-        Slash: 0.5
-        Piercing: 0.5
-        Heat: 0.5
-        Caustic: 0.5
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.65
+        Heat: 0.65
+        Caustic: 0.65
         Holy: 1.25
     traumaDeductions:
       Dismemberment: 0.5
@@ -54,15 +55,20 @@
       VeinsDamage: 0.0
       NerveDamage: 0.0
   - type: ExplosionResistance
-    damageCoefficient: 0.25
+    damageCoefficient: 0.5 # Claw Command - balance: was 0.25
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodHeretic
     slot: head
+  - type: ContainerContainer # Claw Command: was inherited from ClothingOuterStorageToggleableBase
+    containers:
+      toggleable-clothing: !type:ContainerSlot {}
+      storagebase: !type:Container
+        ents: []
   - type: ModifyDelayedKnockdown
     delayDelta: 3
     knockdownTimeDelta: -3
   - type: StaminaResistance
-    damageCoefficient: 0.5
+    damageCoefficient: 0.75 # Claw Command - balance: was 0.5, which halved security's disablers and batons
   - type: HideClothingLayerClothing
     hiddenSlots:
     - jumpsuit
@@ -143,7 +149,7 @@
     slot: head
 
 - type: entity
-  parent: [ ClothingOuterBaseMedium, ClothingOuterBaseToggleable, AllowSuitStorageClothing, BaseMagicalContraband ]
+  parent: [ ClothingOuterBaseMedium, ClothingOuterStorageBase, AllowSuitStorageClothing, BaseMagicalContraband ] # Claw Command: was ClothingOuterStorageToggleableBase (removed upstream)
   id: ClothingOuterArmorCloakVoid
   name: void cloak
   description: Black like tar, reflecting no light. Runic symbols line the outside. With each flash you lose comprehension of what you are seeing.
@@ -186,11 +192,16 @@
     stripDelay: null
     clothingPrototype: ClothingHeadHatHoodVoidCloakHeretic
     slot: head
+  - type: ContainerContainer # Claw Command: was inherited from ClothingOuterStorageToggleableBase
+    containers:
+      toggleable-clothing: !type:ContainerSlot {}
+      storagebase: !type:Container
+        ents: []
   - type: ModifyDelayedKnockdown
     delayDelta: 2
     knockdownTimeDelta: -2
   - type: StaminaResistance
-    damageCoefficient: 0.7
+    damageCoefficient: 0.85 # Claw Command - balance: was 0.7
   - type: HideContrabandContent #Goobstation Contraband detector
   - type: UndetectableContraband #Goobstation Contraband detector
   - type: Storage

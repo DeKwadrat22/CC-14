@@ -45,6 +45,22 @@
           - ItemMask
         density: 1000
         hard: false
+      # Claw Command - fishing
+      fishing:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        layer:
+        - ItemMask
+        mask:
+        - HighImpassable
+        density: 1000
+        hard: false
+  - type: FishingSpot # Claw Command - fishing
+    fishList: !type:NestedSelector
+      tableId: WaterFishingLootTable
+    fishDefaultTimer: 25.0
+    fishTimerVariety: 15.0
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepWater
@@ -61,11 +77,14 @@
     - !type:Extinguish
   - type: IconSmooth
     key: water
-    base: water
-    additionalKeys:
-    - walls
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ water, walls ]
+      base: water
   - type: PlacementReplacement
     key: tileOverlay
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: FloorCosmicDecay
 
 - type: entity
   parent: FloorWaterEntity
@@ -78,6 +97,10 @@
     sprite: Tiles/TileEntities/swimming-pool.rsi
   - type: IconSmooth
     key: pool
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ pool ]
+      base: water
   - type: Fixtures
     fixtures:
       fix1:

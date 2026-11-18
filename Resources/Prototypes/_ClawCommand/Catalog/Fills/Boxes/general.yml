@@ -28,3 +28,15 @@
           amount: 2
         - id: CandlePurpleInfinite
           amount: 2
+
+- type: entity
+  name: mood lighting box
+  parent: BoxLighttube
+  id: BoxLighttubeMood
+  description: A cardboard package containing a selection of colored tubes for setting the mood.
+  components:
+  - type: EntityProvider
+    entityCounter:
+      ColoredLightTubeRed: 4
+      ColoredLightTubeFrostyBlue: 4
+      ColoredLightTubeBlackLight: 4

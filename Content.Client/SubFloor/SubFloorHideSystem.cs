@@ -14,6 +14,13 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
     private bool _showAll;
 
+    /// <summary>
+    /// Claw Command - the local player is vent crawling: draw everything under the floor, as with
+    /// <see cref="ShowAll"/>, but without touching the sandbox toggle. The server adds the subfloor layer
+    /// to the crawler's eye, so the hidden entities are already networked.
+    /// </summary>
+    private bool _ventCrawlView;
+
     [ViewVariables(VVAccess.ReadWrite)]
     public bool ShowAll
     {
@@ -32,38 +39,45 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
         }
     }
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<SubFloorHideComponent, AppearanceChangeEvent>(OnAppearanceChanged);
-        SubscribeNetworkEvent<ShowSubfloorRequestEvent>(OnRequestReceived);
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnPlayerDetached);
-    }
-
+    [SubscribeLocalEvent]
     private void OnPlayerDetached(LocalPlayerDetachedEvent ev)
     {
         // Vismask resets so need to reset this.
         ShowAll = false;
     }
 
+    /// <summary>
+    /// Claw Command - turn the vent crawler's full subfloor view on or off.
+    /// </summary>
+    public void SetVentCrawlView(bool value)
+    {
+        if (_ventCrawlView == value)
+            return;
+
+        _ventCrawlView = value;
+        UpdateAll();
+    }
+
+    [SubscribeNetworkEvent]
     private void OnRequestReceived(ShowSubfloorRequestEvent ev)
     {
         // When client receives request Queue an update on all vis.
         UpdateAll();
     }
 
+    [SubscribeLocalEvent]
     private void OnAppearanceChanged(EntityUid uid, SubFloorHideComponent component, ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null)
             return;
 
-        _appearance.TryGetData<bool>(uid, SubFloorVisuals.Covered, out var covered, args.Component);
-        _appearance.TryGetData<bool>(uid, SubFloorVisuals.ScannerRevealed, out var scannerRevealed, args.Component);
+        args.TryGetData<bool>(SubFloorVisuals.Covered, out var covered);
+        args.TryGetData<bool>(SubFloorVisuals.ScannerRevealed, out var scannerRevealed);
+        var showAll = ShowAll || _ventCrawlView; // Claw Command - vent crawlers see the whole subfloor
 
-        scannerRevealed &= !ShowAll; // no transparency for show-subfloor mode.
+        scannerRevealed &= !showAll; // no transparency for show-subfloor mode.
 
-        var revealed = !covered || ShowAll || scannerRevealed;
+        var revealed = !covered || showAll || scannerRevealed;
 
         // set visibility & color of each layer
         foreach (var layer in args.Sprite.AllLayers)
@@ -87,20 +101,21 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
         _sprite.SetVisible((uid, args.Sprite), hasVisibleLayer || revealed);
 
-        if (ShowAll)
+        if (showAll)
         {
             // Allows sandbox mode to make wires visible over other stuff.
-            component.OriginalDrawDepth ??= args.Sprite.DrawDepth;
+            // Claw Command - offset from the original depth, not the current one, so repeated appearance updates don't stack it.
+            var originalDrawDepth = component.OriginalDrawDepth ??= args.Sprite.DrawDepth;
             var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Overdoors + 1);
-            _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
+            _sprite.SetDrawDepth((uid, args.Sprite), originalDrawDepth - drawDepthDifference);
         }
         else if (scannerRevealed)
         {
-            // Allows a t-ray to show wires/pipes above carpets/puddles.
+            // Allows a t-ray to show wires/pipes above walls.
             if (component.OriginalDrawDepth is not null)
                 return;
             component.OriginalDrawDepth = args.Sprite.DrawDepth;
-            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Puddles + 1);
+            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Walls + 1);
             _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
         }
         else if (component.OriginalDrawDepth.HasValue)

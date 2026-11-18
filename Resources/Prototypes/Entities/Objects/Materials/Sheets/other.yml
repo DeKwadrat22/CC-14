@@ -55,6 +55,15 @@
   name: plasma
   suffix: Full
   components:
+  # Claw Command start - synth species: synth stomachs can digest raw materials
+  - type: Edible
+    requiresSpecialDigestion: true
+    solution: composite
+  - type: FlavorProfile
+    flavors:
+    - sour
+  - type: BadFood
+  # Claw Command end
   - type: Tag # _ClawCommand - heretic ritual input (ScorchingShark)
     tags:
     # Sheet + ConstructionMaterial are inherited from BaseSheet and MUST be re-listed:
@@ -113,6 +122,15 @@
   name: plastic
   suffix: Full
   components:
+  # Claw Command start - synth species: synth stomachs can digest raw materials
+  - type: Edible
+    requiresSpecialDigestion: true
+    solution: composite
+  - type: FlavorProfile
+    flavors:
+    - bitter
+  - type: BadFood
+  # Claw Command end
   - type: Tag
     tags:
     - Plastic
@@ -204,6 +222,74 @@
   parent: SheetUranium
   id: SheetUranium1
   name: uranium
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: SheetOtherBase
+  id: SheetVerdantium
+  name: verdantium
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Verdantium: 100
+  - type: Stack
+    stackType: Verdantium
+    baseLayer: base
+    layerStates:
+    - uranium
+    - uranium_2
+    - uranium_3
+  - type: Sprite
+    state: uranium_3
+    color: "#2ecc71"
+    layers:
+    - state: uranium_3
+      map: ["base"]
+  - type: Item
+    heldPrefix: uranium
+
+- type: entity
+  parent: SheetVerdantium
+  id: SheetVerdantium1
+  name: verdantium
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: SheetOtherBase
+  id: SheetOsmium
+  name: osmium
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Osmium: 100
+  - type: Stack
+    stackType: Osmium
+    baseLayer: base
+    layerStates:
+    - uranium
+    - uranium_2
+    - uranium_3
+  - type: Sprite
+    state: uranium_3
+    color: "#6b7f8c"
+    layers:
+    - state: uranium_3
+      map: ["base"]
+  - type: Item
+    heldPrefix: uranium
+
+- type: entity
+  parent: SheetOsmium
+  id: SheetOsmium1
+  name: osmium
   suffix: Single
   components:
   - type: Stack

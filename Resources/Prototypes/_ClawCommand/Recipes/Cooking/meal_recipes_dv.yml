@@ -2,7 +2,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeGrilledCheese
-  name: grilled cheese
   result: FoodMealGrilledCheese
   time: 10
   group: Savory
@@ -13,7 +12,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeScrambledEggs
-  name: scrambled eggs recipe
   result: FoodMealScrambledEggs
   time: 5
   group: Breakfast
@@ -23,3 +21,16 @@
     FoodBowlBig: 1
     FoodEgg: 3
     FoodButter: 1
+
+# Ported from DeltaV/Recipes/Cooking/meal_recipes.yml
+- type: microwaveMealRecipe
+  id: RecipeChickenNuggetBox
+  result: FoodBoxNugget
+  time: 10
+  group: Savory
+  reagents:
+    Protein: 20
+    Egg: 4
+    Flour: 6
+  solids:
+    MaterialCardboard1: 1

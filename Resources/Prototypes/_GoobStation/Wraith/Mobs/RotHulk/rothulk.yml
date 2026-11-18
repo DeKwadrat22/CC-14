@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2024 Goobstation Contributors
+# SPDX-FileCopyrightText: 2025 ClawCommand Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Goobstation for ClawCommand.
+
+- type: entity
+  id: MobRotHulk
+  suffix: Wraith
+  parent: [ BaseMob, MobCombat ]
+  name: Bloated abomination
+  description: A rotting, walking mass of flesh.
+  components:
+  - type: DeleteOnTrigger
+  - type: SpamEmitSound
+    minInterval: 5
+    maxInterval: 25
+    sound:
+      collection: WraithGoonZGroan
+      params:
+        volume: 3
+        maxDistance: 12
+        variation: 0.05
+  - type: TriggerOnMobstateChange
+    mobState:
+      - Dead
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/Effects/gib2.ogg
+  - type: SmokeOnTrigger
+    duration: 5
+    spreadAmount: 25
+    solution:
+      reagents:
+        - ReagentId: Toxin
+          Quantity: 25
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_GoobStation/Wraith/wraithraise1.ogg
+      params:
+          volume: -5
+          maxDistance: 10
+          variation: 0.8
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _GoobStation/Wraith/Mobs/rothulk.rsi
+    layers:
+      - state: rot_hulk
+  - type: NpcFactionMember
+    factions:
+      - Wraith
+  - type: WraithMinion
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 60
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: NoSlip
+  - type: Pullable
+  - type: ZombieImmune
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcFist
+    soundHit:
+      collection: AlienClaw
+    damage: # Fork note: DamageSpecifier has no "groups:" field here, expanded to explicit types.
+      types:
+        Blunt: 10
+        Structural: 50
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 4
+  - type: Damageable
+    damageModifierSet: Diona # Weak to heat
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: ghost-role-information-rothulk-name
+    description: ghost-role-information-rothulk-description
+    rules: ghost-role-information-nascent-rules
+    raffle:
+      settings: default
+  - type: GhostTakeoverAvailable
+  - type: NightVision # Goobstation - Nigthvision
+    enabled: true
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Dead
+
+- type: entity
+  id: MobRotHulkBuff
+  suffix: Wraith
+  parent: MobRotHulk
+  name: Huge plague-ridden goliath
+  components:
+  - type: SmokeOnTrigger
+    duration: 5
+    spreadAmount: 40
+    solution:
+      reagents:
+        - ReagentId: Toxin
+          Quantity: 50
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _GoobStation/Wraith/Mobs/rothulk.rsi
+    layers:
+      - state: rot_hulkbuff
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    attackRate: 0.8 # Claw Command - nerf, was 1
+    soundHit:
+      collection: AlienClaw
+    damage:
+      types:
+        Slash: 7 # Claw Command - nerf, was 10
+        Blunt: 7 # Claw Command - nerf, was 10
+        Structural: 80
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 5
+  - type: Damageable
+    damageModifierSet: Moth # Not as weak to heat, but still vulnerable
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      150: Dead # Claw Command - nerf, was 200

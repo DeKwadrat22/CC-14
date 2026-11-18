@@ -180,7 +180,7 @@
   components:
   - type: SubGamemodes
     rules:
-    - prob: 0.55 # nothing
+    - prob: 0.45 # nothing
       orGroup: major
     - id: SubNukeops
       prob: 0.13
@@ -194,6 +194,9 @@
     - id: SubWizard
       prob: 0.05
       orGroup: major
+    - id: SubGangConversion # Claw Command - Gang Conversion (3+ players)
+      prob: 0.10
+      orGroup: major
 
 - type: entity
   parent: BaseGameRule
@@ -206,6 +209,10 @@
       prob: 0.75
     - id: Thief
       prob: 0.50
+    - id: Devil # Claw Command - roleplay antag, rolls often even on calm shifts
+      prob: 0.60
+    - id: Vampire # Claw Command - 20+ players, about as rare as nukies
+      prob: 0.13
 
 - type: entity
   parent: BaseGameRule
@@ -214,7 +221,16 @@
   components:
   - type: SubGamemodes
     rules:
-    - prob: 0.32 # nothing
+    - prob: 0.08 # nothing
+      orGroup: major
+    - id: SubCosmicCult # Claw Command - Cosmic Cult (15+ players)
+      prob: 0.06
+      orGroup: major
+    - id: SubBloodCult # Claw Command - Blood Cult (15+ players)
+      prob: 0.06
+      orGroup: major
+    - id: SubBlob # Claw Command - blob (20+ players)
+      prob: 0.04
       orGroup: major
     - id: SubNukeops
       prob: 0.20
@@ -234,6 +250,9 @@
     - id: SubXenoborgs
       prob: 0.04
       orGroup: major
+    - id: SubGangConversion # Claw Command - Gang Conversion (3+ players)
+      prob: 0.08
+      orGroup: major
 
 - type: entity
   parent: BaseGameRule
@@ -246,6 +265,10 @@
       prob: 0.90
     - id: Thief
       prob: 0.50
+    - id: Devil # Claw Command - roleplay antag, rolls often even on calm shifts
+      prob: 0.60
+    - id: Vampire # Claw Command - 20+ players, about as rare as nukies
+      prob: 0.20
 
 - type: entity
   parent: BaseGameRule
@@ -254,7 +277,16 @@
   components:
   - type: SubGamemodes
     rules:
-    - prob: 0.12 # nothing
+    - prob: 0.03 # nothing
+      orGroup: major
+    - id: SubCosmicCult # Claw Command - Cosmic Cult (15+ players)
+      prob: 0.05
+      orGroup: major
+    - id: SubBloodCult # Claw Command - Blood Cult (15+ players)
+      prob: 0.05
+      orGroup: major
+    - id: SubBlob # Claw Command - blob (20+ players)
+      prob: 0.04
       orGroup: major
     - id: SubNukeops
       prob: 0.28
@@ -274,6 +306,9 @@
     - id: SubXenoborgs
       prob: 0.06
       orGroup: major
+    - id: SubGangConversion # Claw Command - Gang Conversion (3+ players)
+      prob: 0.07
+      orGroup: major
 
 - type: entity
   parent: BaseGameRule
@@ -286,3 +321,7 @@
       prob: 1.0
     - id: Thief
       prob: 0.40
+    - id: Devil # Claw Command - roleplay antag, rolls often even on calm shifts
+      prob: 0.60
+    - id: Vampire # Claw Command - 20+ players, about as rare as nukies
+      prob: 0.28

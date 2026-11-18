@@ -205,6 +205,16 @@
   - type: MindRole
     roleType: SoloAntagonist
 
+# Not a MindRoleNukeops child on purpose, NukeopsRole is what counts towards the war declaration minimum
+- type: entity
+  parent: MindRoleGhostRoleTeamAntagonist
+  id: MindRoleNukeopsReinforcement
+  name: Nukeops Reinforcement Role
+  components:
+  - type: MindRole
+    antagPrototype: Nukeops
+    subtype: role-subtype-nukie
+
 # Revolutionaries
 - type: entity
   parent: BaseMindRoleAntag
@@ -355,3 +365,15 @@
   - type: ChangelingRole
   - type: RoleBriefing
     briefing: changeling-briefing
+
+# Slasher - ported for ClawCommand from Goobstation.
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleSlasher
+  name: Slasher Role
+  components:
+  - type: MindRole
+    antagPrototype: Slasher
+    exclusiveAntag: true
+    roleType: SoloAntagonist
+    subtype: role-subtype-slasher

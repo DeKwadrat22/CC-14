@@ -50,25 +50,6 @@ public sealed partial class ShadekinSystem : EntitySystem
     public const string ShadekinSleepActionId = "ShadekinActionSleep";
     public const string ShadekinDarkVisionActionId = "ShadekinDarkVision"; // Claw Command
 
-    private sealed class LightCone
-    {
-        public float Direction { get; set; }
-        public float InnerWidth { get; set; }
-        public float OuterWidth { get; set; }
-    }
-    private readonly Dictionary<string, List<LightCone>> _lightMasks = new()
-    {
-        ["/Textures/Effects/LightMasks/cone.png"] = new List<LightCone>
-    {
-        new LightCone { Direction = 0, InnerWidth = 30, OuterWidth = 60 }
-    },
-        ["/Textures/Effects/LightMasks/double_cone.png"] = new List<LightCone>
-    {
-        new LightCone { Direction = 0, InnerWidth = 30, OuterWidth = 60 },
-        new LightCone { Direction = 180, InnerWidth = 30, OuterWidth = 60 }
-    }
-    };
-
     public override void Initialize()
     {
         base.Initialize();
@@ -113,6 +94,12 @@ public sealed partial class ShadekinSystem : EntitySystem
             mobstate.Actions[MobState.Critical].Add("ActionCritSuccumb");
             mobstate.Actions[MobState.Critical].Add("ActionCritFakeDeath");
             mobstate.Actions[MobState.Critical].Add("ActionCritLastWords");
+
+            // CLAW COMMAND: MobStateActionsSystem only regrants on the next state change, so a kin who is
+            // blackeyed while already in crit (the usual way restraints get put on) kept the old respawn
+            // action and never got succumb/fake death/last words. Swap the live crit actions over now.
+            if (_mobState.IsCritical(uid))
+                RegrantCritActions(uid, mobstate);
         }
 
         component.Energy = 0;
@@ -122,7 +109,27 @@ public sealed partial class ShadekinSystem : EntitySystem
         component.LightExposure = 0;
         ClearLightMood(uid);
 
+        Dirty(uid, component); // Claw Command - Blackeye/Energy are networked.
         UpdateAlert(uid, component);
+    }
+
+    /// <summary>
+    ///     Claw Command - mirrors MobStateActionsSystem.ComposeActions for the crit list, for when that list
+    ///     is swapped while the mob is already critical.
+    /// </summary>
+    private void RegrantCritActions(EntityUid uid, MobStateActionsComponent mobstate)
+    {
+        foreach (var act in mobstate.GrantedActions)
+            Del(act);
+
+        mobstate.GrantedActions.Clear();
+
+        foreach (var id in mobstate.Actions[MobState.Critical])
+        {
+            EntityUid? act = null;
+            if (_actionsSystem.AddAction(uid, ref act, id, uid))
+                mobstate.GrantedActions.Add(act.Value);
+        }
     }
 
     /// <summary>
@@ -374,6 +381,7 @@ public sealed partial class ShadekinSystem : EntitySystem
         RaiseLocalEvent(uid, new RejuvenateEvent());
         component.Rejuvenating = true;
         component.Energy = 0;
+        Dirty(uid, component); // Claw Command - Rejuvenating is networked for the shared hub gate.
     }
 
     private Angle GetAngle(EntityUid lightUid, SharedPointLightComponent lightComp, EntityUid targetUid)
@@ -473,7 +481,36 @@ public sealed partial class ShadekinSystem : EntitySystem
             var attenuation = 1 - (denom * denom);
             var calculatedLight = 0f;
 
-            calculatedLight = pointLight.Energy * attenuation * attenuation;
+            // Claw Command - cone-masked lights (flashlights, helmet lights, etc.) only count when the target
+            // is inside one of the mask's cones. The engine moved masks from a raw texture path onto
+            // LightMaskPrototype, which carries the cone data itself.
+            if (pointLight.LightMask is { } maskId
+                && ProtoMan.TryIndex(maskId, out var mask)
+                && mask.LightCones.Count > 0)
+            {
+                var angleToTarget = GetAngle(light, pointLight, uid);
+                foreach (var cone in mask.LightCones)
+                {
+                    var direction = (float) cone.Direction.Degrees;
+                    var innerWidth = (float) cone.InnerWidth.Degrees;
+                    var outerWidth = (float) cone.OuterWidth.Degrees;
+
+                    var coneLight = 0f;
+                    var angleAttenuation = (float) Math.Min((float) Math.Max(outerWidth - angleToTarget.Theta, 0f), innerWidth) / outerWidth;
+
+                    if (angleToTarget.Degrees - direction > outerWidth)
+                        continue;
+                    else if (angleToTarget.Degrees - direction > innerWidth
+                        && angleToTarget.Degrees - direction < outerWidth)
+                        coneLight = pointLight.Energy * attenuation * attenuation * angleAttenuation;
+                    else
+                        coneLight = pointLight.Energy * attenuation * attenuation;
+
+                    calculatedLight = Math.Max(calculatedLight, coneLight);
+                }
+            }
+            else
+                calculatedLight = pointLight.Energy * attenuation * attenuation;
 
             illumination += calculatedLight;
         }
@@ -565,6 +602,7 @@ public sealed partial class ShadekinSystem : EntitySystem
             if (component.Rejuvenating && component.Energy >= component.MaxEnergy)
             {
                 component.Rejuvenating = false;
+                Dirty(uid, component); // Claw Command
                 _popup.PopupEntity(Loc.GetString("shadekin-rejuvenate-completed"), uid, uid, PopupType.Large);
             }
         }

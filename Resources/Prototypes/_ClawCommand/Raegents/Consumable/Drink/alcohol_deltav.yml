@@ -8,7 +8,7 @@
   color: "#331002"
   recognizable: true
   metabolisms:
-    Drink:
+    Digestion:
       effects:
       - !type:Satiate
         satiationType: Thirst
@@ -16,3 +16,157 @@
       - !type:AdjustReagent
         reagent: Ethanol
         amount: 0.3
+
+# Ported from DeltaV/Reagents/Consumable/Drink/alcohol.yml
+- type: reagent
+  id: OldFashioned
+  name: reagent-name-old-fashioned
+  parent: BaseAlcohol
+  desc: reagent-desc-old-fashioned
+  physicalDesc: reagent-physical-desc-bittersweet
+  flavor: oldfashioned
+  color: "#c8753f"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/oldfashioned.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.2
+
+- type: reagent
+  id: MnatsaCollins
+  name: reagent-name-mnatsa-collins
+  parent: BaseAlcohol
+  desc: reagent-desc-mnatsa-collins
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: mnatsacollins
+  color: "#fcb76f"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/mnatsacollins.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.07
+  fizziness: 0.4
+
+- type: reagent
+  id: Affogato
+  name: reagent-name-affogato
+  parent: BaseAlcohol
+  desc: reagent-desc-affogato
+  physicalDesc: reagent-physical-desc-creamy
+  flavor: affogato
+  color: "#fff3ce"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/affogato.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.07
+
+- type: reagent
+  id: FiveOClock
+  name: reagent-name-five-oclock
+  parent: BaseAlcohol
+  desc: reagent-desc-five-oclock
+  physicalDesc: reagent-physical-desc-aromatic
+  flavor: fiveoclock
+  color: "#851800"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/fiveoclock.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.07
+
+- type: reagent
+  id: Mliko
+  name: reagent-name-mliko
+  parent: BaseAlcohol
+  desc: reagent-desc-mliko
+  physicalDesc: reagent-physical-desc-foamy
+  flavor: mliko
+  color: "#fefff1"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/mliko.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.02
+
+- type: reagent
+  id: Firebolt
+  name: reagent-name-firebolt
+  parent: BaseAlcohol
+  desc: reagent-desc-firebolt
+  physicalDesc: reagent-physical-desc-spicy
+  flavor: firebolt
+  color: "#f29219"
+  metamorphicSprite:
+    sprite: DeltaV/Objects/Consumable/Drinks/firebolt.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: true
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.2
+
+- type: reagent
+  id: Lean
+  name: reagent-name-lean
+  parent: BaseAlcohol
+  desc: reagent-desc-lean
+  physicalDesc: reagent-physical-desc-strong-smelling
+  color: "#9400D3"
+  metamorphicSprite:
+    sprite: Objects/Consumable/Drinks/lean.rsi
+    state: icon
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStutter
+        type: Update
+      - !type:Jitter
+      - !type:HealthChange
+        conditions:
+        - !type:ReagentCondition
+          reagent: Lean
+          min: 25
+        damage:
+          types:
+            Caustic: 0.5
+      - !type:Electrocute
+        conditions:
+        - !type:ReagentCondition
+          reagent: Lean
+          min: 35
+        probability: 0.1
+      - !type:Vomit
+        conditions:
+        - !type:ReagentCondition
+          reagent: Lean
+          min: 60
+        probability: 0.2

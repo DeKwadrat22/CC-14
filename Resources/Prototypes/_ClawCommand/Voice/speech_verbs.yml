@@ -13,3 +13,21 @@
   - cc-chat-speech-verb-feroxi-1
   - cc-chat-speech-verb-feroxi-2
   - cc-chat-speech-verb-feroxi-3
+
+- type: speechVerb
+  id: Bingle
+  name: chat-speech-verb-name-bingle
+  speechVerbStrings:
+  - bingle-verb-1
+  - bingle-verb-2
+  - bingle-verb-3
+  - bingle-verb-4
+
+- type: speechVerb
+  id: SpeechRodentia
+  name: cc-chat-speech-verb-name-rodentia
+  speechVerbStrings:
+  - cc-chat-speech-verb-rodentia-1
+  - cc-chat-speech-verb-rodentia-2
+  - cc-chat-speech-verb-rodentia-3
+  - cc-chat-speech-verb-rodentia-4

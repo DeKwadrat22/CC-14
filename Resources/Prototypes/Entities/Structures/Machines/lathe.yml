@@ -138,8 +138,9 @@
     - ServiceStatic
     - PowerCellsStatic
     - ElectronicsStatic
+    - HydroponicsStatic
+    - TapeRecorderStatic # Claw Command: tape recorder, cassettes, cassette player
     dynamicPacks:
-    - MicroPartsPack # _ClawCommand: micro modular machine parts (vanilla)
     - AdvancedPartsPack # _ClawCommand: advanced modular machine parts
     - SuperPartsPack # _ClawCommand: super modular machine parts
   - type: EmagLatheRecipes
@@ -210,7 +211,9 @@
     - ScienceClothing
     - PowerCells
     - ScienceWeapons
+    - KineticWeaponsLavaland # _ClawCommand: lavaland kinetic weapons
     - Mining
+    - MiningLavaland # _ClawCommand: lavaland mining tools
     - AtmosTools
     - EngineeringWeapons
     - Chemistry
@@ -407,6 +410,7 @@
     dynamicPacks:
     - SalvageSecurityBoards
     - SalvageSecurityWeapons
+    - KineticWeaponsLavaland # _ClawCommand: lavaland kinetic weapons
     - SecurityEquipment
     - SecurityBoards
     - SecurityExplosives
@@ -496,7 +500,8 @@
   - type: Machine
     board: MedicalTechFabCircuitboard
   - type: StealTarget
-    stealGroup: MedicalTechFabCircuitboard
+    stealGroup:
+    - MedicalTechFabCircuitboard
   - type: OreSiloClient
   - type: LatheAnnouncing
     channels: [Medical]
@@ -527,6 +532,7 @@
     - ClothingCivilian
     - ClothingCargo
     - ClothingCommand
+    - ClothingDresses
     - ClothingEngineering
     - ClothingMedical
     - ClothingScience
@@ -624,6 +630,10 @@
       staticPacks:
       - OreSmelting
       - RGlassSmelting
+    - type: MiningPoints # ClawCommand - smelting ore earns mining points, claimable to an ID card from the lathe UI
+      transferSound:
+        path: /Audio/Effects/Cargo/ping.ogg
+    - type: MiningPointsLathe # ClawCommand
 
 - type: entity
   parent: OreProcessor

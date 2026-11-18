@@ -4,16 +4,27 @@
   text: "/ServerInfo/Guidebook/Antagonist/Antagonists.xml"
   children:
   - GuideAntagonistSOP #claw command
-  - Traitors
-  - Thieves
-  - Revolutionaries
+  - Changelings
   - NuclearOperatives
+  - Revolutionaries
   - SpaceNinja
+  - Thieves
+  - Traitors
   - Wizard
   - Heretics # _ClawCommand - heretics
-  - Zombies
+  - CosmicCult # Claw Command - Cosmic Cult
+  - CosmicColossus # Claw Command - Entropic Colossus
+  - BloodCult # Claw Command - Blood Cult
+  - Devil # Claw Command - devil
+  - Vampire # Claw Command - vampire
+  - GangConversion # Claw Command - Gang Conversion
   - Xenoborgs
-  - Changelings
+  - AdvXenomorphs # Claw Command - advanced xenomorph mode
+  - Blob # Claw Command - blob
+  - SlaughterDemon # Claw Command - slaughter demon (ported from Goobstation)
+  - Slasher # Claw Command - slasher (ported from Goobstation)
+  - Wraith # Claw Command - wraith (ported from Goobstation)
+  - Zombies
   - MinorAntagonists
 
 - type: guideEntry

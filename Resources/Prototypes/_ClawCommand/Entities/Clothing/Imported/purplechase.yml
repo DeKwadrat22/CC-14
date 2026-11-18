@@ -164,6 +164,9 @@
     sprite: Imperial/VlClothes/PurpleChase/GlassesOne.rsi
   - type: Clothing
     sprite: Imperial/VlClothes/PurpleChase/GlassesOne.rsi
+  - type: ShowSatiationIcons # Claw Command - replaces the removed ShowThirstIcons
+    shownTypes:
+    - Thirst
   - type: SolutionScanner
   - type: FlashImmunity
 
@@ -217,29 +220,14 @@
       - Sidearm
       - MagazinePistol
       - MagazineMagnum
+      - Stunbaton # Claw Command - Stunbaton component became a tag upstream
       components:
-      - Stunbaton
       - FlashOnTrigger
       - SmokeOnTrigger
       - Flash
       - Handcuff
       - Ensnaring
-  - type: ItemMapper
-    mapLayers:
-      flashbang:
-        whitelist:
-          components:
-          - FlashOnTrigger
-      stunbaton:
-        whitelist:
-          components:
-          - Stunbaton
-      tear_gas_grenade:
-        whitelist:
-          components:
-          - SmokeOnTrigger
-    sprite: Imperial/VlClothes/PurpleChase/Poyas.rsi
-  - type: Appearance
+  # No ItemMapper: Poyas.rsi has no per-item overlay states to show stored gear with.
 
 - type: entity
   id: VlPCSatchel

@@ -20,6 +20,9 @@
   - type: SpaceGarbage
   - type: StaticPrice
     price: 0
+  - type: Tag
+    tags:
+    - Ingredient
 
 # Packets
 
@@ -282,6 +285,18 @@
   - type: SolutionContainerVisuals
     maxFillLevels: 2
     fillBaseName: packet-solid-
+  # Claw Command - wraith, ported from Goobstation: lets a salt packet be used to draw a
+  # ward-line against the Wraith, and ghost-corporealizes a Wraith that walks over spilled salt.
+  - type: StatusEffectOnCollideGhost
+    whitelist:
+      tags:
+      - WeakToSalt
+    statusEffect: Corporeal
+    duration: 15
+  - type: SaltLinePlacer
+    saltLine: SaltLine
+  - type: ConsumeOnSaltLine
+    amount: 1
 
 - type: entity
   parent: BaseFoodCondimentPacketDrink
@@ -388,6 +403,7 @@
   - type: Tag
     tags:
       - Coldsauce
+      - Ingredient
 
 - type: entity
   parent: BaseFoodCondimentBottle
@@ -412,7 +428,8 @@
     state: bottle-enzyme
   - type: Tag
     tags:
-      - Enzyme
+    - Enzyme
+    - Ingredient
 
 - type: entity
   parent: BaseFoodCondimentBottle
@@ -459,7 +476,8 @@
     state: bottle-hotsauce
   - type: Tag
     tags:
-      - Hotsauce
+    - Hotsauce
+    - Ingredient
 
 - type: entity
   parent: BaseFoodCondimentBottle
@@ -484,7 +502,8 @@
     state: bottle-ketchup
   - type: Tag
     tags:
-      - Ketchup
+    - Ingredient
+    - Ketchup
 
 - type: entity
   parent: BaseFoodCondimentBottle
@@ -510,7 +529,8 @@
     state: bottle-ketchup
   - type: Tag
     tags:
-      - BBQsauce
+    - BBQsauce
+    - Ingredient
 
 # Shakers
 
@@ -570,7 +590,8 @@
     state: shaker-salt
   - type: Tag
     tags:
-      - SaltShaker
+    - Ingredient
+    - SaltShaker
 
 - type: entity
   parent: BaseFoodShaker
@@ -589,4 +610,5 @@
     state: shaker-pepper
   - type: Tag
     tags:
-      - PepperShaker
+    - Ingredient
+    - PepperShaker

@@ -32,6 +32,7 @@
     - id: RandomSentience
     - id: SolarFlare
     - id: VentClog
+    - id: GravityFailure
     # Claw Command - NoosphericStorm lives here rather than with the other glimmer events because it
     # is the injector, not a symptom: it is the only one that ADDS glimmer (+65-85). CCGlimmerEventsTable
     # is fired by CCGlimmerScheduler, which needs 200 glimmer before it does anything, so if the storm
@@ -134,6 +135,7 @@
   id: CCHostileMobHeavyTable
   table: !type:AllSelector
     children:
+    - id: BingleSpawn
     - id: KingRatMigration
     - id: RevenantSpawn
     - id: SlimesSpawnHorde
@@ -142,6 +144,19 @@
     - id: SpiderSpawnHorde
     - id: SpiderClownSpawnHorde
     - id: XenoVents
+    - !type:NestedSelector
+      tableId: CCCultInvasionTable
+
+# NPC cultists warping in. Only while somebody in Security is alive to answer it.
+- type: entityTable
+  id: CCCultInvasionTable
+  table: !type:AllSelector
+    children:
+    - id: CultInvasion
+      conditions:
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 1
 
 # Hostile mob spawns - boss. Round-defining.
 - type: entityTable
@@ -149,6 +164,7 @@
   table: !type:AllSelector
     children:
     - id: DragonSpawn
+    - id: ColossusSpawn # Claw Command - Cosmic Cult colossus
 
 # Syndicate infiltration. The house style for Extended Irregular: a person with an
 # agenda, not a mob with a hitbox.
@@ -224,6 +240,10 @@
     - id: LoneOpsSpawn
     - id: WizardSpawn
     - id: ZombieOutbreak
+    - id: BlobSpawn # Claw Command - blob (20+ players, once a round)
+    - id: SlaughterDemonMidround # Claw Command - slaughter demon, ported from Goobstation (50+ players, once a round)
+    - id: SlasherSpawn # Claw Command - slasher, ported from Goobstation (30+ players)
+    - id: WraithMidround # Claw Command - wraith, ported from Goobstation (30+ players, once a round)
 
 # ---------------------------------------------------------------------------
 # Extended Irregular pools
@@ -375,7 +395,7 @@
       prob: 0.6
     - !type:NestedSelector
       tableId: CCSyndicateInfiltrationTable
-      prob: 0.5
+      prob: 0.6 # Claw Command - was 0.5
     - !type:NestedSelector
       tableId: CCSleeperAgentsTable
       prob: 0.14
@@ -384,16 +404,16 @@
       prob: 0.5
     - !type:NestedSelector
       tableId: CCHostileMobLightTable
-      prob: 0.5
+      prob: 0.8 # Claw Command - was 0.5
     - !type:NestedSelector
       tableId: CCHostileMobHeavyTable
-      prob: 0.2
+      prob: 0.35 # Claw Command - was 0.2
     - !type:NestedSelector
       tableId: CCHostileMobBossTable
-      prob: 0.05
+      prob: 0.08 # Claw Command - was 0.05
     - !type:NestedSelector
       tableId: CCLrpAntagEventsTable
-      prob: 0.1
+      prob: 0.15 # Claw Command - was 0.1
 
 - type: entityTable
   id: CCSecretMediumEventsTable
@@ -407,8 +427,10 @@
       tableId: CCIonStormEventsTable
     - !type:NestedSelector
       tableId: CCVerminEventsTable
+      prob: 0.7 # Claw Command - harmless filler, was always in
     - !type:NestedSelector
       tableId: CargoGiftsTable
+      prob: 0.7 # Claw Command - was always in
     - !type:NestedSelector
       tableId: DerelictBorgEventTable
       prob: 0.7
@@ -423,13 +445,14 @@
       prob: 0.6
     - !type:NestedSelector
       tableId: CCHostileMobLightTable
-      prob: 0.7
+      prob: 1 # Claw Command - was 0.7
     - !type:NestedSelector
       tableId: CCHostileMobHeavyTable
-      prob: 0.45
+      prob: 0.6 # Claw Command - was 0.45, now rolled twice
+      rolls: 2
     - !type:NestedSelector
       tableId: CCHostileMobBossTable
-      prob: 0.15
+      prob: 0.2 # Claw Command - was 0.15
     - !type:NestedSelector
       tableId: CCLrpAntagEventsTable
       prob: 0.3
@@ -446,8 +469,10 @@
       tableId: CCIonStormEventsTable
     - !type:NestedSelector
       tableId: CCVerminEventsTable
+      prob: 0.4 # Claw Command - harmless filler, was always in
     - !type:NestedSelector
       tableId: CargoGiftsTable
+      prob: 0.5 # Claw Command - was always in
     - !type:NestedSelector
       tableId: DerelictBorgEventTable
       prob: 0.8
@@ -462,16 +487,18 @@
       prob: 0.7
     - !type:NestedSelector
       tableId: CCHostileMobLightTable
-      prob: 0.85
+      prob: 1 # Claw Command - was 0.85, now rolled twice
+      rolls: 2
     - !type:NestedSelector
       tableId: CCHostileMobHeavyTable
-      prob: 0.7
+      prob: 0.9 # Claw Command - was 0.7, now rolled twice
+      rolls: 2
     - !type:NestedSelector
       tableId: CCHostileMobBossTable
-      prob: 0.3
+      prob: 0.4 # Claw Command - was 0.3
     - !type:NestedSelector
       tableId: CCLrpAntagEventsTable
-      prob: 0.5
+      prob: 0.6 # Claw Command - was 0.5
 
 # ---------------------------------------------------------------------------
 # Meteors

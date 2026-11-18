@@ -1,0 +1,11 @@
+# Ported from Impstation/Recipes/Cooking/meal_recipes.yml
+
+- type: microwaveMealRecipe
+  id: RecipeCamelSoup
+  result: FoodCamelSoup
+  time: 15
+  group: Soup
+  solids:
+    TearGasGrenade: 1
+    FoodBowlBig: 1
+    Cigarette: 8

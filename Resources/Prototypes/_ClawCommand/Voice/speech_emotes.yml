@@ -67,16 +67,6 @@
     - gekkers
 
 - type: emote
-  id: Blink
-  name: cc-chat-emote-name-blink
-  category: General
-  chatMessages: [cc-chat-emote-msg-blink]
-  chatTriggers:
-    - blink
-    - blinks
-    - blinked
-
-- type: emote
   id: Mars
   name: cc-chat-emote-name-mars
   category: Vocal
@@ -93,6 +83,29 @@
   chatMessages: [cc-chat-emote-msg-wurble]
   chatTriggers:
     - wurble
+
+# Resomi emotes (unlocked through Speech.allowedEmotes)
+- type: emote
+  id: Trill
+  name: cc-chat-emote-name-trill
+  category: Vocal
+  available: false
+  icon: _ClawCommand/Interface/Emotes/caw.png
+  chatMessages: [cc-chat-emote-msg-trill]
+  chatTriggers:
+    - trill
+    - trills
+
+- type: emote
+  id: Warble
+  name: cc-chat-emote-name-warble
+  category: Vocal
+  available: false
+  icon: _ClawCommand/Interface/Emotes/caw.png
+  chatMessages: [cc-chat-emote-msg-warble]
+  chatTriggers:
+    - warble
+    - warbles
 
 # IPC Emotes
 - type: emote

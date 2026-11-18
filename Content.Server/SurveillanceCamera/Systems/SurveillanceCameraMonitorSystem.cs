@@ -1,13 +1,12 @@
 using System.Linq;
-using Content.Server.DeviceNetwork.Systems;
+using Content.Shared._ClawCommand.SyndieOutpost; // Claw Command
 using Content.Shared.DeviceNetwork;
+using Content.Shared.DeviceNetwork.Components; // Claw Command
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Power;
-using Content.Shared.UserInterface;
 using Content.Shared.SurveillanceCamera;
-using Robust.Server.GameObjects;
-using Robust.Shared.Player;
+using Content.Shared.SurveillanceCamera.Components; // Claw Command
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.SurveillanceCamera;
@@ -15,18 +14,14 @@ namespace Content.Server.SurveillanceCamera;
 public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
 {
     [Dependency] private SurveillanceCameraSystem _surveillanceCameras = default!;
-    [Dependency] private UserInterfaceSystem _userInterface = default!;
+    [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
     [Dependency] private DeviceNetworkRouterSystem _deviceNetworkRouter = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, SurveillanceCameraDeactivateEvent>(OnSurveillanceCameraDeactivate);
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, PowerChangedEvent>(OnPowerChanged);
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentStartup>(OnComponentStartup);
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, AfterActivatableUIOpenEvent>(OnToggleInterface);
+
         Subs.BuiEvents<SurveillanceCameraMonitorComponent>(SurveillanceCameraMonitorUiKey.Key, subs =>
         {
             subs.Event<SurveillanceCameraRefreshCamerasMessage>(OnRefreshCamerasMessage);
@@ -35,6 +30,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             subs.Event<SurveillanceCameraMonitorSubnetRequestMessage>(OnSubnetRequest);
             subs.Event<SurveillanceCameraMonitorSwitchMessage>(OnSwitchMessage);
             subs.Event<BoundUIClosedEvent>(OnBoundUiClose);
+            subs.Event<BoundUIOpenedEvent>(OnBoundUiOpen);
         });
     }
 
@@ -81,6 +77,8 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
     /// Router - [ monitor freq ] -> Monitor
 
     #region Event Handling
+
+    [SubscribeLocalEvent]
     private void OnComponentStartup(EntityUid uid, SurveillanceCameraMonitorComponent component, ComponentStartup args)
     {
         RefreshSubnets(uid, component);
@@ -102,7 +100,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         if (ent.Comp.NextCameraAddress == payload.SenderAddress)
         {
             if (payload.SenderAddress != null)
-                ent.Comp.ActiveCameraAddress = payload.SenderAddress;
+                ent.Comp.ActiveCameraAddress = payload.SenderAddress.Value;
             TrySwitchCameraByUid(ent, payload.Sender, ent.Comp);
         }
 
@@ -130,7 +128,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         }
 
         if (payload.SenderAddress != null)
-            ent.Comp.KnownCameras.TryAdd(payload.SenderAddress, payload.Name);
+            ent.Comp.KnownCameras.TryAdd(payload.SenderAddress.Value, payload.Name);
         UpdateUserInterface(ent, ent.Comp);
     }
 
@@ -168,32 +166,33 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         TrySwitchCameraByAddress(uid, message.Address, message.CameraSubnet, component);
     }
 
+    [SubscribeLocalEvent]
     private void OnPowerChanged(EntityUid uid, SurveillanceCameraMonitorComponent component, ref PowerChangedEvent args)
     {
         if (!args.Powered)
         {
             RemoveActiveCamera(uid, component);
             component.NextCameraAddress = null;
-            component.ActiveSubnet = string.Empty;
+            component.ActiveSubnet = null;
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(EntityUid uid, SurveillanceCameraMonitorComponent component, ComponentShutdown args)
     {
         RemoveActiveCamera(uid, component);
     }
 
-
-    private void OnToggleInterface(EntityUid uid, SurveillanceCameraMonitorComponent component,
-        AfterActivatableUIOpenEvent args)
-    {
-        AfterOpenUserInterface(uid, args.User, component);
-    }
-
     // This is to ensure that there's no delay in ensuring that a camera is deactivated.
+    [SubscribeLocalEvent]
     private void OnSurveillanceCameraDeactivate(EntityUid uid, SurveillanceCameraMonitorComponent monitor, SurveillanceCameraDeactivateEvent args)
     {
         DisconnectCamera(uid, false, monitor);
+    }
+
+    private void OnBoundUiOpen(EntityUid uid, SurveillanceCameraMonitorComponent component, BoundUIOpenedEvent args)
+    {
+        AddViewer(uid, args.Actor, component);
     }
 
     private void OnBoundUiClose(EntityUid uid, SurveillanceCameraMonitorComponent component, BoundUIClosedEvent args)
@@ -213,7 +212,15 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             return;
         }
 
-        var payload = new SurveillanceCameraHeartbeatPayload();
+        // Claw Command - hacked monitors don't need heartbeats, just reset the timer
+        if (IsHackedMonitor(uid))
+        {
+            monitor.LastHeartbeat = 0;
+            monitor.LastHeartbeatSent = 0;
+            return;
+        }
+
+        var payload = new SurveillanceCameraHeartbeatRequestPayload();
         _deviceNetworkRouter.SendPacketRouted(uid, ref payload, subnetAddress, monitor.ActiveCameraAddress, ProtoMan.Index(activeSubnet).Frequency);
 
         monitor.LastHeartbeatSent = 0;
@@ -232,7 +239,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         }
 
         monitor.ActiveCamera = null;
-        monitor.ActiveCameraAddress = string.Empty;
+        monitor.ActiveCameraAddress = DeviceAddress.Invalid;
         RemComp<ActiveSurveillanceCameraMonitorComponent>(uid);
         UpdateUserInterface(uid, monitor);
     }
@@ -254,6 +261,13 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             || monitor.ActiveSubnet == null
             || !monitor.KnownSubnets.TryGetValue(monitor.ActiveSubnet.Value, out var subnetData))
             return;
+
+        // Claw Command - hacked monitors repopulate cameras directly instead of pinging
+        if (IsHackedMonitor(uid))
+        {
+            HackedPopulateCameras(uid, monitor.ActiveSubnet.Value, monitor);
+            return;
+        }
 
         var payload = new SurveillanceCameraPingPayload { Subnet = monitor.ActiveSubnet };
         _deviceNetworkRouter.SendPacketRouted(uid, ref payload, null, null, ProtoMan.Index(monitor.ActiveSubnet.Value).Frequency);
@@ -285,16 +299,36 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             return;
         }
 
+        // Claw Command - if hacked, directly populate subnets from all routers
+        if (IsHackedMonitor(uid))
+        {
+            var routerQuery = EntityQueryEnumerator<SurveillanceCameraRouterComponent, DeviceNetworkComponent>();
+            while (routerQuery.MoveNext(out _, out var router, out var routerNet))
+            {
+                if (router.SubnetFrequencyId is { } subnetId && router.Active)
+                    monitor.KnownSubnets.TryAdd(subnetId, routerNet.Address);
+            }
+
+            UpdateUserInterface(uid, monitor);
+            return;
+        }
+
         var payload = new SurveillanceCameraPingSubnetPayload();
         _deviceNetworkSystem.SendPacket(uid, null, ref payload);
     }
 
-    private void ConnectToSubnet(EntityUid uid, string subnet, SurveillanceCameraMonitorComponent? monitor = null)
+    private void ConnectToSubnet(EntityUid uid, ProtoId<DeviceFrequencyPrototype> subnet, SurveillanceCameraMonitorComponent? monitor = null)
     {
         if (!Resolve(uid, ref monitor)
-            || string.IsNullOrEmpty(subnet)
             || !monitor.KnownSubnets.TryGetValue(subnet, out var address))
         {
+            return;
+        }
+
+        // Claw Command - if hacked, directly populate cameras for the subnet
+        if (IsHackedMonitor(uid))
+        {
+            HackedPopulateCameras(uid, subnet, monitor);
             return;
         }
 
@@ -311,6 +345,10 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         {
             return;
         }
+
+        // Claw Command - hacked monitors never connected over the network, nothing to disconnect
+        if (IsHackedMonitor(uid))
+            return;
 
         var payload = new SurveillanceCameraSubnetDisconnectPayload();
         _deviceNetworkSystem.SendPacket(uid, address, ref payload);
@@ -367,6 +405,10 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
 
         monitor.ActiveCamera = camera;
 
+        // Reset the heartbeat timers for the new device.
+        monitor.LastHeartbeat = 0;
+        monitor.LastHeartbeatSent = 0;
+
         AddComp<ActiveSurveillanceCameraMonitorComponent>(uid);
 
         UpdateUserInterface(uid, monitor);
@@ -385,16 +427,27 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
 
         monitor.ActiveCamera = camera;
 
+        // Reset the heartbeat timers for the new device.
+        monitor.LastHeartbeat = 0;
+        monitor.LastHeartbeatSent = 0;
+
         UpdateUserInterface(uid, monitor);
     }
 
-    private void TrySwitchCameraByAddress(EntityUid uid, string address, string? cameraSubnet = null, SurveillanceCameraMonitorComponent? monitor = null)
+    private void TrySwitchCameraByAddress(EntityUid uid, DeviceAddress address, ProtoId<DeviceFrequencyPrototype>? cameraSubnet = null, SurveillanceCameraMonitorComponent? monitor = null)
     {
         if (!Resolve(uid, ref monitor))
             return;
 
         if (cameraSubnet != null && cameraSubnet != monitor.ActiveSubnet)
-            SetActiveSubnet(uid, cameraSubnet, monitor);
+            SetActiveSubnet(uid, cameraSubnet.Value, monitor);
+
+        // Claw Command - if hacked, find and connect to the camera directly
+        if (IsHackedMonitor(uid))
+        {
+            HackedSwitchCamera(uid, address, monitor);
+            return;
+        }
 
         if (monitor.ActiveSubnet is not { } activeSubnet
             || !monitor.KnownSubnets.TryGetValue(activeSubnet, out var subnetAddress))
@@ -437,19 +490,6 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         UpdateUserInterface(uid, monitor);
     }
 
-    // This is public primarily because it might be useful to have the ability to
-    // have this component added to any entity, and have them open the BUI (somehow).
-    public void AfterOpenUserInterface(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent? monitor = null, ActorComponent? actor = null)
-    {
-        if (!Resolve(uid, ref monitor)
-            || !Resolve(player, ref actor))
-        {
-            return;
-        }
-
-        AddViewer(uid, player);
-    }
-
     private void UpdateUserInterface(EntityUid uid, SurveillanceCameraMonitorComponent? monitor = null, EntityUid? player = null)
     {
         if (!Resolve(uid, ref monitor))
@@ -465,4 +505,56 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             monitor.KnownCameras);
         _userInterface.SetUiState(uid, SurveillanceCameraMonitorUiKey.Key, state);
     }
+
+    // Claw Command start - syndicate outpost hacked monitor support (see SyndieOutpostHackSystem)
+    private bool IsHackedMonitor(EntityUid uid)
+    {
+        return TryComp<SyndieOutpostHackComponent>(uid, out var hack) && hack.HackSucceeded;
+    }
+
+    // Directly populate cameras for a hacked monitor by querying camera entities
+    private void HackedPopulateCameras(EntityUid uid, ProtoId<DeviceFrequencyPrototype> subnet, SurveillanceCameraMonitorComponent monitor)
+    {
+        // Cameras on a subnet receive on that subnet's frequency
+        // (same value the router stores in SubnetFrequency).
+        if (!ProtoMan.TryIndex(subnet, out var subnetProto))
+            return;
+
+        var subnetFreq = subnetProto.Frequency;
+
+        var cameraQuery = EntityQueryEnumerator<SurveillanceCameraComponent, DeviceNetworkComponent>();
+        while (cameraQuery.MoveNext(out var camUid, out var cam, out var camNet))
+        {
+            if (!cam.Active)
+                continue;
+
+            if (camNet.ReceiveFrequency != subnetFreq)
+                continue;
+
+            var cameraName = cam.UseEntityNameAsCameraId ? Name(camUid) : cam.CameraId;
+            monitor.KnownCameras[camNet.Address] = cameraName;
+        }
+
+        UpdateUserInterface(uid, monitor);
+    }
+
+    // Directly switch to a camera by address for hacked monitors
+    private void HackedSwitchCamera(EntityUid uid, DeviceAddress address, SurveillanceCameraMonitorComponent monitor)
+    {
+        // Find camera entity by device network address
+        var cameraQuery = EntityQueryEnumerator<SurveillanceCameraComponent, DeviceNetworkComponent>();
+        while (cameraQuery.MoveNext(out var camUid, out var cam, out var camNet))
+        {
+            if (camNet.Address != address || !cam.Active)
+                continue;
+
+            monitor.ActiveCameraAddress = address;
+            monitor.NextCameraAddress = null;
+            monitor.LastHeartbeat = 0;
+
+            TrySwitchCameraByUid(uid, camUid, monitor);
+            return;
+        }
+    }
+    // Claw Command end
 }

@@ -1,4 +1,4 @@
-﻿using Content.Shared.Administration;
+using Content.Shared.Administration;
 using Content.Shared.CCVar.CVarAccess;
 using Robust.Shared.Configuration;
 
@@ -31,7 +31,7 @@ public sealed partial class CCVars
     ///     Whether the arrivals shuttle is enabled.
     /// </summary>
     public static readonly CVarDef<bool> ArrivalsShuttles =
-        CVarDef.Create("shuttle.arrivals", true, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.arrivals", true);
 
     /// <summary>
     ///     The map to use for the arrivals station.
@@ -55,7 +55,7 @@ public sealed partial class CCVars
     ///     Should all players who spawn at arrivals have godmode until they leave the map?
     /// </summary>
     public static readonly CVarDef<bool> GodmodeArrivals =
-        CVarDef.Create("shuttle.godmode_arrivals", false, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.godmode_arrivals", false);
 
     /// <summary>
     ///     If a grid is split then hide any smaller ones under this mass (kg) from the map.
@@ -190,6 +190,20 @@ public sealed partial class CCVars
     /// </summary>
     public static readonly CVarDef<int> EmergencyShuttleAutoCallExtensionTime =
         CVarDef.Create("shuttle.auto_call_extension_time", 45, CVar.SERVERONLY);
+
+    // claw command
+    /// <summary>
+    ///     Damping modifier applied to a shuttle when its inertial dampeners are set to Off (full Newtonian flight, no assist).
+    /// </summary>
+    public static readonly CVarDef<float> ShuttleDampeningOffStrength =
+        CVarDef.Create("shuttle.dampening_off_strength", 0f, CVar.SERVERONLY);
+
+    // claw command
+    /// <summary>
+    ///     Damping modifier applied to a shuttle when its inertial dampeners are set to Anchored (hard brake, rapidly kills drift).
+    /// </summary>
+    public static readonly CVarDef<float> ShuttleDampeningAnchoredStrength =
+        CVarDef.Create("shuttle.dampening_anchored_strength", 20f, CVar.SERVERONLY);
 
     // claw command
     /// <summary>

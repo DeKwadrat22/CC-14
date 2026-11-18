@@ -1,0 +1,236 @@
+# Ported from Euphoria/Recipes/Cooking/recipe_cards.yml
+# Plain Paper entities. The source's topping metamorph system for FoodHotdogBun was not ported; each card
+# instead matches a microwave recipe in Recipes/Cooking/meal_recipes_hotdogs.yml - keep the two in sync.
+# No new sprite assets needed; they use the existing vanilla Objects/Misc/folders.rsi and
+# Objects/Misc/bureaucracy.rsi (via the Paper parent). The folder spawns in the chef's locker.
+
+- type: entity
+  id: BoxFolderHotdogRecipes
+  parent: BoxFolderBaseEmpty
+  name: hotdog recipes
+  description: A folder of hotdog recipes from DonkCo.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/folders.rsi
+    layers:
+    - state: folder-colormap
+      color: "#9fed58"
+    - state: folder-base
+  - type: StorageFill
+    contents:
+    - id: PaperRecipeCardHotdogLA
+    - id: PaperRecipeCardHotdogHuman
+    - id: PaperRecipeCardHotdogTofu
+    - id: PaperRecipeCardHotdogDirty
+    - id: PaperRecipeCardHotdogChicago
+    - id: PaperRecipeCardHotdogChili
+    - id: PaperRecipeCardHotdogConey
+    - id: PaperRecipeCardHotdogHalfSmoke
+    - id: PaperRecipeCardHotdogBacon
+    - id: PaperRecipeCardHotdogFish
+    - id: PaperRecipeCardHotdogPolish
+
+- type: entity
+  id: PaperRecipeCardHotdogLA
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog LA
+  name: the Los Angeles
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Los Angeles[/head]
+
+      1 - Cooked Sausage
+      1 - Chili Pepper
+      1 - Onion Slice
+      1 - Cooked Bacon
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogHuman
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog human
+  name: the Humadog
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Humadog[/head]
+
+      1 - Cooked Sausage
+      1 - Raw Human Meat
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogTofu
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog tofu
+  name: the Tofudog
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Tofudog[/head]
+
+      1 - Tofu Slice
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogDirty
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog dirty
+  name: the Dirty Water
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Dirty Water[/head]
+
+      1 - Cooked Sausage
+      1 - Cabbage
+      1 - Onion Slice
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogChicago
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog chicago
+  name: the Chicago
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Chicago[/head]
+
+      1 - Cooked Sausage
+      1 - Tomato
+      1 - Onion Slice
+      1 - Chili Pepper
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogChili
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog chili
+  name: the Chilidog
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Chilidog[/head]
+
+      1 - Cooked Sausage
+      1 - Bowl of Hot Chili
+      1 - Cheese
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogConey
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog coney
+  name: the Coney Island
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Coney Island[/head]
+
+      1 - Cooked Sausage
+      1 - Bowl of Hot Chili
+      1 - Onion Slice
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogHalfSmoke
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog half smoke
+  name: the Half Smoke
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Half Smoke[/head]
+
+      1 - Cooked Sausage
+      1 - Bowl of Hot Chili
+      1 - BBQ Ribs
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogBacon
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog bacon
+  name: the Bacon Supreme
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Bacon Supreme[/head]
+
+      1 - Cooked Sausage
+      2 - Cooked Bacon
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogFish
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog fish
+  name: the Fishdog
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Fishdog[/head]
+
+      1 - Raw Carp Fillet
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]
+
+- type: entity
+  id: PaperRecipeCardHotdogPolish
+  categories: [ HideSpawnMenu ]
+  suffix: hotdog polish
+  name: the Polish Boy
+  parent: Paper
+  components:
+  - type: Paper
+    content: |2
+      [head=2]The Polish Boy[/head]
+
+      1 - Cooked Sausage
+      1 - Serving of Space Fries
+      1 - Cabbage
+
+      Served in a hotdog bun.
+
+      [italic]Recipe provided by DonkCo.[/italic]

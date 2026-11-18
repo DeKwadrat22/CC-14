@@ -25,8 +25,11 @@
         layer:
         - TableLayer
   - type: IconSmooth
-    key: state
-    base: state_
+    key: tableframe
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ tableframe ]
+      base: state_
   - type: Damageable
     damageModifierSet: RodMetalMod
   - type: Destructible
@@ -75,8 +78,11 @@
   - type: Damageable
     damageModifierSet: WoodMod
   - type: IconSmooth
-    key: state
-    base: state_
+    key: tableframe
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ tableframe ]
+      base: state_
   - type: Destructible
     thresholds:
     - trigger: *DamageFurnitureWeak
@@ -121,8 +127,11 @@
   - type: Damageable
     damageModifierSet: RodMetalMod
   - type: IconSmooth
-    key: state
-    base: state_
+    key: tableframe
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ tableframe ]
+      base: state_
   - type: Destructible
     thresholds:
     - trigger: *DamageFurnitureWeak
@@ -169,9 +178,6 @@
           SheetSteel1:
             min: 1
             max: 1
-  - type: IconSmooth
-    key: metaltable
-    base: state_
   - type: Construction
     graph: Table
     node: Table
@@ -203,7 +209,11 @@
             min: 0
             max: 1
   - type: IconSmooth
-    key: metalreinforcedtable
+    key: metaltable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ metaltable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableReinforced
@@ -214,6 +224,8 @@
       types:
         Blunt: 8
     bonkTime: 3
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurnitureWeak ]
@@ -250,12 +262,18 @@
       - *ChangeNodeFrame
   - type: IconSmooth
     key: glasstable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ glasstable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableGlass
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepTile
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurnitureWeak ]
@@ -291,6 +309,10 @@
       - *ChangeNodeFrame
   - type: IconSmooth
     key: cardtable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ cardtable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableCard
@@ -333,13 +355,19 @@
             min: 1
             max: 1
   - type: IconSmooth
-    key: reinforcedglasstable
+    key: glasstable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ glasstable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableReinforcedGlass
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepTile
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurnitureWeak ]
@@ -376,13 +404,19 @@
             min: 1
             max: 1
   - type: IconSmooth
-    key: plasmaglasstable
+    key: glasstable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ glasstable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TablePlasmaGlass
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepTile
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurniture ]
@@ -408,10 +442,16 @@
             min: 1
             max: 1
   - type: IconSmooth
-    key: brasstable
+    key: metaltable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ metaltable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableBrass
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurniture ]
@@ -438,12 +478,18 @@
             max: 1
   - type: IconSmooth
     key: woodtable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ woodtable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableWood
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepWood
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurnitureWeak ]
@@ -472,7 +518,11 @@
       - !type:ChangeConstructionNodeBehavior
         node: TableWood
   - type: IconSmooth
-    key: woodgambletable
+    key: woodtable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ woodtable ]
+      base: state_
   - type: Construction
     graph: Table
     node: TableCarpet
@@ -482,6 +532,8 @@
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCarpet
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurniture ]
@@ -504,9 +556,15 @@
           path: /Audio/Effects/break_stone.ogg
   - type: IconSmooth
     key: stonetable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ stonetable ]
+      base: state_
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepFloor
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurniture ]
@@ -537,12 +595,18 @@
           "/Audio/Weapons/slash.ogg"
   - type: IconSmooth
     key: webtable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ webtable ]
+      base: state_
   - type: Construction
     graph: WebStructures
     node: table
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCarpet
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   parent: [ TableBase, StructureHealthFurniture ]
@@ -591,9 +655,15 @@
         node: TableWood
   - type: IconSmooth
     key: fancytable
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ fancytable ]
+      base: state_
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCarpet
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: CosmicTable
 
 - type: entity
   id: TableFancyBlue
@@ -616,8 +686,6 @@
   - type: Construction
     graph: Table
     node: TableFancyBlue
-  - type: IconSmooth
-    key: fancytableblue
 
 - type: entity
   id: TableFancySkyBlue
@@ -638,8 +706,6 @@
   - type: Construction
     graph: Table
     node: TableFancySkyBlue
-  - type: IconSmooth
-    key: fancytableskyblue
 
 - type: entity
   id: TableFancyCyan
@@ -660,8 +726,6 @@
   - type: Construction
     graph: Table
     node: TableFancyCyan
-  - type: IconSmooth
-    key: fancytablecyan
 
 - type: entity
   id: TableFancyBlack
@@ -682,8 +746,6 @@
   - type: Construction
     graph: Table
     node: TableFancyBlack
-  - type: IconSmooth
-    key: fancytableblack
 
 - type: entity
   id: TableFancyRed
@@ -704,8 +766,6 @@
   - type: Construction
     graph: Table
     node: TableFancyRed
-  - type: IconSmooth
-    key: fancytablered
 
 - type: entity
   id: TableFancyPurple
@@ -726,8 +786,6 @@
   - type: Construction
     graph: Table
     node: TableFancyPurple
-  - type: IconSmooth
-    key: fancytablepurple
 
 - type: entity
   id: TableFancyPink
@@ -748,8 +806,6 @@
   - type: Construction
     graph: Table
     node: TableFancyPink
-  - type: IconSmooth
-    key: fancytablepink
 
 - type: entity
   id: TableFancyGreen
@@ -770,8 +826,6 @@
   - type: Construction
     graph: Table
     node: TableFancyGreen
-  - type: IconSmooth
-    key: fancytablegreen
 
 - type: entity
   id: TableFancyOrange
@@ -792,8 +846,6 @@
   - type: Construction
     graph: Table
     node: TableFancyOrange
-  - type: IconSmooth
-    key: fancytableorange
 
 - type: entity
   id: TableFancyWhite
@@ -814,8 +866,6 @@
   - type: Construction
     graph: Table
     node: TableFancyWhite
-  - type: IconSmooth
-    key: fancytablewhite
 
 #endregion
 #Debug
@@ -867,9 +917,6 @@
           MaterialWoodPlank1:
             min: 0
             max: 1
-  - type: IconSmooth
-    key: counterwood
-    base: state_
   - type: Construction
     graph: Table
     node: CounterWood
@@ -902,9 +949,6 @@
           SheetSteel1:
             min: 0
             max: 1
-  - type: IconSmooth
-    key: countermetal
-    base: state_
   - type: Construction
     graph: Table
     node: CounterMetal

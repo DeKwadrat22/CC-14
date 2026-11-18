@@ -1,0 +1,112 @@
+# Microwave recipes for the new mains in
+# _ClawCommand/Entities/Objects/Consumable/Food/meals_mains.yml.
+
+- type: microwaveMealRecipe
+  id: RecipeMealKhinkali
+  result: FoodMealKhinkali
+  time: 10
+  group: Meat
+  solids:
+    FoodDoughSlice: 2
+    FoodMeatMeatballCooked: 1
+    FoodGarlic: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealStewedSoyMeat
+  result: FoodMealStewedSoyMeat
+  time: 15
+  group: Savory
+  solids:
+    FoodSoyDope: 2
+    FoodCarrot: 1
+    FoodTomato: 1
+
+- type: microwaveMealRecipe
+  id: RecipeSoyDope
+  result: FoodSoyDope
+  time: 5
+  group: Other
+  solids:
+    FoodSoybeans: 2
+
+- type: microwaveMealRecipe
+  id: RecipeMealSweetAndSourChicken
+  result: FoodMealSweetAndSourChicken
+  time: 10
+  group: Meat
+  reagents:
+    Soysauce: 4
+  solids:
+    FoodBakedNugget: 2
+    FoodPineappleSlice: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealCorndog
+  result: FoodMealCorndog
+  time: 10
+  group: Meat
+  reagents:
+    Mustard: 5
+    Ketchup: 5
+  solids:
+    FoodMeatCutletCooked: 1
+    FoodBreadBun: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealGreenEggsAndHam
+  result: FoodMealGreenEggsAndHam
+  time: 10
+  group: Breakfast
+  solids:
+    FoodMealFriedegg: 1
+    FoodMeatCutletCooked: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealStuffedLegion
+  result: FoodMealStuffedLegion
+  time: 20
+  group: Meat
+  reagents:
+    Ketchup: 4
+    CapsaicinOil: 4
+  solids:
+    FoodMeatGoliathCooked: 1
+
+- type: microwaveMealRecipe
+  id: RecipeTatorTot
+  result: FoodTatorTot
+  time: 10
+  group: Savory
+  solids:
+    FoodPotato: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealEggWrap
+  result: FoodMealEggWrap
+  time: 10
+  group: Breakfast
+  reagents:
+    Soysauce: 5
+  solids:
+    FoodMealFriedegg: 1
+    FoodCabbage: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealMashedPotato
+  result: FoodMealMashedPotato
+  time: 10
+  group: Savory
+  reagents:
+    Milk: 5
+    TableSalt: 1
+  solids:
+    FoodPotato: 1
+
+- type: microwaveMealRecipe
+  id: RecipeMealButteredPotato
+  result: FoodMealButteredPotato
+  time: 5
+  group: Savory
+  solids:
+    FoodMealMashedPotato: 1
+    FoodButterSlice: 1

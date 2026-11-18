@@ -59,7 +59,7 @@ public sealed partial class OreBagSystem : EntitySystem
                 validEntities.Add(entity);
 
         foreach (var entity in validEntities)
-            _materialStorage.TryInsertMaterialEntity(args.User, entity, args.Target.Value);
+            InsertOre(args.User, entity, args.Target.Value);
     }
 
     private void OnDrag(Entity<OreBagComponent> ent, ref DragDropDraggedEvent args)
@@ -74,9 +74,18 @@ public sealed partial class OreBagSystem : EntitySystem
                 validEntities.Add(entity);
 
         foreach (var entity in validEntities)
-            _materialStorage.TryInsertMaterialEntity(args.User, entity, args.Target);
+            InsertOre(args.User, entity, args.Target);
 
         args.Handled = true;
+    }
+
+    /// <summary>
+    /// Inserts an ore bag's contents into a material storage entity.
+    /// Mining points are awarded later, when the ore is smelted (see <see cref="MiningPointsSystem"/>).
+    /// </summary>
+    private void InsertOre(EntityUid user, EntityUid ore, EntityUid target)
+    {
+        _materialStorage.TryInsertMaterialEntity(user, ore, target);
     }
 
     private void OnDragAttempt(Entity<OreBagComponent> ent, ref CanDropDraggedEvent args)

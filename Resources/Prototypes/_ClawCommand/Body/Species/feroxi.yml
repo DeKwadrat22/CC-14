@@ -149,7 +149,7 @@
   - type: Speech
     speechSounds: Tenor
     speechVerb: SpeechVerbFeroxi
-    allowedEmotes: ['Gnash', 'Thump']
+    allowedEmotes: ['Gnash', 'Thump', 'Growl', 'Purr', 'Yip']
   - type: TypingIndicator
     proto: Feroxi
   - type: Vocal
@@ -167,13 +167,18 @@
       types:
         Piercing: 7
   - type: Temperature
-    currentTemperature: 310.15
-    specificHeat: 38
+    specificHeat: 2700 # Claw Command - rescaled from 38 for the joule-based heat model
   - type: TemperatureProtection
     coolingCoefficient: 0.9
   - type: Wagging # TODO: Need to add the wagging sprites.
-  - type: Thirst
-    baseDecayRate: 0.2 # Double that of default value.
+  # Claw Command - was the retired `Thirst` component with baseDecayRate 0.2 (double the default 0.1); now a satiation
+  # prototype. Redeclaring Satiation replaces the inherited one wholesale, so Hunger is restated too.
+  - type: Satiation
+    satiations:
+      Hunger:
+        prototype: NormalSatiationHunger
+      Thirst:
+        prototype: FeroxiSatiationThirst
   - type: FeroxiDehydrate
     hydratedMetabolizer: MetabolizerFeroxi
     dehydratedMetabolizer: MetabolizerFeroxiDehydrated

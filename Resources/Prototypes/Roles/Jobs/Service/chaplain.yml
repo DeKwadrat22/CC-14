@@ -6,6 +6,7 @@
   startingGear: ChaplainGear
   icon: "JobIconChaplain"
   supervisors: job-supervisors-hop
+  guides: [ Chaplain ] # Claw Command - dedicated chaplain page
   access:
   - Chapel
   - Maintenance
@@ -13,16 +14,19 @@
   - !type:AddComponentSpecial
     components:
     - type: BibleUser #Lets them heal with bibles
+    - type: Condemned # Claw Command - devil: their soul is already spoken for
+      soulOwnedNotDevil: true
 
 - type: startingGear
   id: ChaplainGear
   equipment:
-    shoes: ClothingShoesColorBlack
     id: ChaplainPDA
     ears: ClothingHeadsetService
   storage:
     back:
     - RubberStampChaplain
+    - CosmicCenser # Claw Command - Cosmic Cult counterplay
+    - Nullrod # Claw Command
 
 - type: chameleonOutfit
   id: ChaplainChameleonOutfit

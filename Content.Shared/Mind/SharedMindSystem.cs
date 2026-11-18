@@ -364,7 +364,7 @@ public abstract partial class SharedMindSystem : EntitySystem
     public void AddObjective(EntityUid mindId, MindComponent mind, EntityUid objective)
     {
         var title = Name(objective);
-        _adminLogger.Add(LogType.Mind, LogImpact.Low, $"Objective {objective} ({title}) added to mind of {MindOwnerLoggingString(mind)}");
+        _adminLogger.Add(LogType.MindRole, LogImpact.Low, $"Objective {objective} ({title}) added to mind of {MindOwnerLoggingString(mind)}"); // Claw Command - was LogType.Mind (antag reveal gate)
         mind.Objectives.Add(objective);
     }
 
@@ -380,7 +380,7 @@ public abstract partial class SharedMindSystem : EntitySystem
         var objective = mind.Objectives[index];
 
         var title = Name(objective);
-        _adminLogger.Add(LogType.Mind, LogImpact.Low, $"Objective {objective} ({title}) removed from the mind of {MindOwnerLoggingString(mind)}");
+        _adminLogger.Add(LogType.MindRole, LogImpact.Low, $"Objective {objective} ({title}) removed from the mind of {MindOwnerLoggingString(mind)}"); // Claw Command - was LogType.Mind (antag reveal gate)
         mind.Objectives.Remove(objective);
 
         // garbage collection - only delete the objective entity if no mind uses it anymore
@@ -394,6 +394,18 @@ public abstract partial class SharedMindSystem : EntitySystem
 
         Del(objective);
         return true;
+    }
+
+    /// <summary>
+    /// Removes every objective from a mind. Used to strip objectives when a mind loses its antagonist status,
+    /// e.g. when cloning a body.
+    /// </summary>
+    public void ClearObjectives(EntityUid mindId, MindComponent mind)
+    {
+        while (mind.Objectives.Count > 0)
+        {
+            TryRemoveObjective(mindId, mind, 0);
+        }
     }
 
     public bool TryGetObjectiveComp<T>(EntityUid uid, [NotNullWhen(true)] out T? objective) where T : IComponent

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/27/2026 21:20:53
-  entityCount: 24602
+  entityCount: 24571
 maps:
 - 5
 grids:
@@ -8505,136 +8505,6 @@ entities:
     - type: Transform
       pos: 38.38827,-0.43327445
       parent: 2
-- proto: ActionToggleInternals
-  entities:
-  - uid: 4629
-    components:
-    - type: Transform
-      parent: 4627
-  - uid: 6501
-    components:
-    - type: Transform
-      parent: 6499
-  - uid: 9259
-    components:
-    - type: Transform
-      parent: 8172
-  - uid: 9261
-    components:
-    - type: Transform
-      parent: 8173
-  - uid: 9882
-    components:
-    - type: Transform
-      parent: 9875
-  - uid: 22680
-    components:
-    - type: Transform
-      parent: 22679
-  - uid: 22682
-    components:
-    - type: Transform
-      parent: 22681
-  - uid: 22684
-    components:
-    - type: Transform
-      parent: 22683
-- proto: ActionToggleJetpack
-  entities:
-  - uid: 4628
-    components:
-    - type: Transform
-      parent: 4627
-  - uid: 6500
-    components:
-    - type: Transform
-      parent: 6499
-  - uid: 9240
-    components:
-    - type: Transform
-      parent: 8172
-  - uid: 9260
-    components:
-    - type: Transform
-      parent: 8173
-  - uid: 9876
-    components:
-    - type: Transform
-      parent: 9875
-- proto: ActionToggleLight
-  entities:
-  - uid: 1360
-    components:
-    - type: Transform
-      parent: 3616
-  - uid: 1368
-    components:
-    - type: Transform
-      parent: 3624
-  - uid: 2093
-    components:
-    - type: Transform
-      parent: 2092
-  - uid: 2669
-    components:
-    - type: Transform
-      parent: 3627
-  - uid: 7426
-    components:
-    - type: Transform
-      parent: 8960
-  - uid: 7427
-    components:
-    - type: Transform
-      parent: 20800
-  - uid: 7431
-    components:
-    - type: Transform
-      parent: 20801
-  - uid: 7939
-    components:
-    - type: Transform
-      parent: 7930
-  - uid: 9731
-    components:
-    - type: Transform
-      parent: 9728
-  - uid: 11820
-    components:
-    - type: Transform
-      parent: 11813
-  - uid: 12715
-    components:
-    - type: Transform
-      parent: 8197
-  - uid: 16210
-    components:
-    - type: Transform
-      parent: 16209
-  - uid: 16212
-    components:
-    - type: Transform
-      parent: 16211
-  - uid: 16214
-    components:
-    - type: Transform
-      parent: 16213
-  - uid: 16216
-    components:
-    - type: Transform
-      parent: 16215
-  - uid: 18188
-    components:
-    - type: Transform
-      parent: 18187
-  - uid: 23351
-    components:
-    - type: Transform
-      parent: 23350
-  - uid: 23353
-    components:
-    - type: Transform
-      parent: 23352
 - proto: AirAlarm
   entities:
   - uid: 6
@@ -10654,8 +10524,7 @@ entities:
         board: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
+          ents: []
   - uid: 759
     components:
     - type: Transform
@@ -10704,8 +10573,7 @@ entities:
         board: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - invalid
+          ents: []
   - uid: 16835
     components:
     - type: Transform
@@ -59248,7 +59116,6 @@ entities:
       pos: 8.454691,10.562467
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 2093
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -59258,8 +59125,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 2093
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -59270,7 +59136,6 @@ entities:
       pos: 10.458372,21.718285
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 1360
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -59280,8 +59145,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 1360
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -59292,7 +59156,6 @@ entities:
       pos: 10.366506,21.729416
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 1368
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -59302,8 +59165,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 1368
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -59333,7 +59195,6 @@ entities:
       pos: 10.679006,21.80754
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 2669
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -59343,8 +59204,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 2669
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -59379,7 +59239,6 @@ entities:
       pos: 8.698441,10.581217
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 11820
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -59389,8 +59248,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 11820
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -68405,7 +68263,6 @@ entities:
       pos: 40.300125,44.473125
       parent: 2
     - type: GasTank
-      toggleActionEntity: 22680
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -68413,8 +68270,7 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 22680
+          ents: []
 - proto: DoubleEmergencyOxygenTankFilled
   entities:
   - uid: 564
@@ -69551,7 +69407,6 @@ entities:
       pos: 40.518875,44.67625
       parent: 2
     - type: GasTank
-      toggleActionEntity: 22682
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -69559,15 +69414,13 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 22682
+          ents: []
   - uid: 22683
     components:
     - type: Transform
       pos: 40.612625,44.473125
       parent: 2
     - type: GasTank
-      toggleActionEntity: 22684
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -69575,8 +69428,7 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 22684
+          ents: []
 - proto: ExtendedEmergencyOxygenTank
   entities:
   - uid: 5345
@@ -69758,7 +69610,6 @@ entities:
       parent: 2
     - type: FaxMachine
       name: Medical
-      destinationAddress: Medical
   - uid: 5369
     components:
     - type: Transform
@@ -69773,7 +69624,6 @@ entities:
       parent: 2
     - type: FaxMachine
       name: Epistemics
-      destinationAddress: Science
   - uid: 5374
     components:
     - type: Transform
@@ -69781,7 +69631,6 @@ entities:
       parent: 2
     - type: FaxMachine
       name: Bridge
-      destinationAddress: bridge
   - uid: 5842
     components:
     - type: Transform
@@ -74596,7 +74445,6 @@ entities:
       pos: 29.634827,9.50016
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 23351
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74606,8 +74454,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 23351
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -74618,7 +74465,6 @@ entities:
       pos: 28.806702,8.583833
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 23353
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74628,8 +74474,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 23353
+          ents: []
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -74685,7 +74530,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 7426
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74695,8 +74539,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 7426
+          ents: []
     - type: ActionsContainer
   - uid: 9728
     components:
@@ -74707,7 +74550,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 9731
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74717,8 +74559,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 9731
+          ents: []
     - type: ActionsContainer
   - uid: 16209
     components:
@@ -74729,7 +74570,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 16210
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74739,8 +74579,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 16210
+          ents: []
     - type: ActionsContainer
   - uid: 16211
     components:
@@ -74751,7 +74590,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 16212
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74761,8 +74599,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 16212
+          ents: []
     - type: ActionsContainer
   - uid: 16213
     components:
@@ -74773,7 +74610,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 16214
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74783,8 +74619,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 16214
+          ents: []
     - type: ActionsContainer
   - uid: 16215
     components:
@@ -74795,7 +74630,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 16216
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74805,8 +74639,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 16216
+          ents: []
     - type: ActionsContainer
   - uid: 18186
     components:
@@ -74822,7 +74655,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 18188
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74832,8 +74664,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 18188
+          ents: []
     - type: ActionsContainer
   - uid: 20800
     components:
@@ -74844,7 +74675,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 7427
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74854,8 +74684,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 7427
+          ents: []
     - type: ActionsContainer
   - uid: 20801
     components:
@@ -74866,7 +74695,6 @@ entities:
       angularDamping: 0
       linearDamping: 0
     - type: HandheldLight
-      toggleActionEntity: 7431
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -74876,8 +74704,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 7431
+          ents: []
     - type: ActionsContainer
 - proto: FloodlightBroken
   entities:
@@ -101664,7 +101491,7 @@ entities:
     - type: Transform
       pos: -16.5,-39.5
       parent: 2
-- proto: Gateway
+- proto: GatewayLavalandStation
   entities:
   - uid: 17113
     components:
@@ -113407,9 +113234,7 @@ entities:
       pos: -59.44344,16.80829
       parent: 2
     - type: GasTank
-      toggleActionEntity: 9259
     - type: Jetpack
-      toggleActionEntity: 9240
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -113417,18 +113242,14 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 9240
-          - 9259
+          ents: []
   - uid: 8173
     components:
     - type: Transform
       pos: -59.46219,16.508291
       parent: 2
     - type: GasTank
-      toggleActionEntity: 9261
     - type: Jetpack
-      toggleActionEntity: 9260
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -113436,9 +113257,7 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 9260
-          - 9261
+          ents: []
 - proto: JetpackSecurityFilled
   entities:
   - uid: 4627
@@ -113447,9 +113266,7 @@ entities:
       pos: -19.367214,11.424214
       parent: 2
     - type: GasTank
-      toggleActionEntity: 4629
     - type: Jetpack
-      toggleActionEntity: 4628
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -113457,18 +113274,14 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 4628
-          - 4629
+          ents: []
   - uid: 6499
     components:
     - type: Transform
       pos: -19.742214,11.517964
       parent: 2
     - type: GasTank
-      toggleActionEntity: 6501
     - type: Jetpack
-      toggleActionEntity: 6500
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -113476,18 +113289,14 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 6500
-          - 6501
+          ents: []
   - uid: 9875
     components:
     - type: Transform
       pos: -19.292215,11.536715
       parent: 2
     - type: GasTank
-      toggleActionEntity: 9882
     - type: Jetpack
-      toggleActionEntity: 9876
     - type: Physics
       angularDamping: 0
       linearDamping: 0
@@ -113495,9 +113304,7 @@ entities:
     - type: ContainerContainer
       containers:
         actions: !type:Container
-          ents:
-          - 9876
-          - 9882
+          ents: []
 - proto: Jukebox
   entities:
   - uid: 16601
@@ -113607,7 +113414,6 @@ entities:
       pos: 56.506275,16.488386
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 7939
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -113617,8 +113423,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 7939
+          ents: []
     - type: Physics
       canCollide: True
     - type: ActionsContainer
@@ -113670,7 +113475,6 @@ entities:
       pos: -1.805151,1.7373255
       parent: 2
     - type: HandheldLight
-      toggleActionEntity: 12715
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -113680,8 +113484,7 @@ entities:
         actions: !type:Container
           showEnts: False
           occludes: True
-          ents:
-          - 12715
+          ents: []
     - type: Physics
       canCollide: True
     - type: ActionsContainer
@@ -114178,13 +113981,7 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - invalid
-          - invalid
-          - invalid
           - 19023
-          - invalid
-          - invalid
-          - invalid
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
@@ -114508,8 +114305,7 @@ entities:
       pos: -13.5,-42.5
       parent: 2
     - type: ItemPlacer
-      placedEntities:
-      - invalid
+      placedEntities: []
 - proto: MachineCentrifuge
   entities:
   - uid: 8266
@@ -115413,8 +115209,6 @@ entities:
       pos: 24.421595,36.948696
       parent: 2
     - type: NetworkConfigurator
-      devices:
-        'UID: 68530': 10370
       linkModeActive: False
     - type: Physics
       angularDamping: 0
@@ -139494,8 +139288,6 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - invalid
-          - invalid
           - 21281
         machine_board: !type:Container
           showEnts: False

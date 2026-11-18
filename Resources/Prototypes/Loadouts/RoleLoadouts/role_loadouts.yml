@@ -229,6 +229,7 @@
   - ChaplainJumpsuit
   - CommonBackpack
   - ChaplainOuterClothing
+  - ChaplainShoes
   - ChaplainBible
   - Glasses
   - AssistiveItems
@@ -843,8 +844,10 @@
   - TramDriverHat
   - TramDriverGloves
   - Glasses
+  - AssistiveItems
   - Survival
   - Trinkets
+  - CCPets # CC14
   #- TramDriverJobTrinkets
   - GroupSpeciesBreathTool
 

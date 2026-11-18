@@ -12,11 +12,8 @@ public sealed partial class AtmosAlarmableVisualsSystem : VisualizerSystem<Atmos
         if (args.Sprite == null || !SpriteSystem.LayerMapTryGet((uid, args.Sprite), component.LayerMap, out var layer, false))
             return;
 
-        if (!args.AppearanceData.TryGetValue(PowerDeviceVisuals.Powered, out var poweredObject) ||
-            poweredObject is not bool powered)
-        {
+        if (!args.TryGetData<bool>(PowerDeviceVisuals.Powered, out var powered))
             return;
-        }
 
         if (component.HideOnDepowered != null)
         {
@@ -36,12 +33,20 @@ public sealed partial class AtmosAlarmableVisualsSystem : VisualizerSystem<Atmos
             }
         }
 
-        if (args.AppearanceData.TryGetValue(AtmosMonitorVisuals.AlarmType, out var alarmTypeObject)
-            && alarmTypeObject is AtmosAlarmType alarmType
-            && powered
-            && component.AlarmStates.TryGetValue(alarmType, out var state))
+        if (args.TryGetData<AtmosAlarmType>(AtmosMonitorVisuals.AlarmType, out var alarmType)
+            && powered)
         {
-            SpriteSystem.LayerSetRsiState((uid, args.Sprite), layer, new RSI.StateId(state));
+            if (component.HiddenAlarmTypes != null && component.HiddenAlarmTypes.Contains(alarmType))
+            {
+                // Nothing worth drawing attention to right now - hide this layer so whatever
+                // is underneath (e.g. a station alert level indicator) isn't permanently masked.
+                SpriteSystem.LayerSetVisible((uid, args.Sprite), layer, false);
+            }
+            else if (component.AlarmStates.TryGetValue(alarmType, out var state))
+            {
+                SpriteSystem.LayerSetVisible((uid, args.Sprite), layer, true);
+                SpriteSystem.LayerSetRsiState((uid, args.Sprite), layer, new RSI.StateId(state));
+            }
         }
     }
 }

@@ -9,6 +9,9 @@
     drawdepth: BelowFloor
     layers:
       - state: water_deep
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.2
     sprintSpeedModifier: 0.2
@@ -24,6 +27,9 @@
     drawdepth: BelowFloor
     layers:
       - state: water_medium
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.4
     sprintSpeedModifier: 0.4
@@ -39,6 +45,9 @@
     drawdepth: BelowFloor
     layers:
       - state: water_shallow
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.6
     sprintSpeedModifier: 0.6
@@ -55,6 +64,9 @@
     drawdepth: BelowFloor
     layers:
       - state: sewer_deep
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.2
     sprintSpeedModifier: 0.2
@@ -70,6 +82,9 @@
     drawdepth: BelowFloor
     layers:
       - state: sewer_medium
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.4
     sprintSpeedModifier: 0.4
@@ -85,6 +100,9 @@
     drawdepth: BelowFloor
     layers:
       - state: sewer_shallow
+  # Flat sprites with no corner states; still count as water for neighbouring tiles' smoothing.
+  - type: IconSmooth
+    states: [] # Claw Command - no sprite smoothing of its own; still smooths neighbours via key
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.6
     sprintSpeedModifier: 0.6
@@ -96,13 +114,12 @@
   name: deep salt water
   description: Deep ocean water with a faint taste of salt. The depths below are dark and vast.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      pool:
-        maxVol: 9999999
-        reagents:
-        - ReagentId: Water
-          Quantity: 9999999
+  - type: Solution
+    solution:
+      maxVol: 9999999
+      reagents:
+      - ReagentId: Water
+        Quantity: 9999999
 
 - type: entity
   parent: FloorWaterMedium
@@ -110,13 +127,12 @@
   name: salt water
   description: Clear salt water lapping gently. You can taste the ocean breeze.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      pool:
-        maxVol: 9999999
-        reagents:
-        - ReagentId: Water
-          Quantity: 9999999
+  - type: Solution
+    solution:
+      maxVol: 9999999
+      reagents:
+      - ReagentId: Water
+        Quantity: 9999999
 
 - type: entity
   parent: FloorWaterShallow
@@ -124,10 +140,9 @@
   name: shallow salt water
   description: Warm, shallow salt water washing over your feet. Tiny waves catch the light.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      pool:
-        maxVol: 9999999
-        reagents:
-        - ReagentId: Water
-          Quantity: 9999999
+  - type: Solution
+    solution:
+      maxVol: 9999999
+      reagents:
+      - ReagentId: Water
+        Quantity: 9999999

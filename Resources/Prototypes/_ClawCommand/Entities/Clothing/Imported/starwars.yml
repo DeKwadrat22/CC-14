@@ -12,6 +12,7 @@
 - type: entity
   id: ClothingHeadHardsuitStormTrooper
   parent:
+  - ClawHardsuitHelmetLegacyLightVisuals
   - ClothingHeadHardsuitBase
   - ClothingHeadSuitWithLightBase
   name: "stormtrooper hardsuit helmet"
@@ -19,6 +20,7 @@
   suffix: "звёздные войны, империя"
   components:
   - type: Item
+    heldPrefix: off # the helmet light toggle sets this on spawn
     size: Normal
   - type: Sprite
     sprite: Imperial/StarWars/helmet2.rsi
@@ -33,6 +35,7 @@
 - type: entity
   id: ClothingHeadHardsuitVader
   parent:
+  - ClawHardsuitHelmetLegacyLightVisuals
   - ClothingHeadHardsuitBase
   - ClothingHeadSuitWithLightBase
   name: "Vader helmet"
@@ -40,6 +43,7 @@
   suffix: "звёздные войны, империя"
   components:
   - type: Item
+    heldPrefix: off # the helmet light toggle sets this on spawn
     size: Normal
   - type: Sprite
     sprite: Imperial/StarWars/helmet1.rsi

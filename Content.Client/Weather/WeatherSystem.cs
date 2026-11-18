@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.CCVar;
 using Content.Shared.Light.Components;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
@@ -7,6 +8,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -19,15 +21,19 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private MapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     [Dependency] private EntityQuery<AudioComponent> _audioQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
     [Dependency] private EntityQuery<RoofComponent> _roofQuery = default!;
 
+    private float _weatherGain;
+
     public override void Initialize()
     {
         base.Initialize();
 
+        Subs.CVar(_cfg, CCVars.AmbienceVolume, value => _weatherGain = value, true);
         SubscribeLocalEvent<WeatherStatusEffectComponent, ComponentShutdown>(OnComponentShutdown);
     }
 
@@ -45,15 +51,16 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
         var player = _playerManager.LocalEntity;
 
-        if (player == null)
-            return;
-
-        var playerXform = Transform(player.Value);
+        // Claw Command - Weather entities are global PVS overrides, so we see every map's weather regardless of where we are.
+        // That means we can't early-out here: with no attached entity (lobby, round end, spectating a nullspace
+        // entity) we still have to walk the query and stop any stream that's still running.
+        TransformComponent? playerXform = player == null ? null : Transform(player.Value);
 
         var query = EntityQueryEnumerator<WeatherStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var weather, out var status))
         {
-            if (weather.Sound == null || status.AppliedTo != playerXform.MapUid)
+            // Claw Command - continue, not return: every other weather entity still needs its stream stopped/updated.
+            if (weather.Sound == null || playerXform == null || status.AppliedTo != playerXform.MapUid)
             {
                 weather.Stream = _audio.Stop(weather.Stream);
                 continue;
@@ -62,7 +69,11 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
             weather.Stream ??= _audio.PlayGlobal(weather.Sound, Filter.Local(), true)?.Entity;
 
             if (!_audioQuery.TryComp(weather.Stream, out var audio))
+            {
+                // Claw Command - Stream entity went away underneath us; clear it so it gets replayed next tick.
+                weather.Stream = null;
                 continue;
+            }
 
             var occlusion = 0f;
 
@@ -129,6 +140,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
             var alpha = GetWeatherPercent((uid, status));
             alpha *= SharedAudioSystem.VolumeToGain(weather.Sound.Params.Volume);
+            alpha *= _weatherGain;
             _audio.SetGain(weather.Stream, alpha, audio);
             audio.Occlusion = occlusion;
         }

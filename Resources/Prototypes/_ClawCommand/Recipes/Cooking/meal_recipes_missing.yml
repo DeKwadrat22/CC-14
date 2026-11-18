@@ -4,7 +4,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeHoneyBun
-  name: honey bun recipe
   result: FoodBakedBunHoney
   time: 5
   group: Breads
@@ -15,7 +14,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeCookedSpaceshroom
-  name: cooked spaceshroom recipe
   result: FoodSpaceshroomCooked
   time: 5
   group: Savory
@@ -24,7 +22,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeHotX
-  name: hotcross bun recipe
   result: FoodBakedBunHotX
   time: 10
   group: Breads
@@ -32,10 +29,10 @@
     Sugar: 5
   solids:
     FoodDoughSlice: 1
+    FoodSnackRaisins: 1 # Claw Command - was identical to RecipeCookieFortune.
 
 - type: microwaveMealRecipe
   id: RecipeMeatBun
-  name: meat bun recipe
   result: FoodBakedBunMeat
   time: 10
   group: Breads
@@ -45,7 +42,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeRicePudding2
-  name: rice pudding recipe
   result: FoodRicePudding
   time: 15
   group: Dessert
@@ -54,3 +50,11 @@
     Cream: 15
   solids:
     FoodBowlBig: 1
+
+- type: microwaveMealRecipe
+  id: RecipeDriedSpaceTobacco
+  result: LeavesSpaceTobaccoDried
+  time: 10
+  group: Medicinal
+  solids:
+    LeavesSpaceTobacco: 1

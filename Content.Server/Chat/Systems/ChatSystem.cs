@@ -2,14 +2,13 @@ using System.Globalization;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
-using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Examine;
-using Content.Shared.Ghost;
+using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Players.RateLimiting;
@@ -41,7 +40,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private StationSystem _stationSystem = default!;
+    [Dependency] private ServerStationSystem _stationSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ReplacementAccentSystem _wordreplacement = default!;
@@ -54,6 +53,9 @@ public sealed partial class ChatSystem : SharedChatSystem
     private readonly bool _adminLoocEnabled = true;
 
     private bool _deadChatEnabled = true;
+
+    // claw command - once true, dead chat is relayed to every connected player instead of just ghosts/admins
+    private bool _postRoundDeadChatOpen;
 
     public override void Initialize()
     {
@@ -112,8 +114,14 @@ public sealed partial class ChatSystem : SharedChatSystem
             case GameRunLevel.InRound:
                 if (!_configurationManager.GetCVar(CCVars.OocEnableDuringRound))
                     _configurationManager.SetCVar(CCVars.OocEnabled, false);
+                _postRoundDeadChatOpen = false;
                 break;
             case GameRunLevel.PostRound:
+                // CLAW COMMAND - once the shuttle docks and the round-end summary (antag reveal) goes out,
+                // open dead chat to every connected player, not just ghosts/admins, so the usual
+                // postround "who was the traitor" banter is visible to everyone, survivors included.
+                _postRoundDeadChatOpen = true;
+                goto case GameRunLevel.PreRoundLobby;
             case GameRunLevel.PreRoundLobby:
                 // CLAW COMMAND - always re-enable OOC once the round ends / players return to the lobby,
                 // even when OOC is allowed during the round (OocEnableDuringRound). Otherwise a manual

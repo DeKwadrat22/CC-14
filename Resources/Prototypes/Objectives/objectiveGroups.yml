@@ -25,6 +25,7 @@
     CaptainJetpackStealObjective: 0.5
     HandTeleporterStealObjective: 0.5
     EnergyMagnumStealObjective: 0.5
+    StealSupermatterSliverObjective: 0.5 # Claw Command - supermatter
 
 - type: weightedRandom
   id: TraitorObjectiveGroupKill
@@ -77,6 +78,7 @@
   weights:
     HeadCloakStealCollectionObjective: 1                #command
     HeadBedsheetStealCollectionObjective: 1
+    HeadHardsuitStealCollectionObjective: 1
     StampStealCollectionObjective: 1
     DoorRemoteStealCollectionObjective: 1
     OfficerHandgunsStealCollectionObjective: 1         #sec

@@ -71,7 +71,7 @@
   - !type:PlantAdjustToxins
     amount: 40
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         probability: 0.4
@@ -97,17 +97,16 @@
   color: "#FFBF00"
   physicalDesc: reagent-physical-desc-overpowering
   metabolisms:
-    Narcotic:
+    Bloodstream:
       metabolismRate: 0.2
       effects:
-      - !type:GenericStatusEffect
-        key: SeeingRainbows
-        component: SeeingRainbows
+      - !type:ModifyStatusEffect # Claw Command - old SeeingRainbows status key removed upstream
+        effectProto: StatusEffectSeeingRainbow
         type: Add
         time: 5
-      - !type:GenericStatusEffect
-        key: Stutter
-        component: ScrambledAccent
+      - !type:ModifyStatusEffect # Claw Command - legacy Stutter key does nothing on humanoids
+        effectProto: StatusEffectScrambled
+        type: Update
       # Claw Command - restored by the psionics port. A big enough dose buys one extra roll at psionic
       # powers, at four times the usual odds. This is the intended non-antag route into psionics.
       - !type:ChemRerollPsionic
@@ -117,9 +116,9 @@
           reagent: LotophagoiOil
           min: 20
       # Claw Command - restored by the psionics port. Makes the drinker echo telepathic chatter aloud.
-      - !type:GenericStatusEffect
-        key: SlurredSpeech
-        component: TelepathicRepeater
+      # Now an entity status effect: the old "SlurredSpeech" status key it was keyed to was removed upstream.
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectTelepathicRepeater
       # Claw Command - the most extreme high in the game, and the worst comedown.
       - !type:AddMoodlet
         moodlet: LotoTranscendence

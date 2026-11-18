@@ -1,0 +1,7 @@
+- type: radioChannel
+  id: CosmicRadio
+  name: chat-radio-cosmiccult
+  keycode: 'q'
+  frequency: 7777
+  color: "#4cabb3"
+  longRange: true

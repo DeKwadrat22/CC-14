@@ -185,20 +185,10 @@
   cost: -1
   excludes:
     - TrapAvoider
-  components:
-    - type: ClumsyCatchStatusEffect
-      failDamage:
-        types:
-          Blunt: 1
-    - type: ClumsyDefibStatusEffect
-    - type: ClumsyGunStatusEffect
-      failDamage:
-        types:
-          Blunt: 5
-          Piercing: 4
-          Heat: 3
-    - type: ClumsyInjectorStatusEffect
-    - type: ClumsyVaultStatusEffect
+  specials:
+  - !type:ApplyStatusEffectSpecial
+    statusEffects:
+    - TraitStatusEffectClumsy
 
 - type: trait
   id: Feeble
@@ -306,6 +296,8 @@
           Slash: -0.06
           Heat: -0.06
           Cold: -0.06
+          Shock: -0.06
+          Caustic: -0.06
           Asphyxiation: -0.05
           Bloodloss: -0.05
           Poison: -0.06

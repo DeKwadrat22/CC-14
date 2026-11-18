@@ -1,0 +1,70 @@
+- type: Tag
+  id: GingerbreadCookie
+
+- type: Tag
+  id: Stroopwafel
+
+- type: Tag
+  id: Snowball
+
+# The whole run-up to Halloween, so the seasonal vending stock is around for more than one day.
+- type: holiday
+  id: SpookySeason
+  name: holiday-name-spooky-season
+  beginDay: 1
+  beginMonth: October
+  endDay: 2
+  endMonth: November
+  greet:
+    !type:Custom
+    text: holiday-custom-spooky-season
+  celebrate: # Claw Command - trick-or-treat bags for the crew, a few closets booby-trapped
+    !type:TrickOrTreatCelebrate
+    trapEffects: !type:GroupSelector
+      children:
+      - id: EffectSpookyClosetSkeleton
+        weight: 640
+      - id: EffectSpookyClosetGhost
+        weight: 200
+      - id: EffectSpookyClosetBats
+        weight: 150
+      - id: EffectSpookyClosetHostile
+        weight: 10
+      - id: EffectSpookyClosetClown
+        weight: 1
+
+# Claw Command - Jacqueline the Pumpqueen wanders in for a week on either side of Halloween.
+- type: holiday
+  id: JacquelineWeek
+  name: holiday-name-jacqueline-week
+  beginDay: 24
+  beginMonth: October
+  endDay: 7
+  endMonth: November
+  greet:
+    !type:Silent
+  celebrate:
+    !type:JacquelineCelebrate
+
+- type: localizedDataset
+  id: CookieFortunes
+  values:
+    prefix: cookie-fortune-
+    count: 24
+
+- type: localizedDataset
+  id: CrackerJokes
+  values:
+    prefix: cracker-joke-
+    count: 9
+
+- type: microwaveMealRecipe
+  id: RecipeFortuneCookie
+  result: FoodFortuneCookie
+  time: 5
+  group: BarsAndCookies
+  reagents:
+    Sugar: 5
+  solids:
+    FoodDoughSlice: 1
+    Paper: 1

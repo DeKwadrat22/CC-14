@@ -201,6 +201,8 @@
       289: 0.9
       275: 0.8
       250: 0.7
+  - type: CosmicMarkVisuals # Claw Command - Cosmic Cult
+    subtleState: moth
 
 - type: entity
   parent: OrganBaseOrganic
@@ -293,6 +295,10 @@
 - type: entity
   parent: [ OrganMothVisual, OrganBaseEyes, OrganMothInternal ]
   id: OrganMothEyes
+  components:
+  - type: EyeBlinking
+    eyelidsSprite: /Textures/Mobs/Species/Moth/parts.rsi
+  - type: Appearance
 
 - type: entity
   parent: [ OrganBaseTongue, OrganMothInternal ]

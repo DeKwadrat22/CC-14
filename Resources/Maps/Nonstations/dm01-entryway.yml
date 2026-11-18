@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/12/2026 22:00:17
-  entityCount: 1080
+  entityCount: 1113
 maps:
 - 1
 grids:
@@ -363,6 +363,103 @@ entities:
     - type: Transform
       parent: 1
       pos: 14.935286,13.400251
+- proto: AlwaysPoweredLightLED
+  entities:
+  - uid: 1081
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 36.5,25.5
+  - uid: 1082
+    components:
+    - type: Transform
+      parent: 2
+      pos: 3.5,39.5
+  - uid: 1083
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,25.5
+  - uid: 1084
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 20.5,18.5
+  - uid: 1085
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 20.5,35.5
+  - uid: 1086
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 33.5,33.5
+  - uid: 1087
+    components:
+    - type: Transform
+      parent: 2
+      pos: 26.5,36.5
+  - uid: 1088
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 21.5,41.5
+  - uid: 1089
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 24.5,46.5
+  - uid: 1090
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,49.5
+  - uid: 1091
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,47.5
+  - uid: 1092
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 22.5,55.5
+  - uid: 1093
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,60.5
+  - uid: 1094
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 13.5,58.5
+  - uid: 1095
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 8.5,39.5
+  - uid: 1096
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 17.5,39.5
+  - uid: 1097
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,32.5
 - proto: AlwaysPoweredWallLight
   entities:
   - uid: 1032
@@ -4162,6 +4259,88 @@ entities:
       parent: 2
       pos: 30.5,48.5
   - uid: 875
+    components:
+    - type: Transform
+      parent: 2
+      pos: 35.5,47.5
+- proto: SpawnPointPrisoner
+  entities:
+  - uid: 1098
+    components:
+    - type: Transform
+      parent: 2
+      pos: 6.5,35.5
+  - uid: 1099
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,38.5
+  - uid: 1100
+    components:
+    - type: Transform
+      parent: 2
+      pos: 16.5,38.5
+  - uid: 1101
+    components:
+    - type: Transform
+      parent: 2
+      pos: 12.5,33.5
+  - uid: 1102
+    components:
+    - type: Transform
+      parent: 2
+      pos: 4.5,29.5
+  - uid: 1103
+    components:
+    - type: Transform
+      parent: 2
+      pos: 21.5,27.5
+  - uid: 1104
+    components:
+    - type: Transform
+      parent: 2
+      pos: 30.5,27.5
+  - uid: 1105
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,32.5
+  - uid: 1106
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,32.5
+  - uid: 1107
+    components:
+    - type: Transform
+      parent: 2
+      pos: 15.5,57.5
+  - uid: 1108
+    components:
+    - type: Transform
+      parent: 2
+      pos: 33.5,25.5
+  - uid: 1109
+    components:
+    - type: Transform
+      parent: 2
+      pos: 14.5,27.5
+  - uid: 1110
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,49.5
+  - uid: 1111
+    components:
+    - type: Transform
+      parent: 2
+      pos: 20.5,57.5
+  - uid: 1112
+    components:
+    - type: Transform
+      parent: 2
+      pos: 30.5,48.5
+  - uid: 1113
     components:
     - type: Transform
       parent: 2

@@ -17,7 +17,10 @@
     state: full
   - type: IconSmooth
     key: palemoss
-    base: moss
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ palemoss ]
+      base: moss
   - type: MeleeSound
     soundGroups:
       Brute:
@@ -43,6 +46,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Temperature
+    heatCapacity: 21000 # Claw Command - mass x specificHeat, declared so spawning doesn't change it
   - type: TemperatureDamage
     coldDamageThreshold: 293 # Doesn't survive room temperature
     heatDamage: { }
@@ -54,12 +58,12 @@
   - type: FlavorProfile
     flavors:
     - fiber
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 2
+  - type: Solution
+    id: food
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
   - type: Reactive
     groups:
       Flammable: [ Touch ]

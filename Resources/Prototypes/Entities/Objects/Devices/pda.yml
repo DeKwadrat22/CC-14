@@ -78,13 +78,13 @@
     receiveFrequencyId: PDA
     prefix: device-address-prefix-console
     savableAddress: false
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 500
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
     cartridgeSlot:
-      priority: -1
       name: device-pda-slot-component-slot-name-cartridge
+      priority: 1
       ejectSound: /Audio/Machines/id_swipe.ogg
       insertSound: /Audio/Machines/id_insert.ogg
       whitelist:
@@ -411,7 +411,7 @@
         components:
         - IdCard
     penSlot:
-      startingItem: Pen
+      startingItem: CrayonMime
       priority: -1
       whitelist:
         tags:
@@ -420,6 +420,7 @@
       insertSound: null
   - type: CartridgeLoader
     cartridgeSlot:
+      priority: 1
       ejectSound: null
       insertSound: null
       whitelist:
@@ -1000,6 +1001,34 @@
         - id: WantedListCartridge
         - id: MedTekCartridge
         - id: AstroNavCartridge
+  - type: Tag #  Ignore Chameleon tags
+    tags:
+    - DoorBumpOpener
+
+- type: entity
+  parent: CentcomPDA
+  id: CentcomInternPDA
+  name: CentComm Intern PDA
+  description: Brand new light green PDA that smells of fresh plastic.
+  components:
+  - type: Pda
+    id: CentcomInternIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType:
+        !type:String
+        pda-interncentcomm
+  - type: Icon
+    state: pda-interncentcomm
+
+- type: entity
+  parent: CentcomPDA
+  id: SRTPDA
+  name: SRT PDA
+  description: A light green PDA that smells of cold fusion.
+  components:
+  - type: Pda
+    id: CentcomIDCardSRT
   - type: Tag #  Ignore Chameleon tags
     tags:
     - DoorBumpOpener
@@ -1645,6 +1674,14 @@
   components:
   - type: Pda
     id: AgentIDCard
+
+- type: entity
+  parent: PassengerPDA
+  id: SyndiCovertPDA
+  suffix: Adaptive
+  components:
+  - type: Pda
+    id: SyndicateIDCardAdaptivePassenger
 
 - type: entity
   parent: BaseWidePDA

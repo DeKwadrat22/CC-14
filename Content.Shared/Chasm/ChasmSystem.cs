@@ -1,4 +1,4 @@
-﻿using Content.Shared.ActionBlocker;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Movement.Events;
 using Content.Shared.StepTrigger.Systems;
@@ -37,6 +37,17 @@ public sealed partial class ChasmSystem : EntitySystem
             if (_timing.CurTime < chasm.NextDeletionTime)
                 continue;
 
+            // Lavaland Change start: Jaunter
+            var jauntEvent = new _ClawCommand.Lavaland.Chasm.BeforeChasmFallingEvent(uid);
+            RaiseLocalEvent(uid, ref jauntEvent);
+            if (jauntEvent.Cancelled)
+            {
+                RemComp<ChasmFallingComponent>(uid);
+                _blocker.UpdateCanMove(uid);
+                continue;
+            }
+            // Lavaland Change end: Jaunter
+
             var chasmEvent = new EntityCompletedFallingIntoChasmEvent((uid, chasm));
             RaiseLocalEvent(chasm.FallingInto, ref chasmEvent);
             if (_chasmQuery.TryComp(chasm.FallingInto, out var chasmComp))
@@ -49,7 +60,7 @@ public sealed partial class ChasmSystem : EntitySystem
                 DebugTools.Assert($"{ToPrettyString(chasm.FallingInto)} is missing {nameof(ChasmComponent)}");
             }
 
-            PredictedQueueDel(uid);
+            QueueDel(uid);
         }
     }
 

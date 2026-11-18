@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Shared.CCVar;
+using Content.Shared.GameTicking;
 using Content.Shared.Holiday;
 using Robust.Shared.Configuration;
 
@@ -53,7 +54,13 @@ namespace Content.Server.Holiday
         {
             foreach (var holiday in _currentHolidays)
             {
-                _chatManager.DispatchServerAnnouncement(holiday.Greet());
+                // Claw Command - skip the announcement entirely for holidays with nothing to say
+                // (e.g. Silent), rather than posting an empty server announcement every round.
+                var greeting = holiday.Greet();
+                if (string.IsNullOrWhiteSpace(greeting))
+                    continue;
+
+                _chatManager.DispatchServerAnnouncement(greeting);
             }
         }
 
@@ -87,7 +94,8 @@ namespace Content.Server.Holiday
 
         private void OnRunLevelChanged(GameRunLevelChangedEvent eventArgs)
         {
-            if (!_enabled) return;
+            if (!_enabled)
+                return;
 
             switch (eventArgs.New)
             {

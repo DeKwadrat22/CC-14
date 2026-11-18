@@ -4,7 +4,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeAvocadoToast
-  name: avocado toast recipe
   result: FoodBreadAvocadoToast
   time: 5
   group: Breakfast
@@ -14,7 +13,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeBreakfastBagel
-  name: breakfast bagel recipe
   result: FoodMealBreakfastBagel
   time: 5
   group: Breakfast
@@ -26,7 +24,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeBreakfastBagelPoppy
-  name: poppyseed breakfast bagel recipe
   result: FoodMealBreakfastBagelPoppy
   time: 5
   group: Breakfast
@@ -38,7 +35,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeCucumberSandwich
-  name: cucumber sandwich recipe
   result: FoodMealCucumberSandwich
   time: 5
   group: Savory
@@ -53,7 +49,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeAvocadoSushi
-  name: avocado sushi recipe
   result: FoodMealAvocadoSushi
   time: 5
   group: Savory
@@ -67,7 +62,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeCarpSushi
-  name: carp sushi recipe
   result: FoodMealCarpSushi
   time: 5
   group: Savory
@@ -83,7 +77,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeGreekSalad
-  name: greek salad recipe
   result: FoodSaladGreek
   time: 5
   group: Salad
@@ -97,7 +90,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeAvocadoSalad
-  name: avocado salad recipe
   result: FoodSaladAvocado
   time: 5
   group: Salad
@@ -114,7 +106,6 @@
 
 - type: microwaveMealRecipe
   id: RecipePickle
-  name: pickle recipe
   result: FoodPickle
   time: 5
   group: Savory
@@ -125,7 +116,6 @@
 
 - type: microwaveMealRecipe
   id: RecipePoachedPears
-  name: poached pears recipe
   result: FoodMealPoachedPears
   time: 10
   group: Dessert
@@ -138,7 +128,6 @@
 
 - type: microwaveMealRecipe
   id: RecipePearsBelleHelene
-  name: pears belle helene recipe
   result: FoodMealPearsBelleHelene
   time: 10
   group: Dessert
@@ -152,7 +141,6 @@
 
 - type: microwaveMealRecipe
   id: RecipePearMuffin
-  name: pear muffin recipe
   result: FoodBakedMuffinPear
   time: 10
   group: Sweet
@@ -166,7 +154,6 @@
 
 - type: microwaveMealRecipe
   id: RecipePearCheeseTart
-  name: pear and cheese tart recipe
   result: FoodTartPearCheese
   time: 15
   group: Pie
@@ -178,7 +165,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeHoneyChallah
-  name: honey challah recipe
   result: FoodBreadChallah
   time: 15
   group: Breads
@@ -190,7 +176,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeGlazedHam
-  name: honey glazed ham recipe
   result: FoodMeatGlazedHam
   time: 15
   group: Meat
@@ -202,7 +187,6 @@
 
 - type: microwaveMealRecipe
   id: RecipeAppleHoneyDutchBaby
-  name: honey apple streusel pie
   result: FoodPieAppleHoney
   time: 15
   group: Pie
@@ -213,3 +197,58 @@
   reagents:
     Honey: 10
     Oats: 10
+
+# Sausage & hotdog
+# Source used a multi-result list (result: [FoodSausageRaw x3]) with resultCount commented out and
+# recipeType: Assembler/Microwave - this fork's FoodRecipePrototype only supports a single EntProtoId
+# Result and has no RecipeType field at all (unconditionally a microwave recipe), so both have been
+# adapted to a single-result standard microwave recipe.
+
+- type: microwaveMealRecipe
+  id: RecipeSausageRaw
+  result: FoodSausageRaw
+  time: 10
+  group: Hotdog
+  solids:
+    FoodSausageCasing: 1
+  reagents:
+    UncookedAnimalProteins: 9
+
+- type: microwaveMealRecipe
+  id: RecipeSausageRawStomachHuman
+  result: FoodSausageRaw
+  time: 10
+  group: Hotdog
+  solids:
+    OrganHumanStomach: 1
+  reagents:
+    UncookedAnimalProteins: 9
+
+- type: microwaveMealRecipe
+  id: RecipeSausageRawStomachAnimal # Claw Command - animal stomachs work as casings too.
+  result: FoodSausageRaw
+  time: 10
+  group: Hotdog
+  solids:
+    OrganAnimalStomach: 1
+  reagents:
+    UncookedAnimalProteins: 9
+
+- type: microwaveMealRecipe
+  id: RecipeSausageCooked
+  result: FoodMeatSausage
+  time: 5
+  group: Hotdog
+  solids:
+    FoodSausageRaw: 1
+  reagents:
+    Water: 10
+
+- type: microwaveMealRecipe
+  id: RecipeHotdog
+  result: FoodMealHotdog
+  time: 10
+  group: Hotdog
+  solids:
+    FoodMeatSausage: 1
+    FoodBreadBun: 1

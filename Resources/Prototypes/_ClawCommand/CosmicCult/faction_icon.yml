@@ -1,0 +1,27 @@
+- type: statusIcon
+  id: CosmicCultIcon
+  isShaded: false
+  priority: 11
+  showTo:
+    components:
+      - CosmicCult
+      - CosmicColossus
+      - CosmicAstralBody
+      - ShowAntagIcons
+  icon:
+    sprite: /Textures/_DV/CosmicCult/Icons/antag_icons.rsi
+    state: CosmicCult
+
+- type: statusIcon
+  id: CosmicCultLeadIcon
+  isShaded: false
+  priority: 11
+  showTo:
+    components:
+      - CosmicCult
+      - CosmicColossus
+      - CosmicAstralBody
+      - ShowAntagIcons
+  icon:
+    sprite: /Textures/_DV/CosmicCult/Icons/antag_icons.rsi
+    state: CosmicCultLead

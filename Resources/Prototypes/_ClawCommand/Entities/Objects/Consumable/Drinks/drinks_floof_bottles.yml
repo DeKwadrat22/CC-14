@@ -4,14 +4,13 @@
   name: anisette bottle
   description: Liquor made of anise and sugar, typically used as a sweeter form of absinthe.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        reagents:
-        - ReagentId: Anisette
-          Quantity: 100
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Anisette
+        Quantity: 100
   - type: Label
-    currentLabel: anisette
+    localizedLabel: reagent-name-anisette
   - type: Sprite
     sprite: _Floof/Objects/Consumable/Drinks/anisettebottle.rsi
   - type: Sealable
@@ -22,14 +21,13 @@
   name: eggnog bottle
   description: A fancy looking bottle of eggnog, with a festive label and sealed cap.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        reagents:
-        - ReagentId: Eggnog
-          Quantity: 100
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Eggnog
+        Quantity: 100
   - type: Label
-    currentLabel: eggnog
+    localizedLabel: reagent-name-eggnog
   - type: Sprite
     sprite: _Floof/Objects/Consumable/Drinks/syndicate_eggnog_bottle.rsi
   - type: Sealable
@@ -43,14 +41,13 @@
   name: syndicate eggnog bottle
   description: A bottle of eggnog, with a festive label and sealed cap.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        reagents:
-        - ReagentId: SyndicateEggnog
-          Quantity: 100
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: SyndicateEggnog
+        Quantity: 100
   - type: Label
-    currentLabel: syndicate eggnog
+    localizedLabel: reagent-name-syndicate-eggnog
   - type: Sprite
     sprite: _Floof/Objects/Consumable/Drinks/syndicate_eggnog_bottle.rsi
   - type: Sealable
@@ -65,14 +62,13 @@
   name: claw command's special reserve
   description: "A potent triple-layer shot (red, gold, shades of gray) symbolizing the hierarchy of chaos: crew, command, catastrophe."
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        reagents:
-        - ReagentId: ReagentDrinkClawtail
-          Quantity: 120
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: ReagentDrinkClawtail
+        Quantity: 120
   - type: Label
-    currentLabel: clawtail
+    localizedLabel: reagent-name-clawtail
   - type: Sprite
     sprite: _ClawCommand/Objects/Consumable/Drinks/clawtailbottle.rsi
   - type: Sealable
@@ -82,13 +78,39 @@
   id: DrinkClawtailGlass
   suffix: clawtail
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 60
-        reagents:
-        - ReagentId: ReagentDrinkClawtail
-          Quantity: 60
+  - type: Solution
+    solution:
+      maxVol: 60
+      reagents:
+      - ReagentId: ReagentDrinkClawtail
+        Quantity: 60
   - type: Icon
     sprite: _ClawCommand/Objects/Consumable/Drinks/clawtail.rsi
     state: icon
+
+# Ported from Floof/Entities/Objects/Consumable/Drinks/drinks_bottles.yml
+# TODO: fill-6 is just icon.png with a tint; icon and icon_empty are the same - upstream issue, not ours.
+- type: entity
+  parent: [DrinkVisualsFill, DrinkBottleGlassBaseFull]
+  id: DrinkVBLongneckFull
+  name: Viktoria Bitter Longneck
+  description: A long glass bottle of VB, best drunk 20 to 8 in the morning.
+  components:
+  - type: Solution
+    solution:
+      maxVol: 75
+      reagents:
+      - ReagentId: VBBeer
+        Quantity: 75
+  - type: Sprite
+    sprite: _Floof/Objects/Consumable/Drinks/vblongneck.rsi
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+    - state: fill-6
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: Sealable
+  - type: SolutionContainerVisuals
+    maxFillLevels: 5 # 6th level is bogus
+    fillBaseName: fill-
+    inHandsFillBaseName: null

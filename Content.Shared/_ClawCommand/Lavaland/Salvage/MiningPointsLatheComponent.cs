@@ -24,9 +24,8 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._ClawCommand.Lavaland.Salvage;
 
 /// <summary>
-/// Marker component for lathes that accept ore bag transfers (mining points lathe equivalent).
-/// Minimal port of Goob/DV's MiningPointsLatheComponent.
-/// Mining-points scoring is deferred (no MiningPoints port in this phase).
+/// Adds points to this lathe's <see cref="MiningPointsComponent"/> when printing a recipe that has miningPoints set.
+/// Also lets ore bags dump their contents into it.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class MiningPointsLatheComponent : Component;

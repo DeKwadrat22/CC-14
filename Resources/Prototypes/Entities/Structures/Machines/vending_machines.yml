@@ -1,4 +1,4 @@
-﻿# base
+# base
 
 - type: entity
   abstract: true
@@ -10,6 +10,7 @@
   - type: ActionGrant
     actions:
     - ActionVendingThrow
+    - ActionOpenVendingMachineInterface
   - type: StationAiWhitelist
   - type: AmbientOnPowered
   - type: AmbientSound
@@ -59,6 +60,7 @@
     interfaces:
       enum.VendingMachineUiKey.Key:
         type: VendingMachineBoundUserInterface
+        requireInputValidation: false
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: WiresPanel
@@ -80,9 +82,13 @@
     messageSet: SpookySpeakerMessagesGeneric
     speakChance: 0.2
   - type: IntrinsicRadioReceiver
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - Service
   - type: ActiveRadio
     channels:
     - Common
+    - Service
   - type: DoAfter
   - type: Electrified
     enabled: false
@@ -106,6 +112,9 @@
   - type: VendingMachineDispenseOnHit
     chance: 0.25
     threshold: 2
+  - type: Input
+    context: "human"
+  - type: Examiner
 
 - type: entity
   id: VendingMachine
@@ -246,6 +255,8 @@
   components:
   - type: VendingMachine
     pack: BoozeOMatInventory
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterBoozeStock, HalloweenBoozeStock ]
   - type: VendingMachineVisuals
     denyState: deny-unshaded
     loopDenyAnimation: false
@@ -369,6 +380,8 @@
   components:
   - type: VendingMachine
     pack: CigaretteMachineInventory
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterCigaretteStock, HalloweenCigaretteStock ]
   - type: VendingMachineVisuals
     ejectState: eject-unshaded
     denyState: deny-unshaded
@@ -454,6 +467,8 @@
   - type: VendingMachine
     pack: HotDrinksMachineInventory
     initialStockQuality: 0.33
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterHotDrinksStock, HalloweenHotDrinksStock ]
   - type: VendingMachineEject
     ejectDelay: 5
     soundVend: /Audio/Machines/machine_vend_hot_drink.ogg
@@ -492,6 +507,8 @@
   - type: VendingMachine
     pack: RobustSoftdrinksInventory
     initialStockQuality: 0.33
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterSodaStock, HalloweenSodaStock ]
   - type: VendingMachineEject
     ejectDelay: 1.9
   - type: VendingMachineVisuals
@@ -1044,6 +1061,8 @@
   - type: VendingMachine
     pack: GetmoreChocolateCorpInventory
     initialStockQuality: 0.33
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterSnackStock ]
   - type: VendingMachineVisuals
     ejectState: eject-unshaded
     denyState: deny-unshaded
@@ -1213,6 +1232,8 @@
   components:
   - type: VendingMachine
     pack: AutoDrobeInventory
+  - type: HolidayVendingStock # Claw Command - seasonal stock
+    stock: [ WinterCostumeStock ]
   - type: VendingMachineVisuals
     ejectState: eject-unshaded
     denyState: deny-unshaded
@@ -1418,6 +1439,14 @@
   - type: GuideHelp
     guides:
     - Salvage
+
+- type: entity
+  parent: VendingMachineSalvage
+  id: VendingMachineSalvageCargo
+  suffix: Cargo Access
+  components:
+  - type: AccessReader
+    access: [["Salvage"], ["Cargo"]]
 
 - type: entity
   parent: VendingMachine
@@ -2107,6 +2136,14 @@
     - Chemicals
     - Chemist
   - type: AmbientMusicMarkerMedical
+
+- type: entity
+  parent: VendingMachineChemicals
+  id: VendingMachineChemicalsMed
+  suffix: Medical Access
+  components:
+  - type: AccessReader
+    access: [["Chemistry"], ["Medical"]]
 
 - type: entity
   parent: VendingMachineChemicals

@@ -27,10 +27,17 @@
         - LargeMobLayer
   - type: NpcFactionMember
     factions:
-    - SimpleHostile
+    - Lavafauna
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
+    blackboard:
+      VisionRadius: !type:Single
+        10
+      AggroVisionRadius: !type:Single
+        14
+      NavSmash: !type:Bool
+        true
   - type: Sprite
     drawdepth: Mobs
     sprite: _ClawCommand/Lavaland/Mobs/Bosses/96x96.rsi
@@ -45,15 +52,15 @@
     animation: WeaponArcBite
     damage:
         types:
-          Blunt: 35
+          Blunt: 20
           Structural: 200
   - type: Tag
     tags:
     - CannotSuicide
   - type: CombatMode
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5
-    baseSprintSpeed: 5
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 2.5
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -69,3 +76,37 @@
     forgiveRange: 20.0
   - type: CombatPower # Goobstation
     factor: 25 # times more dangerous than a crew-member
+  # Megafauna AI
+  - type: Fauna
+  - type: ActionGrant
+    actions:
+    - ActionLegionSummonSkulls
+    - ActionLegionBileSpray
+  - type: MegafaunaAi
+    actionDelay: 0.6
+    startingDelay: 1.0
+    selector: !type:NestedMegafaunaSelector
+      id: Legion
+  - type: MegafaunaAggroRadius
+    radius: 9
+  - type: Anger
+    totalHp: 700
+  - type: AngerPlayerScaling
+    angerScale: 1.1
+    hpScale: 1.2
+  - type: MobPhases
+    phaseThresholds:
+      0: 1
+      350: 2
+  - type: MegafaunaGodmode
+  - type: MegafaunaRejuvenate
+  - type: DamageSquareImmunity
+  - type: SpawnLootOnDeath
+    deleteOnDeath: true # splits into lesser legions
+    table: !type:AllSelector
+      children:
+      - id: LavalandCrateNecropolisFilled
+      - id: CrusherUpgradeBladeSharpness
+      - id: MobLegion
+        amount: 2
+      - id: LavalandLegionSkullNecklace # trophy cosmetic

@@ -21,7 +21,9 @@
     tags:
     - HighRiskItem
   - type: StealTarget
-    stealGroup: NukeDisk
+    stealGroup:
+    - NukeDisk
+  - type: SupermatterImmune # Claw Command - supermatter
 
 - type: entity
   name: nuclear authentication disk

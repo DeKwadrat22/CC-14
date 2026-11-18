@@ -1,5 +1,12 @@
 - type: entity
   abstract: true
+  parent: BaseSpeciesMobNoCrawl
+  id: BaseSpeciesMob
+  components:
+  - type: Crawler
+
+- type: entity
+  abstract: true
   parent:
   - BaseMob
   - MobCombat
@@ -7,7 +14,7 @@
   - MobPolymorphable
   - StripableInventoryBase
   - BaseSpeciesAppearance
-  id: BaseSpeciesMob
+  id: BaseSpeciesMobNoCrawl
   save: false
   components:
   - type: DamageVisuals
@@ -66,7 +73,7 @@
       Extinguish: [ Touch ]
       Acidic: [Touch, Ingestion]
     reactions:
-    - reagents: [Water, SpaceCleaner]
+    - reagents: [ Water, Holywater, SpaceCleaner ]
       methods: [Touch]
       effects:
       - !type:WashCreamPie
@@ -101,8 +108,6 @@
   - type: SleepEmitSound
   - type: SSDIndicator
   - type: StandingState
-  - type: Crawler
-  - type: DiveLeaper # Claw Command - lie-down key while sprinting becomes a dive
   - type: Dna
   - type: MindContainer
   - type: MindExaminable
@@ -161,6 +166,7 @@
     - AnomalyHost
   - type: MovedByPressure # Required for integrated hardsuit thrusters to push the wearer in zero-g
     cutoffTime: 1.0
+  - type: CosmicCenserTarget # Claw Command - Cosmic Cult
 
 - type: entity
   abstract: true
@@ -169,18 +175,33 @@
   - MobRespirator
   - MobAtmosStandard
   - MobFlammable
-  - BaseSpeciesMob
+  - BaseSpeciesMobNoCrawl
   - BaseMobDestructible
   - BaseHungerThirstSlowdown
-  id: BaseSpeciesMobOrganic
+  id: BaseSpeciesMobOrganicNoCrawl
   save: false
   components:
+  - type: WraithAbsorbable # Claw Command - wraith, ported from Goobstation (lets the Wraith antag absorb this species' corpses)
   - type: Satiation
     satiations:
       Hunger:
         prototype: NormalSatiationHunger
       Thirst:
         prototype: NormalSatiationThirst
+  - type: SatiationMood # Claw Command - how fed and hydrated you are feeds into mood.
+    satiations:
+      Hunger:
+        thresholds:
+          Overfed: HungerOverfed
+          Okay: HungerOkay
+          Peckish: HungerPeckish
+          Starving: HungerStarving
+      Thirst:
+        thresholds:
+          Overhydrated: ThirstOverHydrated
+          Okay: ThirstOkay
+          Thirsty: ThirstThirsty
+          Parched: ThirstParched
   - type: Barotrauma
     damage:
       types:
@@ -238,3 +259,13 @@
   - type: StunVisuals
   - type: UndergarmentRemoval # CC14
   - type: SprinterDust # Claw Command: dust cloud beneath the feet when moving above walking speed
+
+- type: entity
+  abstract: true
+  parent:
+  - BaseSpeciesMobOrganicNoCrawl
+  id: BaseSpeciesMobOrganic
+  save: false
+  components:
+  - type: Crawler
+  - type: DiveLeaper # Claw Command - lie-down key while sprinting becomes a dive

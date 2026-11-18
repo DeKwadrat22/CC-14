@@ -66,7 +66,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -78,8 +78,10 @@
   - type: DeviceLinkSource
     ports:
     - DoorStatus
+    - DoorBoltStatus
     lastSignals:
       DoorStatus: false
+      DoorBoltStatus: false
   - type: ExaminableDamage
     messages: WindowMessages
   - type: RCDDeconstructable
@@ -120,6 +122,7 @@
     checkFixtureCollision: true
     allowMachineLayer: true
   - type: Airlock
+    keepOpenIfClicked: true
     openPanelVisible: true
     denyAnimationTime: 0.4
     animatePanel: false

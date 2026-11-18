@@ -1,15 +1,15 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Systems;
 using Content.Server.Database;
 using Content.Server.EUI;
-using Content.Server.GameTicking;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Database;
+using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Players.PlayTimeTracking;
 using Prometheus;
@@ -367,7 +367,9 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             Players = players,
         };
 
-        DoAdminAlerts(players, message, impact, handler);
+        // Claw Command - antag-status logs never alert admin chat; they're gated behind the antag reveal
+        if (!Content.Server._ClawCommand.Administration.AntagRevealSystem.HiddenLogTypes.Contains(type))
+            DoAdminAlerts(players, message, impact, handler);
 
         if (preRound)
         {

@@ -37,6 +37,9 @@
   id: GunUpgradePressure
 
 - type: Tag
+  id: GunUpgradeVampirism # GunUpgrade tag for LavalandVampirismCrystal
+
+- type: Tag
   id: LavalandGateway
 
 - type: Tag
@@ -54,6 +57,12 @@
 # PKAUpgrade tag is defined by fork's vanilla tags.yml — duplicate removed.
 - type: Tag
   id: PKAUpgradeSpace
+
+- type: Tag
+  id: PKAUpgradeRapidFeed
+
+- type: Tag
+  id: GunUpgradeRapidFeed # GunUpgrade tag for PKAUpgradeRapidFeed
 
 - type: Tag
   id: MarkerBeacon

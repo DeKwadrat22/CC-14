@@ -81,3 +81,24 @@
   - type: StunnedStatusEffect
   - type: ExaminableStatusEffect
     messageId: status-effect-examine-stunned
+    requiresConciousness: true
+
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: StatusEffectKnockdown
+  name: knockdown
+  components:
+  - type: KnockdownStatusEffect
+    crawl: true
+    drop: false
+
+# Slasher - ported for ClawCommand from Goobstation.
+- type: entity
+  parent: StatusEffectSlowdown
+  id: SlasherSlowdownStatusEffect
+  name: slasher slowdown
+
+- type: entity
+  parent: StatusEffectSpeed
+  id: SlasherStatusEffectKillSpeed
+  name: slasher kill speedup

@@ -1,0 +1,38 @@
+# Ported from space/ for the TalonStride map.
+
+# --- DeltaV/Entities/Clothing/Neck/cloaks.yml ---
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckCloakCJ
+  name: chief justice's cloak
+  description: A hefty cloak adorned with a modest insignia and grand fur trim.
+  components:
+  - type: Sprite
+    sprite: DeltaV/Clothing/Neck/Cloaks/cjcloak.rsi
+  - type: StealTarget
+    stealGroup:
+    - HeadCloak
+
+# --- Nyanotrasen/Entities/Clothing/OuterClothing/wintercoats.yml ---
+- type: entity
+  parent: ClothingOuterWinterCoat
+  id: ClothingOuterWinterCoatMail
+  name: mail carrier's winter coat
+  description: It'll keep away the cold but not the dogs.
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Clothing/OuterClothing/WinterCoats/mail_winter_coat.rsi
+  - type: Clothing
+    sprite: Nyanotrasen/Clothing/OuterClothing/WinterCoats/mail_winter_coat.rsi
+
+# --- DeltaV/Entities/Clothing/Shoes/boots.yml ---
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingShoesBootsFishing
+  name: fishing boots
+  description: Smells fishy!
+  components:
+  - type: Sprite
+    sprite: DeltaV/Clothing/Shoes/Boots/fishing_boots.rsi
+  - type: Clothing
+    sprite: DeltaV/Clothing/Shoes/Boots/fishing_boots.rsi

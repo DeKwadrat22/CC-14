@@ -114,7 +114,13 @@
       - !type:SpawnEntityInInventory
         slot: head
         entity: WaterDropletHat
-    - reagents: [Water, SpaceCleaner]
+    - reagents: [ Holywater ]
+      methods: [ Touch ]
+      effects:
+      - !type:SpawnEntityInInventory
+        slot: head
+        entity: HolywaterDropletHat
+    - reagents: [ Water, Holywater, SpaceCleaner ]
       methods: [Touch]
       effects:
       - !type:WashCreamPie
@@ -149,6 +155,8 @@
     sprite:
       sprite: Effects/creampie.rsi
       state: creampie_arachnid
+  - type: CosmicMarkVisuals # Claw Command - Cosmic Cult
+    subtleState: arachnid
 
 - type: entity
   parent: OrganBaseOrganic
@@ -237,6 +245,10 @@
 - type: entity
   parent: [ OrganArachnidVisual, OrganBaseEyes, OrganArachnidInternal ]
   id: OrganArachnidEyes
+  components:
+  - type: Appearance
+  - type: EyeBlinking
+    eyelidsSprite: /Textures/Mobs/Species/Arachnid/parts.rsi
 
 - type: entity
   parent: [ OrganBaseTongue, OrganArachnidInternal ]

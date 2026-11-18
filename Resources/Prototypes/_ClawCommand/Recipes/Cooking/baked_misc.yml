@@ -1,0 +1,60 @@
+# Microwave recipes for Resources/Prototypes/_ClawCommand/Entities/Objects/Consumable/Food/Baked/baked_misc.yml
+
+- type: microwaveMealRecipe
+  id: RecipeButterBiscuit
+  result: FoodBakedButterBiscuit
+  time: 5
+  group: Breakfast
+  reagents:
+    Flour: 5
+  solids:
+    FoodButterSlice: 1
+
+- type: microwaveMealRecipe
+  id: RecipePlumpHelmetBiscuit
+  result: FoodBakedPlumpHelmetBiscuit
+  time: 5
+  group: Other
+  solids:
+    FoodDoughSlice: 1 # a single biscuit, not a whole loaf of dough
+    FoodMushroom: 1
+
+- type: microwaveMealRecipe
+  id: RecipeDogTreat
+  result: FoodBakedDogTreat
+  time: 5
+  group: Other
+  reagents:
+    Flour: 5
+  solids:
+    FoodMeat: 1
+
+- type: microwaveMealRecipe
+  id: RecipeCracker
+  result: FoodBakedCracker
+  time: 5
+  group: Other
+  reagents:
+    Flour: 5
+  solids:
+    FoodDoughSlice: 1 # a single cracker, not a whole loaf of dough
+
+- type: microwaveMealRecipe
+  id: RecipeKhachapuri
+  result: FoodBakedKhachapuri
+  time: 10
+  group: Breads
+  solids:
+    FoodDoughPie: 1
+    FoodCheeseSlice: 2
+    FoodEgg: 1
+
+- type: microwaveMealRecipe
+  id: RecipeChocolateCornet
+  result: FoodBakedChocolateCornet
+  time: 5
+  group: BarsAndCookies
+  solids:
+    FoodDough: 1
+    FoodButterSlice: 1
+    FoodSnackChocolateBar: 1

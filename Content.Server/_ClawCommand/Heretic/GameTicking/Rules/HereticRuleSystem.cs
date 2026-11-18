@@ -35,6 +35,9 @@ using Content.Shared.Station.Components;
 using Content.Server.Heretic.Components;
 using Content.Shared.Roles.Components;
 using Content.Server._ClawCommand.HereticAdapters;
+using Content.Shared.Antag;
+using Content.Shared.GameTicking.Rules;
+using Content.Server.Station.Systems;
 namespace Content.Server.GameTicking.Rules;
 
 public sealed partial class HereticRuleSystem : GameRuleSystem<HereticRuleComponent>
@@ -46,6 +49,7 @@ public sealed partial class HereticRuleSystem : GameRuleSystem<HereticRuleCompon
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private IRobustRandom _rand = default!;
     [Dependency] private SharedMoodSystem _mood = default!; // Claw Command
+    [Dependency] private ServerStationSystem _stationSystem = default!; // Claw Command
 
     public static readonly SoundSpecifier BriefingSound =
         new SoundPathSpecifier("/Audio/_ClawCommand/Heretic/Ambience/Antag/Heretic/heretic_gain.ogg");
@@ -69,10 +73,10 @@ public sealed partial class HereticRuleSystem : GameRuleSystem<HereticRuleCompon
     {
         TryMakeHeretic(args.EntityUid, ent.Comp);
 
-        if (!TryGetRandomStation(out var station))
+        if (!_stationSystem.TryGetRandomStation(out var station))
             return;
 
-        var grid = this.GetStationMainGrid(Comp<StationDataComponent>(station.Value));
+        var grid = this.GetStationMainGrid(station.Value.Comp);
 
         if (grid == null)
             return;
@@ -89,7 +93,10 @@ public sealed partial class HereticRuleSystem : GameRuleSystem<HereticRuleCompon
         if (!_mind.TryGetMind(target, out var mindId, out var mind))
             return false;
 
-        _role.MindAddRole(mindId, MindRole.Id, mind, true);
+        // Claw Command - AntagSelection already adds MindRoleHeretic via the antagSpecifier's mindRoles;
+        // adding it again left two heretic roles on the mind.
+        if (!_role.MindHasRole<HereticRoleComponent>(mindId))
+            _role.MindAddRole(mindId, MindRole.Id, mind, true);
 
         // briefing
         if (HasComp<MetaDataComponent>(target))
@@ -112,7 +119,9 @@ public sealed partial class HereticRuleSystem : GameRuleSystem<HereticRuleCompon
             store.Categories.Add(category);
         }
         store.CurrencyWhitelist.Add(Currency);
-        store.Balance.Add(Currency, 2);
+        // Claw Command - balance: was 2. The first grasp upgrade now has to be earned from an influence,
+        // giving the crew an early window before the heretic is combat-ready.
+        store.Balance.Add(Currency, 1);
 
         rule.Minds.Add(mindId);
 

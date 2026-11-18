@@ -1,0 +1,58 @@
+# Microwave recipes for Resources/Prototypes/_ClawCommand/Entities/Objects/Consumable/Food/Baked/baked_pies.yml
+
+- type: microwaveMealRecipe
+  id: RecipeBearyPie
+  result: FoodPieBeary
+  time: 15
+  group: Pie
+  reagents:
+    Sugar: 5
+    Milk: 5
+  solids:
+    FoodDoughPie: 1
+    FoodMeatFish: 1
+
+- type: microwaveMealRecipe
+  id: RecipeBurek
+  result: FoodPieBurek
+  time: 15
+  group: Pie
+  reagents:
+    OilOlive: 5
+  solids:
+    FoodDoughPie: 1
+    FoodMeat: 3
+    FoodPlateTin: 1
+
+- type: microwaveMealRecipe
+  id: RecipeTofuPie
+  result: FoodPieTofu
+  time: 15
+  group: Pie
+  solids:
+    FoodDoughPie: 1
+    FoodTofu: 3
+
+- type: microwaveMealRecipe
+  id: RecipeBerryTart
+  result: FoodTartBerry
+  time: 15
+  group: Pie
+  reagents:
+    Sugar: 5
+    Milk: 5
+  solids:
+    FoodDoughPie: 1
+    FoodBerries: 3
+
+- type: microwaveMealRecipe
+  id: RecipeDulceDeBatata
+  result: FoodPieDulceDeBatata
+  time: 15
+  group: Pie
+  reagents:
+    Sugar: 5
+  solids:
+    FoodDoughPie: 1
+    FoodSweetPotato: 3
+    FoodPlateTin: 1

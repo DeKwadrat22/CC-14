@@ -6,6 +6,7 @@
   - Brutepack
   - Ointment
   - Gauze
+  - SynthBloodpack # Claw Command - synth species
 
 - type: latheRecipePack
   id: BasicChemistryStatic
@@ -19,6 +20,7 @@
   - ChemistryEmptyVial
   - ChemistryEmptyVialSmall
   - Dropper
+  - CandyBowl
 
 - type: latheRecipePack
   parent: BasicChemistryStatic
@@ -50,6 +52,7 @@
   - OffsetCane
   - OffsetCaneWood
   - JetInjector
+  - VehicleWheelchairFolded
 
 - type: latheRecipePack
   id: RollerBedsStatic

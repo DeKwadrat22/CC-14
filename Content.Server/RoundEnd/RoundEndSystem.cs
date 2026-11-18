@@ -4,7 +4,7 @@ using Content.Shared.AlertLevel;
 using Content.Shared.CCVar;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
-using Content.Server.DeviceNetwork.Systems;
+using Content.Shared.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -35,11 +35,11 @@ namespace Content.Server.RoundEnd
         [Dependency] private IChatManager _chatManager = default!;
         [Dependency] private IGameTiming _gameTiming = default!;
         [Dependency] private ChatSystem _chatSystem = default!;
-        [Dependency] private GameTicker _gameTicker = default!;
+        [Dependency] private ServerGameTicker _gameTicker = default!;
         [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
         [Dependency] private EmergencyShuttleSystem _shuttle = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
-        [Dependency] private StationSystem _stationSystem = default!;
+        [Dependency] private ServerStationSystem _stationSystem = default!;
         [Dependency] private IVoteManager _votes = default!; // Claw Command
 
         public TimeSpan DefaultCooldownDuration { get; set; } = TimeSpan.FromSeconds(30);
@@ -102,7 +102,7 @@ namespace Content.Server.RoundEnd
         }
 
         /// <summary>
-        ///     Attempts to get the MapUid of the station using <see cref="StationSystem.GetLargestGrid"/>
+        ///     Attempts to get the MapUid of the station using <see cref="ServerStationSystem.GetLargestGrid"/>
         /// </summary>
         public EntityUid? GetStation()
         {
@@ -239,6 +239,46 @@ namespace Content.Server.RoundEnd
                 _deviceNetworkSystem.SendPacket(shuttle.Value, null, ref payload, net.TransmitFrequency);
             }
         }
+
+        // Claw Command - blood cult shuttle curse
+        /// <summary>
+        /// Pushes back the arrival of an already called emergency shuttle.
+        /// </summary>
+        /// <returns>False if no shuttle is on its way.</returns>
+        public bool DelayShuttle(TimeSpan delay)
+        {
+            if (_countdownTokenSource == null || ExpectedCountdownEnd is not { } end)
+                return false;
+
+            var remaining = end - _gameTiming.CurTime + delay;
+            if (remaining < TimeSpan.Zero)
+                remaining = delay;
+
+            _countdownTokenSource.Cancel();
+            _countdownTokenSource = new();
+
+            ExpectedCountdownEnd = _gameTiming.CurTime + remaining;
+            Timer.Spawn(remaining, _shuttle.DockEmergencyShuttle, _countdownTokenSource.Token);
+            RaiseLocalEvent(RoundEndSystemChangedEvent.Default);
+
+            var shuttle = _shuttle.GetShuttle();
+            if (shuttle != null && TryComp<DeviceNetworkComponent>(shuttle, out var net))
+            {
+                var payload = new ScreenShuttlePayload
+                {
+                    Shuttle = shuttle,
+                    SourceMap = GetCentcomm(),
+                    DestinationMap = GetStation(),
+                    ShuttleTime = remaining,
+                    SourceTime = remaining + TimeSpan.FromSeconds(_shuttle.TransitTime + _cfg.GetCVar(CCVars.EmergencyShuttleDockTime)),
+                    DestinationTime = remaining,
+                };
+                _deviceNetworkSystem.SendPacket(shuttle.Value, null, ref payload, net.TransmitFrequency);
+            }
+
+            return true;
+        }
+        // Claw Command end
 
         public void CancelRoundEndCountdown(EntityUid? requester = null, EntityUid? machine = null, bool forceRecall = false)
         {
@@ -458,23 +498,5 @@ namespace Content.Server.RoundEnd
     public sealed partial class RoundEndSystemChangedEvent : EntityEventArgs
     {
         public static RoundEndSystemChangedEvent Default { get; } = new();
-    }
-
-    public enum RoundEndBehavior : byte
-    {
-        /// <summary>
-        /// Instantly end round
-        /// </summary>
-        InstantEnd,
-
-        /// <summary>
-        /// Call shuttle with custom announcement
-        /// </summary>
-        ShuttleCall,
-
-        /// <summary>
-        /// Do nothing
-        /// </summary>
-        Nothing
     }
 }

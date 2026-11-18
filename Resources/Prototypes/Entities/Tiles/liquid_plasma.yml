@@ -33,9 +33,10 @@
     state: full
   - type: IconSmooth
     key: phoron
-    base: water
-    additionalKeys:
-    - walls
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ phoron, walls ]
+      base: water
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -50,8 +51,26 @@
         - ItemMask
         density: 1000
         hard: false
+      # Claw Command - fishing
+      fishing:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        layer:
+        - ItemMask
+        mask:
+        - HighImpassable
+        density: 1000
+        hard: false
+  - type: FishingSpot # Claw Command - fishing
+    fishList: !type:NestedSelector
+      tableId: PlasmaFishingLootTable
+    fishDefaultTimer: 25.0
+    fishTimerVariety: 15.0
   - type: Tag
     tags:
     - HideContextMenu
   - type: PlacementReplacement
     key: tileOverlay
+  - type: CosmicCorruptible # Claw Command - Cosmic Cult
+    convertTo: FloorCosmicDecay

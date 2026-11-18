@@ -106,11 +106,13 @@
     containers:
       Nuke: !type:ContainerSlot
   - type: StealTarget
-    stealGroup: NuclearBomb
+    stealGroup:
+    - NuclearBomb
   - type: WarpPoint
     follow: true
     location: location-nuclear-bomb
   - type: FTLSmashImmune
+  - type: SupermatterImmune # Claw Command - supermatter
 
 - type: entity
   parent: NuclearBomb

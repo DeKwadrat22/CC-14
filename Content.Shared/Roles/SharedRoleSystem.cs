@@ -178,7 +178,7 @@ public abstract partial class SharedRoleSystem : EntitySystem
         var name = Loc.GetString(protoEnt.Name);
         if (mind.OwnedEntity is not null)
         {
-            _adminLogger.Add(LogType.Mind,
+            _adminLogger.Add(LogType.MindRole, // Claw Command - was LogType.Mind (antag reveal gate)
                 LogImpact.Low,
                 $"{name} added to mind of {ToPrettyString(mind.OwnedEntity)}");
         }
@@ -187,7 +187,7 @@ public abstract partial class SharedRoleSystem : EntitySystem
             //TODO: This is not tied to the player on the Admin Log filters.
             //Probably only happens when Job Role is added on initial spawn, before the mind entity is put in a mob
             Log.Error($"{ToPrettyString(mindId)} does not have an OwnedEntity!");
-            _adminLogger.Add(LogType.Mind,
+            _adminLogger.Add(LogType.MindRole, // Claw Command - was LogType.Mind (antag reveal gate)
                 LogImpact.Low,
                 $"{name} added to {ToPrettyString(mindId)}");
         }
@@ -264,14 +264,16 @@ public abstract partial class SharedRoleSystem : EntitySystem
         if (comp.OwnedEntity is null)
         {
             Log.Error($"{ToPrettyString(mind)} does not have an OwnedEntity!");
-            _adminLogger.Add(LogType.Mind,
+            _adminLogger.Add(LogType.MindRole, // Claw Command - was LogType.Mind (antag reveal gate)
                 LogImpact.Medium,
                 $"Role Type of {ToPrettyString(mind)} changed to {roleTypeId}, {subtype}");
             return;
         }
 
-        _adminLogger.Add(LogType.Mind,
-            LogImpact.High,
+        // Claw Command - was High, which pushed "changed to SoloAntagonist" into admin chat for newer players
+        // and bypassed the antag reveal gate. Still in the admin logs.
+        _adminLogger.Add(LogType.MindRole, // Claw Command - was LogType.Mind (antag reveal gate)
+            LogImpact.Medium,
             $"Role Type of {ToPrettyString(comp.OwnedEntity)} changed to {roleTypeId}, {subtype}");
     }
 
@@ -387,6 +389,36 @@ public abstract partial class SharedRoleSystem : EntitySystem
     }
 
     /// <summary>
+    /// Finds and removes every antagonist mind role (Antag or ExclusiveAntag) from a mind.
+    /// Used to strip antagonist status from a mind, e.g. when cloning a body.
+    /// </summary>
+    /// <returns>True if any antagonist role was removed</returns>
+    public bool MindRemoveAllAntagRoles(Entity<MindComponent?> mind)
+    {
+        if (!Resolve(mind.Owner, ref mind.Comp))
+            return false;
+
+        var delete = new List<EntityUid>();
+        var deleteName = "'Antagonist'";
+
+        foreach (var role in mind.Comp.MindRoleContainer.ContainedEntities)
+        {
+            if (!TryComp<MindRoleComponent>(role, out var roleComp))
+            {
+                Log.Error($"Encountered mind role entity {ToPrettyString(role)} without a {nameof(MindRoleComponent)}");
+                continue;
+            }
+
+            if (!roleComp.Antag && !roleComp.ExclusiveAntag)
+                continue;
+
+            delete.Add(role);
+        }
+
+        return MindRemoveRoleDo(mind, delete, deleteName);
+    }
+
+    /// <summary>
     /// Performs the actual role entity deletion.
     /// </summary>
     private bool MindRemoveRoleDo(Entity<MindComponent?> mind, List<EntityUid> delete, string? logName = "")
@@ -410,7 +442,7 @@ public abstract partial class SharedRoleSystem : EntitySystem
         var message = new RoleRemovedEvent(mind.Owner, mind.Comp, update);
         RaiseLocalEvent(mind, message, true);
 
-        _adminLogger.Add(LogType.Mind,
+        _adminLogger.Add(LogType.MindRole, // Claw Command - was LogType.Mind (antag reveal gate)
             LogImpact.Low,
             $"All roles of type {logName} removed from mind of {ToPrettyString(mind.Comp.OwnedEntity)}");
 
@@ -775,7 +807,45 @@ public abstract partial class SharedRoleSystem : EntitySystem
 /// Raised on the client to update Role Type on the character window, in case it happened to be open.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed partial class MindRoleTypeChangedEvent : EntityEventArgs
-{
+public sealed class MindRoleTypeChangedEvent : EntityEventArgs;
 
+/// <summary>
+/// Event raised on the mind to get its briefing.
+/// Handlers can either replace or append to the briefing, whichever is more appropriate.
+/// </summary>
+[ByRefEvent]
+public record struct GetBriefingEvent
+{
+    /// <summary>
+    /// The text that will be shown on the Character Screen
+    /// </summary>
+    public string? Briefing;
+
+    /// <summary>
+    /// The Mind to whose Mind Role Entities the briefing is sent to
+    /// </summary>
+    public Entity<MindComponent> Mind;
+
+    public GetBriefingEvent() { }
+
+    public GetBriefingEvent(string? briefing)
+    {
+        Briefing = briefing;
+    }
+
+    /// <summary>
+    /// If there is no briefing, sets it to the string.
+    /// If there is a briefing, adds a new line to separate it from the appended string.
+    /// </summary>
+    public void Append(string text)
+    {
+        if (Briefing == null)
+        {
+            Briefing = text;
+        }
+        else
+        {
+            Briefing += "\n" + text;
+        }
+    }
 }
