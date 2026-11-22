@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Shitmed.Medical.Surgery;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -66,5 +67,12 @@ public sealed partial class InitialBodySystem : EntitySystem
                 _organRelation.Relate(parentUid, childUid);
             }
         }
+
+        EnsureComp<SurgeryTargetComponent>(ent);
+    }
+
+    public bool ExpectsOrgan(Entity<InitialBodyComponent?> ent, ProtoId<OrganCategoryPrototype> category)
+    {
+        return Resolve(ent, ref ent.Comp, false) && ent.Comp.Organs.ContainsKey(category);
     }
 }

@@ -18,14 +18,16 @@
   discipline: Industrial
   tier: 1
   cost: 7500
-  position: 0,2
+  position: 9,6
   recipeUnlocks:
   - MiningDrill
   - MineralScannerEmpty
   - OreProcessorIndustrialMachineCircuitboard
   - ClothingMaskWeldingGas
   - ClothingShoesBootsJump
-
+  technologyPrerequisites:
+    - SalvageWeapons
+  lineColor: Yellow
 - type: technology
   id: SpaceScanning
   name: research-technology-space-scanning
@@ -35,11 +37,13 @@
   discipline: Industrial
   tier: 1
   cost: 5000
-  position: 1,2
+  position: 9,5
   recipeUnlocks:
   - RadarConsoleCircuitboard
   - HandHeldMassScanner
-
+  technologyPrerequisites:
+    - SalvageEquipment
+  lineColor: Yellow
 - type: technology
   id: AdvancedPowercells
   name: research-technology-advanced-powercells
@@ -47,14 +51,15 @@
     sprite: Structures/Power/turbo_recharger.rsi
     state: empty
   discipline: Industrial
-  tier: 1
+  tier: 2
   cost: 7500
-  position: 1,0
+  position: 7,3
   recipeUnlocks:
   - PowerCellHigh
   - TurboItemRechargerCircuitboard
   - SMESAdvancedMachineCircuitboard
-
+  technologyPrerequisites:
+    - IndustrialEngineering
 - type: technology
   id: MechanicalCompression
   name: research-technology-mechanical-compression
@@ -64,10 +69,12 @@
   discipline: Industrial
   tier: 1
   cost: 10000
-  position: 1,1
+  position: 6,3
   recipeUnlocks:
   - FlatpackerMachineCircuitboard
-
+  technologyPrerequisites:
+    - IndustrialEngineering
+  lineColor: Yellow
 - type: technology
   id: IndustrialEngineering
   name: research-technology-industrial-engineering
@@ -77,13 +84,15 @@
   discipline: Industrial
   tier: 1
   cost: 10000
-  position: 2,1
+  position: 7,4
   recipeUnlocks:
   - AutolatheHyperConvectionMachineCircuitboard
   - ProtolatheHyperConvectionMachineCircuitboard
   - CircuitImprinterHyperConvectionMachineCircuitboard
   - SheetifierMachineCircuitboard
-
+  technologyPrerequisites:
+    - PackagedLights
+  lineColor: Yellow
 - type: technology
   id: PowerGeneration
   name: research-technology-power-generation
@@ -93,7 +102,7 @@
   discipline: Industrial
   tier: 1
   cost: 7500
-  position: 2,0
+  position: 7,6
   recipeUnlocks:
   - PortableGeneratorPacmanMachineCircuitboard
   - PortableGeneratorSuperPacmanMachineCircuitboard
@@ -104,7 +113,7 @@
   - SupermatterComputerCircuitboard # Claw Command - supermatter
   - DiodeDiscElectroDisruptive # Claw Command - supermatter
   - DiodeDiscElectroBehavioural # Claw Command - supermatter
-
+  technologyPrerequisites: []
 - type: technology
   id: AtmosphericTech
   name: research-technology-atmospheric-tech
@@ -114,11 +123,13 @@
   discipline: Industrial
   tier: 1
   cost: 7500
-  position: 0,3
+  position: 8,5
   recipeUnlocks:
   - ThermomachineFreezerMachineCircuitBoard
   - GasRecyclerMachineCircuitboard
-
+  technologyPrerequisites:
+    - PowerGeneration
+  lineColor: Yellow
 - type: technology
   id: RipleyAPLU
   name: research-technology-ripley-aplu
@@ -128,7 +139,7 @@
   discipline: Industrial
   tier: 1
   cost: 7500
-  position: 2,3
+  position: 5,5
   recipeUnlocks:
   - RipleyHarness
   - RipleyLArm
@@ -140,7 +151,9 @@
   - MechEquipmentGrabber
 
 # Tier 2
-
+  technologyPrerequisites:
+    - BasicRobotics
+  lineColor: Yellow
 - type: technology
   id: Shuttlecraft
   name: research-technology-shuttlecraft
@@ -150,16 +163,15 @@
   discipline: Industrial
   tier: 2
   cost: 10000
-  position: 5,3
+  position: 6,2
   recipeUnlocks:
   - ShuttleConsoleCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard
   - MiniGravityGeneratorCircuitboard
   technologyPrerequisites:
-  - MechanicalCompression
-
-
+    - MechanicalCompression
+  lineColor: Yellow
 - type: technology
   id: AdvancedAtmospherics
   name: research-technology-advanced-atmospherics
@@ -169,14 +181,14 @@
   discipline: Industrial
   tier: 2
   cost: 7500
-  position: 4,3
+  position: 8,4
   recipeUnlocks:
   - HellfireFreezerMachineCircuitBoard
   - PortableScrubberMachineCircuitBoard
   - HolofanProjector
   technologyPrerequisites:
-  - AtmosphericTech
-
+    - AtmosphericTech
+  lineColor: Yellow
 - type: technology
   id: AdvancedToolsTechnology
   name: research-technology-advanced-tools
@@ -184,9 +196,9 @@
     sprite: Objects/Tools/welder_experimental.rsi
     state: icon
   discipline: Industrial
-  tier: 2
+  tier: 3
   cost: 10000
-  position: 5,1
+  position: 5,2
   recipeUnlocks:
     - WelderExperimental
     - PowerDrill
@@ -197,9 +209,8 @@
     - Fulton
     - FultonBeacon
   technologyPrerequisites:
-  - Shuttlecraft
-
-
+    - OptimizedMicrogalvanism
+    - Shuttlecraft
 - type: technology
   id: MassExcavation
   name: research-technology-excavation
@@ -209,16 +220,14 @@
   discipline: Industrial
   tier: 2
   cost: 12500
-  position: 4,2
+  position: 10,5
   recipeUnlocks:
     - OreBagOfHolding
     - MiningDrillDiamond
     - AdvancedMineralScannerEmpty
     - BorgModuleAdvancedMining
   technologyPrerequisites:
-  - RipleyAPLU
-
-
+    - SalvageEquipment
 # Additional Tier 2 technologies
 
 - type: technology
@@ -233,8 +242,10 @@
   recipeUnlocks:
   - RPED
   - AdvancedManipulatorRecipe # Claw Command - advanced modular machine part
-  position: 4,0
-
+  position: 5,3
+  technologyPrerequisites:
+    - IndustrialEngineering
+  lineColor: Yellow
 - type: technology
   id: ThermalVisionTech
   name: research-technology-thermal-vision
@@ -242,14 +253,17 @@
     sprite: Clothing/Eyes/Glasses/thermal.rsi
     state: icon
   discipline: Industrial
-  tier: 2
+  tier: 3
   cost: 10000
   recipeUnlocks:
   - ClothingEyesThermalVisionGoggles
-  position: 5,0
-
+  position: 2,3
 # Tier 3
-
+  technologyPrerequisites:
+    - NightVisionTech
+  lineColor: Yellow
+  lineConnectSides:
+    NightVisionTech: Top
 - type: technology
   id: BluespaceStorage
   name: research-technology-bluespace-storage
@@ -259,16 +273,15 @@
   discipline: Industrial
   tier: 3
   cost: 15000
-  position: 7,1
+  position: 0,1
   recipeUnlocks:
   - ClothingBackpackHolding
   - ClothingBackpackSatchelHolding
   - ClothingBackpackDuffelHolding
   technologyPrerequisites:
-  - OptimizedMicrogalvanism
-  - BluespaceTimeManipulation
-
-
+    - OptimizedMicrogalvanism
+    - BluespaceTimeManipulation
+  lineColor: Purple
 - type: technology
   id: OptimizedMicrogalvanism
   name: research-technology-optimized-microgalvanism
@@ -278,13 +291,13 @@
   discipline: Industrial
   tier: 3
   cost: 10000
-  position: 7,0
+  position: 8,1
   recipeUnlocks:
   - PowerCellMicroreactor
   - PowerCellHyper
   technologyPrerequisites:
-  - AdvancedPowercells
-
+    - AdvancedPowercells
+  lineColor: Yellow
 - type: technology
   id: SuperParts
   name: research-technology-super-parts
@@ -299,4 +312,6 @@
   - SuperMatterBinStockPart
   - PicoManipulatorStockPart
   - SuperManipulatorRecipe # Claw Command - super modular machine part
-  position: 7,2
+  position: 4,3
+  technologyPrerequisites:
+    - RapidPartExchange

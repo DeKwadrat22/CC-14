@@ -65,6 +65,7 @@
         - id: Drill
         - id: Saw
         - id: Hemostat
+        - id: MedicalStitches
         - id: ClothingMaskSterile
 
 - type: entity

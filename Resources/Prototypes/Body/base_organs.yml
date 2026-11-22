@@ -21,6 +21,7 @@
   parent: BaseItem
   components:
   - type: Organ
+  - type: Appearance
 
 - type: entity
   id: OrganBaseOrganic
@@ -28,6 +29,7 @@
   abstract: true
   parent: [ OrganBase, SolutionFood, SolutionTiny ]
   components:
+  - type: ContainerContainer
   - type: FlavorProfile
     flavors:
     - chicken # INTRODUCING OUR NEW EVERY-MEAT BURRITO, IT'S GOT EVERY MEAT!
@@ -53,12 +55,36 @@
   components:
   - type: Organ
     category: Torso
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 200
+    thresholds:
+      Healthy: 200
+      Minor: 190
+      Moderate: 180
+      Severe: 160
+      Critical: 140
+      Mangled: 125
+      Severed: 110
   - type: Sprite
     state: torso
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.Chest
     data:
       state: torso
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: Chest
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     hideableLayers: # Claw Command - allow hiding genital markings when wearing a uniform
     - enum.HumanoidVisualLayers.Genital
@@ -88,12 +114,36 @@
   components:
   - type: Organ
     category: Head
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 125
+    thresholds:
+      Healthy: 125
+      Minor: 115
+      Moderate: 105
+      Severe: 85
+      Critical: 65
+      Mangled: 50
+      Severed: 35
   - type: Sprite
     state: head
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.Head
     data:
       state: head
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: Head
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     hideableLayers:
     - enum.HumanoidVisualLayers.Hair
@@ -121,12 +171,36 @@
   components:
   - type: Organ
     category: ArmLeft
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 80
+    thresholds:
+      Healthy: 80
+      Minor: 70
+      Moderate: 60
+      Severe: 40
+      Critical: 20
+      Mangled: 5
+      Severed: -10
   - type: Sprite
     state: l_arm
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.LArm
     data:
       state: l_arm
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: LArm
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     markingData:
       layers:
@@ -143,12 +217,36 @@
   components:
   - type: Organ
     category: ArmRight
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 80
+    thresholds:
+      Healthy: 80
+      Minor: 70
+      Moderate: 60
+      Severe: 40
+      Critical: 20
+      Mangled: 5
+      Severed: -10
   - type: Sprite
     state: r_arm
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.RArm
     data:
       state: r_arm
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: RArm
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     markingData:
       layers:
@@ -168,6 +266,30 @@
     handID: left
     data:
       location: Left
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 40
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: LHand
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: Sprite
     state: l_hand
   - type: VisualOrgan
@@ -193,6 +315,30 @@
     handID: right
     data:
       location: Right
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 40
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: RHand
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: Sprite
     state: r_hand
   - type: VisualOrgan
@@ -215,12 +361,36 @@
   components:
   - type: Organ
     category: LegLeft
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 80
+    thresholds:
+      Healthy: 80
+      Minor: 70
+      Moderate: 60
+      Severe: 40
+      Critical: 20
+      Mangled: 5
+      Severed: -10
   - type: Sprite
     state: l_leg
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.LLeg
     data:
       state: l_leg
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: LLeg
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     markingData:
       layers:
@@ -237,12 +407,36 @@
   components:
   - type: Organ
     category: LegRight
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 80
+    thresholds:
+      Healthy: 80
+      Minor: 70
+      Moderate: 60
+      Severe: 40
+      Critical: 20
+      Mangled: 5
+      Severed: -10
   - type: Sprite
     state: r_leg
   - type: VisualOrgan
     layer: enum.HumanoidVisualLayers.RLeg
     data:
       state: r_leg
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: RLeg
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: VisualOrganMarkings
     markingData:
       layers:
@@ -258,6 +452,30 @@
   components:
   - type: Organ
     category: FootLeft
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 40
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: LFoot
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: Sprite
     state: l_foot
   - type: VisualOrgan
@@ -279,6 +497,30 @@
   components:
   - type: Organ
     category: FootRight
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: Nerve
+  - type: Woundable
+    integrityCap: 40
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: WoundableVisuals
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    occupiedLayer: RFoot
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#FF0000"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: _Shitmed/Mobs/Effects/bleeding_damage.rsi
   - type: Sprite
     state: r_foot
   - type: VisualOrgan
@@ -313,6 +555,10 @@
   - type: Examiner
   - type: BlockMovement
   - type: BadFood
+  - type: ConsciousnessRequired
+    identifier: nerveSystem
+    causesDeath: true
+  - type: NerveSystem
   - type: Solution
     solution:
       reagents:

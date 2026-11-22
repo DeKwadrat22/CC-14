@@ -7,15 +7,15 @@
     sprite: Nyanotrasen/Clothing/Head/Helmets/insulative_skullcap.rsi # DeltaV - Change the icon to the insulative skullcap
     state: icon
   discipline: Experimental
-  tier: 2
+  tier: 3
   cost: 7500
   recipeUnlocks:
   - ClothingHeadHelmetInsulated
   - ClothingHeadCage
   # - ShellSoulbreaker # DeltaV - Placing it under Exotic Ammunition because that's what it is.
-  position: 5,12
+  position: 13,11
   technologyPrerequisites:
-  - SpecialMeans
+    - SpecialMeans
 
 # Tier 3
 

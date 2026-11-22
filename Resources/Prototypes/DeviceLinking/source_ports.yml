@@ -81,6 +81,12 @@
   defaultLinks: [ ArtifactAnalyzerReceiver ]
 
 - type: sourcePort
+  id: BodyScannerSender
+  name: signal-port-name-body-scanner-sender
+  description: signal-port-description-body-scanner-sender
+  defaultLinks: [ BodyScannerReceiver ]
+
+- type: sourcePort
   id: TargetSource
   name: signal-port-name-target-source
   description: signal-port-description-target-source

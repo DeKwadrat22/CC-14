@@ -1,0 +1,224 @@
+- type: entity
+  id: OrganCyberneticBase
+  parent: OrganBase
+  abstract: true
+  components:
+  - type: Cybernetics
+  - type: Boneless
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Silicon
+  - type: Nerve
+    painMultiplier: 1.5
+  - type: Woundable
+    integrityCap: 80
+    canBleed: false
+    thresholds:
+      Healthy: 80
+      Minor: 70
+      Moderate: 60
+      Severe: 40
+      Critical: 20
+      Mangled: 5
+      Severed: -10
+  - type: WoundableVisuals
+    occupiedLayer: Chest
+    thresholds: [ 10, 20, 30, 50, 70, 100 ]
+    damageOverlayGroups:
+      Brute:
+        sprite: _Shitmed/Mobs/Effects/brute_damage.rsi
+        color: "#DD8822"
+      Burn:
+        sprite: _Shitmed/Mobs/Effects/burn_damage.rsi
+    bleedingOverlay: null
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: torso
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: torso
+
+- type: entity
+  id: LeftArmCybernetic
+  name: cybernetic left arm
+  description: A cybernetic left arm.
+  parent:
+  - OrganHumanArmLeft
+  - OrganCyberneticBase
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: l_arm-combined
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: l_arm-combined
+  - type: WoundableVisuals
+    occupiedLayer: LArm
+
+- type: entity
+  id: RightArmCybernetic
+  name: cybernetic right arm
+  description: A cybernetic right arm.
+  parent:
+  - OrganHumanArmRight
+  - OrganCyberneticBase
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: r_arm-combined
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: r_arm-combined
+  - type: WoundableVisuals
+    occupiedLayer: RArm
+
+- type: entity
+  id: LeftLegCybernetic
+  name: cybernetic left leg
+  description: A cybernetic left leg.
+  parent:
+  - OrganHumanLegLeft
+  - OrganCyberneticBase
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: l_leg-combined
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: l_leg-combined
+  - type: WoundableVisuals
+    occupiedLayer: LLeg
+
+- type: entity
+  id: RightLegCybernetic
+  name: cybernetic right leg
+  description: A cybernetic right leg.
+  parent:
+  - OrganHumanLegRight
+  - OrganCyberneticBase
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: r_leg-combined
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: r_leg-combined
+  - type: WoundableVisuals
+    occupiedLayer: RLeg
+
+- type: entity
+  id: LeftHandCybernetic
+  name: cybernetic left hand
+  description: A cybernetic left hand.
+  parent:
+  - OrganHumanHandLeft
+  - OrganCyberneticBase
+  components:
+  - type: Woundable
+    integrityCap: 40
+    canBleed: false
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: l_hand
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: l_hand
+  - type: WoundableVisuals
+    occupiedLayer: LHand
+
+- type: entity
+  id: RightHandCybernetic
+  name: cybernetic right hand
+  description: A cybernetic right hand.
+  parent:
+  - OrganHumanHandRight
+  - OrganCyberneticBase
+  components:
+  - type: Woundable
+    integrityCap: 40
+    canBleed: false
+    thresholds:
+      Healthy: 40
+      Minor: 35
+      Moderate: 30
+      Severe: 20
+      Critical: 10
+      Mangled: 2
+      Severed: -8
+  - type: Sprite
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: r_hand
+  - type: VisualOrgan
+    data:
+      sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+      state: r_hand
+  - type: WoundableVisuals
+    occupiedLayer: RHand
+
+- type: entity
+  id: JawsOfLifeLeftArm
+  name: J.W.L left arm
+  description: A cybernetic left arm with the ability to pry doors open.
+  parent: LeftArmCybernetic
+  components:
+  - type: CyberneticPrying
+    speedModifier: 1.5
+
+- type: entity
+  id: JawsOfLifeRightArm
+  name: J.W.L right arm
+  description: A cybernetic right arm with the ability to pry doors open.
+  parent: RightArmCybernetic
+  components:
+  - type: CyberneticPrying
+    speedModifier: 1.5
+
+- type: entity
+  id: SpeedLeftLeg
+  name: S.P.E.E.D left leg
+  description: A cybernetic left leg that allows its wearer to run faster.
+  parent: LeftLegCybernetic
+  components:
+  - type: CyberneticSpeed
+    multiplier: 1.08
+
+- type: entity
+  id: SpeedRightLeg
+  name: S.P.E.E.D right leg
+  description: A cybernetic right leg that allows its wearer to run faster.
+  parent: RightLegCybernetic
+  components:
+  - type: CyberneticSpeed
+    multiplier: 1.08
+
+- type: entity
+  id: DexLeftHand
+  name: D.E.X left hand
+  description: A cybernetic left hand that allows its wearer to interact faster.
+  parent: LeftHandCybernetic
+  components:
+  - type: DoAfterDelayMultiplier
+    multiplier: 0.9
+
+- type: entity
+  id: DexRightHand
+  name: D.E.X right hand
+  description: A cybernetic right hand that allows its wearer to interact faster.
+  parent: RightHandCybernetic
+  components:
+  - type: DoAfterDelayMultiplier
+    multiplier: 0.9

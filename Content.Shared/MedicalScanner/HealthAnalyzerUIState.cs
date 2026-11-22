@@ -1,3 +1,4 @@
+using Content.Shared._Shitmed.Targeting;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.MedicalScanner;
@@ -14,10 +15,11 @@ public sealed class HealthAnalyzerUiState : BoundUserInterfaceState
     public bool ScanMode;
     public bool Bleeding;
     public bool Unrevivable;
+    public Dictionary<TargetBodyPart, string>? PartStatuses;
 
     public HealthAnalyzerUiState() {}
 
-    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool scanMode, bool bleeding, bool unrevivable)
+    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool scanMode, bool bleeding, bool unrevivable, Dictionary<TargetBodyPart, string>? partStatuses = null) // Polonium: Shitmed part statuses
     {
         TargetEntity = targetEntity;
         Temperature = temperature;
@@ -25,5 +27,6 @@ public sealed class HealthAnalyzerUiState : BoundUserInterfaceState
         ScanMode = scanMode;
         Bleeding = bleeding;
         Unrevivable = unrevivable;
+        PartStatuses = partStatuses;
     }
 }

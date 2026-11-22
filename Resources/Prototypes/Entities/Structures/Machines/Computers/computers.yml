@@ -602,6 +602,18 @@
     energy: 4.0
     color: "#1f8c28"
   - type: AmbientMusicMarkerMedical
+  - type: BodyScannerConsole
+  - type: DeviceLinkSource
+    ports:
+      - BodyScannerSender
+  - type: ActivatableUI
+    key: enum.HealthAnalyzerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.HealthAnalyzerUiKey.Key:
+        type: HealthAnalyzerBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
 
 - type: entity
   parent: BaseComputerAiAccess

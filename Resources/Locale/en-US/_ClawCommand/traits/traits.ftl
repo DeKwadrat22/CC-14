@@ -166,3 +166,24 @@ trait-marked-target-desc = Someone, somewhere, has your name on a list. Syndicat
 
 trait-wrestler-name = Wrestler
 trait-wrestler-desc = You know how to get a hold on something that does not want to be held. Where anyone else can only drag a dangerous creature along, you can take it all the way to a hard grab or a chokehold. The creature fights back just as hard, and this makes you no tougher when it does.
+
+trait-synthetic-name = Synthetic
+trait-synthetic-desc = You are a biomechanical construct. You bleed coolant, have a robotic typing indicator, and can speak on the binary radio band.
+
+trait-uncloneable-name = Uncloneable
+trait-uncloneable-desc = You cannot be cloned.
+
+trait-amputee-left-arm-name = Amputee (Arm, Left)
+trait-amputee-left-arm-desc = Your left arm is missing.
+
+trait-amputee-right-arm-name = Amputee (Arm, Right)
+trait-amputee-right-arm-desc = Your right arm is missing.
+
+trait-amputee-left-leg-name = Amputee (Leg, Left)
+trait-amputee-left-leg-desc = Your left leg is missing. You cannot move without your wheelchair. Wheelchair included.
+
+trait-amputee-right-leg-name = Amputee (Leg, Right)
+trait-amputee-right-leg-desc = Your right leg is missing. You cannot move without your wheelchair. Wheelchair included.
+
+trait-amputee-both-legs-name = Amputee (Leg, Both)
+trait-amputee-both-legs-desc = Both of your legs are missing. You cannot move without your wheelchair. Wheelchair included.

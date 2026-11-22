@@ -7,16 +7,16 @@
     sprite: _ClawCommand/Lavaland/Objects/Tools/handdrill_super.rsi
     state: handdrill
   discipline: Industrial
-  tier: 2
+  tier: 3
   cost: 15000
-  position: 3,3
+  position: 10,4
   recipeUnlocks:
   - MiningDrillSuper
   - WeaponSuperPlasmaCutter
   - PickaxeDiamond
   technologyPrerequisites:
-  - MassExcavation
-
+    - MassExcavation
+  lineColor: Yellow
 - type: technology
   id: KineticWeaponry
   name: research-technology-kinetic-weaponry
@@ -24,13 +24,14 @@
     sprite: _ClawCommand/Lavaland/Objects/Weapons/Guns/Basic/kinetic_repeater.rsi
     state: icon
   discipline: Arsenal
-  tier: 1
+  tier: 3
   cost: 7500
-  position: 1,8
+  position: 11,7
   recipeUnlocks:
   - WeaponProtoKineticPistol
   - WeaponProtoKineticRepeater
   - WeaponProtoKineticShotgun
   - PKAUpgradeSpace
   technologyPrerequisites:
-  - SalvageWeapons
+    - KineticModifications
+  lineColor: Red

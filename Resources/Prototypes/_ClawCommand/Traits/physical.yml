@@ -1,0 +1,123 @@
+- type: trait
+  id: Synthetic
+  name: trait-synthetic-name
+  description: trait-synthetic-desc
+  category: Physical
+  cost: 3
+  forbiddenSpecies:
+  - SpeciesIPC
+  - SpeciesSynth
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: Synthetic
+  - type: SyntheticOrgans
+  - type: TypingIndicator
+    proto: robot
+  - type: IntrinsicRadioReceiver
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - Binary
+  - type: ActiveRadio
+    channels:
+    - Binary
+
+- type: trait
+  id: Uncloneable
+  name: trait-uncloneable-name
+  description: trait-uncloneable-desc
+  category: Physical
+  cost: -4
+  forbiddenSpecies:
+  - SpeciesIPC
+  - SpeciesSynth
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: Uncloneable
+
+- type: trait
+  id: ArmAmputeeL
+  name: trait-amputee-left-arm-name
+  description: trait-amputee-left-arm-desc
+  category: Physical
+  cost: -6
+  excludes:
+  - ArmAmputeeR
+  components:
+  - type: Amputee
+    removeParts:
+    - LeftArm
+
+- type: trait
+  id: ArmAmputeeR
+  name: trait-amputee-right-arm-name
+  description: trait-amputee-right-arm-desc
+  category: Physical
+  cost: -6
+  excludes:
+  - ArmAmputeeL
+  components:
+  - type: Amputee
+    removeParts:
+    - RightArm
+
+- type: trait
+  id: LegAmputeeL
+  name: trait-amputee-left-leg-name
+  description: trait-amputee-left-leg-desc
+  category: Physical
+  cost: -6
+  excludes:
+  - LegAmputeeR
+  - LegAmputeeBoth
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: Amputee
+    removeParts:
+    - LeftLeg
+  - type: BuckleOnMapInit
+    prototype: VehicleWheelchair
+
+- type: trait
+  id: LegAmputeeR
+  name: trait-amputee-right-leg-name
+  description: trait-amputee-right-leg-desc
+  category: Physical
+  cost: -6
+  excludes:
+  - LegAmputeeL
+  - LegAmputeeBoth
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: Amputee
+    removeParts:
+    - RightLeg
+  - type: BuckleOnMapInit
+    prototype: VehicleWheelchair
+
+- type: trait
+  id: LegAmputeeBoth
+  name: trait-amputee-both-legs-name
+  description: trait-amputee-both-legs-desc
+  category: Physical
+  cost: -6
+  excludes:
+  - LegAmputeeL
+  - LegAmputeeR
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: Amputee
+    removeParts:
+    - LeftLeg
+    - RightLeg
+  - type: BuckleOnMapInit
+    prototype: VehicleWheelchair

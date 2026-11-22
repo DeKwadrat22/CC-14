@@ -1,5 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Fruitsalad <949631+Fruitsalad@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2026 pathetic meowmeow <uhhadd@gmail.com>
+// SPDX-FileCopyrightText: 2026 taydeo <tay@funkystation.org>
+// SPDX-FileCopyrightText: 2026 taydeo <td12233a@gmail.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Atmos;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -50,7 +58,7 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     /// <param name="state">The state that carries the information about the patient.</param>
     public void Populate(HealthAnalyzerUiState state)
     {
-        PopulateDataFields(state.TargetEntity, state.ScanMode, state.BloodLevel, state.Unrevivable, state.Bleeding);
+        PopulateDataFields(state.TargetEntity, state.ScanMode, state.BloodLevel, state.Unrevivable, state.Bleeding, state.PartStatuses); // Polonium: Shitmed part statuses
         if (!float.IsNaN(state.Temperature))
             PopulateTemperature(state.Temperature);
     }
@@ -63,7 +71,8 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     /// <param name="bloodlevel">The bloodlevel of the entity.</param>
     /// <param name="unrevivable">Whether this entity is revivable.</param>
     /// <param name="bleeding">Whether this entity is bleeding.</param>
-    private void PopulateDataFields(NetEntity? targetEntity, bool scanMode, float bloodlevel, bool unrevivable, bool bleeding)
+    /// <param name="partStatuses">Shitmed descriptions of the body parts.</param>
+    private void PopulateDataFields(NetEntity? targetEntity, bool scanMode, float bloodlevel, bool unrevivable, bool bleeding, Dictionary<TargetBodyPart, string>? partStatuses) // Polonium: Shitmed part statuses
     {
         var target = _entityManager.GetEntity(targetEntity);
 
@@ -165,6 +174,34 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         var damagePerType = _damageable.GetAllDamage(target.Value).DamageDict;
 
         DrawDiagnosticGroups(damageSortedGroups, damagePerType);
+
+        DrawPartStatuses(partStatuses);
+    }
+
+    private void DrawPartStatuses(Dictionary<TargetBodyPart, string>? partStatuses)
+    {
+        WoundsContainer.RemoveAllChildren();
+
+        var hasData = partStatuses is { Count: > 0 };
+        WoundsDivider.Visible = hasData;
+        WoundsContainer.Visible = hasData;
+
+        if (!hasData)
+            return;
+
+        foreach (var part in SharedTargetingSystem.GetValidParts())
+        {
+            if (!partStatuses!.TryGetValue(part, out var status))
+                continue;
+
+            var partName = Loc.GetString($"target-zone-{part.ToString().ToLower()}");
+
+            WoundsContainer.AddChild(new RichTextLabel
+            {
+                Text = $"{partName}: {status}",
+                Margin = new Thickness(0, 2),
+            });
+        }
     }
 
     /// <summary>

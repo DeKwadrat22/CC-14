@@ -1582,7 +1582,7 @@ entities:
     - type: ContainedSolution
       containerName: injector
       container: 5
-- proto: AdvancedRetractor
+- proto: Retractor
   entities:
   - uid: 11
     components:
@@ -7107,7 +7107,7 @@ entities:
     - type: Transform
       pos: 19.5,3.5
       parent: 1
-- proto: EnergyCautery
+- proto: Cautery
   entities:
   - uid: 964
     components:
@@ -7117,7 +7117,7 @@ entities:
     - type: Physics
       angularDamping: 0
       linearDamping: 0
-- proto: EnergyScalpel
+- proto: ScalpelLaser
   entities:
   - uid: 965
     components:

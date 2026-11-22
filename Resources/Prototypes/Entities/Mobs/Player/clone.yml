@@ -27,6 +27,10 @@
   - PermanentBlindness
   - Snoring
   - Unrevivable
+  - Synthetic
+  - Uncloneable
+  - Amputee
+  - BuckleOnMapInit
 
 - type: cloningSettings
   parent: [TraitsMental, TraitsPhysical]

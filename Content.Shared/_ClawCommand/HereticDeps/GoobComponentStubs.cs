@@ -1,7 +1,6 @@
 // Stub components for heretic YAML references. Each is registered under its Goob-original
 // network name so heretic prototype YAML loads cleanly. None of these have backing systems
 // in this fork — the components are markers; gameplay hooks that needed them won't fire.
-// Per user direction we do NOT port _Shitmed surgery; all surgery-tool stubs are no-ops.
 
 using System.Collections.Generic;
 using System.Numerics;
@@ -198,100 +197,6 @@ namespace Content.Shared._Goobstation.Wizard.Spellblade
 namespace Content.Shared._Goobstation.Wizard.HighFrequencyBlade
 {
     [RegisterComponent] public sealed partial class RandomRotationComponent : Component;
-}
-
-// --- _Shitmed surgery (deliberately not ported — empty markers only) ---
-namespace Content.Shared._Shitmed.Medical.Surgery
-{
-    [RegisterComponent]
-    public sealed partial class SanitizedComponent : Component
-    {
-        [DataField] public bool WorksInHands;
-    }
-
-    [RegisterComponent] public sealed partial class SurgeryIgnoreClothingComponent : Component;
-}
-
-namespace Content.Shared._Shitmed.Medical.Surgery.Tools
-{
-    [RegisterComponent]
-    public sealed partial class BoneGelComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class BoneSawComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class BoneSetterComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class CauteryComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class DrillComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class HemostatComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class RetractorComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class ScalpelComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class StitchesComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class SurgeryToolComponent : Component
-    {
-        [DataField] public bool IgnoreToggle;
-        [DataField] public SoundSpecifier? StartSound;
-        [DataField] public SoundSpecifier? EndSound;
-    }
-
-    [RegisterComponent]
-    public sealed partial class TendingComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-
-    [RegisterComponent]
-    public sealed partial class TweezersComponent : Component
-    {
-        [DataField] public float Speed { get; set; } = 1f;
-    }
-}
-
-namespace Content.Shared._Shitmed.Targeting
-{
-    [RegisterComponent] public sealed partial class TargetingComponent : Component;
 }
 
 // --- _White Xenomorphs ---

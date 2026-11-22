@@ -29,7 +29,10 @@
   - BoxLedLightbulb
   - BoxLightMixed
   - BoxLedLightMixed
-
+  position: 7,5
+  lineColor: Yellow
+  technologyPrerequisites:
+    - PowerGeneration
 - type: technology
   id: Hydroponics
   name: research-technology-basic-hydroponics
@@ -37,14 +40,15 @@
     sprite: Structures/Machines/seed_extractor.rsi
     state: seedextractor
   discipline: CivilianServices
-  tier: 1
+  tier: 2
   cost: 5000
-  position: 1,15
+  position: 7,13
   recipeUnlocks:
   - SeedExtractorMachineCircuitboard
   - HydroponicsTrayMachineCircuitboard
   - ReagentGrinderIndustrialMachineCircuitboard
-
+  technologyPrerequisites:
+    - FauxAstroTiles
 - type: technology
   id: CritterMechs
   name: research-technology-critter-mechs
@@ -54,7 +58,7 @@
   discipline: CivilianServices
   tier: 1
   cost: 7500
-  position: 0,17
+  position: 9,11
   recipeUnlocks:
   - HamtrHarness
   - HamtrLArm
@@ -65,7 +69,9 @@
   - HamtrPeripheralsElectronics
   - MechEquipmentGrabberSmall
   - VimHarness
-
+  technologyPrerequisites:
+    - AdvancedEntertainment
+  lineColor: Green
 - type: technology
   id: AudioVisualCommunication
   name: research-technology-audio-visual-communication
@@ -75,7 +81,7 @@
   discipline: CivilianServices
   tier: 1
   cost: 5000
-  position: 0,16
+  position: 7,10
   recipeUnlocks:
   - SurveillanceCameraRouterCircuitboard
   - SurveillanceCameraWirelessRouterCircuitboard
@@ -85,7 +91,7 @@
   - SurveillanceWirelessCameraMonitorCircuitboard
   - TelecomServerCircuitboard
   - HolopadMachineCircuitboard
-
+  technologyPrerequisites: []
 - type: technology
   id: AdvancedEntertainment
   name: research-technology-advanced-entertainment
@@ -95,14 +101,16 @@
   discipline: CivilianServices
   tier: 1
   cost: 7500
-  position: 1,16
+  position: 9,10
   recipeUnlocks:
     - ComputerTelevisionCircuitboard
     - SynthesizerInstrument
     - DawInstrumentMachineCircuitboard
     - MassMediaCircuitboard
     - JukeboxCircuitBoard
-
+  technologyPrerequisites:
+    - AudioVisualCommunication
+  lineColor: Green
 - type: technology
   id: MeatManipulation
   name: research-technology-meat-manipulation
@@ -110,16 +118,18 @@
     sprite: Structures/Machines/fat_sucker.rsi
     state: display
   discipline: CivilianServices
-  tier: 1
+  tier: 2
   cost: 7500
-  position: 0,15
+  position: 4,14
   recipeUnlocks:
   - FatExtractorMachineCircuitboard
   - BiofabricatorMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
 
 # Tier 2
-
+  technologyPrerequisites:
+    - FauxAstroTiles
+  lineColor: Green
 - type: technology
   id: FauxAstroTiles
   name: research-technology-faux-astro-tiles
@@ -129,7 +139,7 @@
   discipline: CivilianServices
   tier: 2
   cost: 5000
-  position: 3,18
+  position: 7,12
   recipeUnlocks:
   - FauxTileAstroGrass
   - FauxTileMowedAstroGrass
@@ -143,9 +153,8 @@
   - FauxTileAstroIronsand
   - FauxTileAstroIronsandBorderless
   technologyPrerequisites:
-  - AudioVisualCommunication
-
-
+    - AudioVisualCommunication
+  lineColor: Green
 - type: technology
   id: BiochemicalStasis
   name: research-technology-biochemical-stasis
@@ -155,16 +164,14 @@
   discipline: CivilianServices
   tier: 2
   cost: 7500
-  position: 3,15
+  position: 4,15
   recipeUnlocks:
   - StasisBedMachineCircuitboard
   - CryoPodMachineCircuitboard
   - CryostasisBeaker
   - SyringeCryostasis
   technologyPrerequisites:
-  - MeatManipulation
-
-
+    - MeatManipulation
 - type: technology # Merge with other T2 medical research if possible!
   id: MechanizedTreatment
   name: research-technology-mechanized-treatment
@@ -174,10 +181,14 @@
   discipline: CivilianServices
   tier: 2
   cost: 5000
-  position: 4,15
+  position: 5,10
   recipeUnlocks:
   - BorgModuleAdvancedTopical
   - AdvancedJetInjector
+  lineColor: Green
+  technologyPrerequisites:
+    - BasicRobotics
+    - AudioVisualCommunication
 
 - type: technology
   id: AdvancedCleaning
@@ -188,17 +199,15 @@
   discipline: CivilianServices
   tier: 2
   cost: 10000
-  position: 4,18
+  position: 8,14
   recipeUnlocks:
   - AdvMopItem
   - MegaSprayBottle
   - BorgModuleAdvancedCleaning
   - TrashBagHolding
   technologyPrerequisites:
-  - AdvancedEntertainment
-  - BasicRobotics
-
-
+    - FauxAstroTiles
+    - AdvancedEntertainment
 - type: technology
   id: HONKMech
   name: research-technology-honk-mech
@@ -208,7 +217,7 @@
   discipline: CivilianServices
   tier: 2
   cost: 7500
-  position: 3,17
+  position: 10,12
   recipeUnlocks:
   - HonkerHarness
   - HonkerLArm
@@ -220,10 +229,8 @@
   - HonkerTargetingElectronics
   - MechEquipmentHorn
   technologyPrerequisites:
-  - PushHorn
-  - RipleyAPLU
-
-
+    - PushHorn
+  lineColor: Green
 - type: technology
   id: AdvancedSpray
   name: research-technology-advanced-spray
@@ -233,14 +240,13 @@
   discipline: CivilianServices
   tier: 2
   cost: 10000
-  position: 5,18
+  position: 9,14
   recipeUnlocks:
   - WeaponSprayNozzle
   - ClothingBackpackWaterTank
   technologyPrerequisites:
-  - AdvancedCleaning
-
-
+    - AdvancedCleaning
+  lineColor: Green
 - type: technology
   id: BluespaceCargoTransport
   name: research-technology-bluespace-cargo-transport
@@ -248,16 +254,15 @@
     sprite: Structures/cargo_telepad.rsi
     state: display
   discipline: CivilianServices
-  tier: 2
+  tier: 3
   cost: 15000
-  position: 4,16
+  position: 0,13
   recipeUnlocks:
   - CargoTelepadMachineCircuitboard
   technologyPrerequisites:
-  - MeatManipulation
-  - FauxAstroTiles
-
-
+    - MeatManipulation
+    - FauxAstroTiles
+    - TeleSci
 - type: technology
   id: PushHorn
   name: research-technology-clowning-utilities
@@ -267,14 +272,12 @@
   discipline: CivilianServices
   tier: 2
   cost: 4000
-  position: 4,17
+  position: 10,11
   recipeUnlocks:
   - PushHorn
   - BorgModuleAdvancedClowning
   technologyPrerequisites:
-  - CritterMechs
-
-
+    - AdvancedEntertainment
 # Tier 3
 
 - type: technology
@@ -286,13 +289,13 @@
   discipline: CivilianServices
   tier: 3
   cost: 10000
-  position: 7,18
+  position: 3,11
   recipeUnlocks:
   - ClothingShoesBootsSpeed
   technologyPrerequisites:
-  - FauxAstroTiles
-
-
+    - FauxAstroTiles
+    - MagnetsTech
+  lineColor: Green
 - type: technology
   id: BluespaceChemistry
   name: research-technology-bluespace-chemistry
@@ -302,14 +305,13 @@
   discipline: CivilianServices
   tier: 3
   cost: 10000
-  position: 7,15
+  position: 5,15
   recipeUnlocks:
   - BluespaceBeaker
   - SyringeBluespace
   technologyPrerequisites:
-  - BiochemicalStasis
-
-
+    - BiochemicalStasis
+  lineColor: Green
 - type: technology
   id: LauncherSyringe
   name: research-technology-launcher-syringe
@@ -319,10 +321,50 @@
   discipline: CivilianServices
   tier: 3
   cost: 15000
-  position: 7,16
+  position: 3,15
   recipeUnlocks:
   - LauncherSyringe
   - MiniSyringe
   technologyPrerequisites:
-  - BiochemicalStasis
-
+    - BiochemicalStasis
+  lineColor: Green
+- type: technology
+  id: BasicCybernetics
+  name: research-technology-basic-cybernetics
+  icon:
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: l_arm-combined
+  discipline: CivilianServices
+  tier: 2
+  cost: 10000
+  position: 6,14
+  recipeUnlocks:
+  - LeftArmCybernetic
+  - RightArmCybernetic
+  - LeftLegCybernetic
+  - RightLegCybernetic
+  - LeftHandCybernetic
+  - RightHandCybernetic
+  technologyPrerequisites:
+    - MechanizedTreatment
+    - MeatManipulation
+  lineColor: Green
+- type: technology
+  id: AdvancedCybernetics
+  name: research-technology-advanced-cybernetics
+  icon:
+    sprite: _Shitmed/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    state: l_hand
+  discipline: CivilianServices
+  tier: 3
+  cost: 15000
+  position: 6,15
+  recipeUnlocks:
+  - JawsOfLifeLeftArm
+  - JawsOfLifeRightArm
+  - SpeedLeftLeg
+  - SpeedRightLeg
+  - DexLeftHand
+  - DexRightHand
+  technologyPrerequisites:
+    - BasicCybernetics

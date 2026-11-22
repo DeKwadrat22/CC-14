@@ -23,8 +23,6 @@ public sealed partial class HealthExaminableSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<HealthExaminableComponent, GetVerbsEvent<ExamineVerb>>(OnGetExamineVerbs);
     }
 
     private void OnGetExamineVerbs(EntityUid uid, HealthExaminableComponent component, GetVerbsEvent<ExamineVerb> args)
@@ -52,6 +50,11 @@ public sealed partial class HealthExaminableSystem : EntitySystem
         };
 
         args.Verbs.Add(verb);
+    }
+
+    public void AddHealthExamineVerb(EntityUid uid, HealthExaminableComponent component, GetVerbsEvent<ExamineVerb> args)
+    {
+        OnGetExamineVerbs(uid, component, args);
     }
 
     public FormattedMessage CreateMarkup(EntityUid uid, HealthExaminableComponent component, DamageableComponent damage)

@@ -1,5 +1,35 @@
 version: 1 # Not used right now, whatever.
 binds:
+- function: TargetHead
+  type: State
+  key: Num1
+- function: TargetChest
+  type: State
+  key: Num2
+- function: TargetLeftArm
+  type: State
+  key: Num3
+- function: TargetRightArm
+  type: State
+  key: Num4
+- function: TargetLeftLeg
+  type: State
+  key: Num5
+- function: TargetRightLeg
+  type: State
+  key: Num6
+- function: TargetLeftHand
+  type: State
+  key: Num7
+- function: TargetRightHand
+  type: State
+  key: Num8
+- function: TargetLeftFoot
+  type: State
+  key: Num9
+- function: TargetRightFoot
+  type: State
+  key: Num0
 - function: UIClick
   type: State
   key: MouseLeft

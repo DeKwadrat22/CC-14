@@ -114,6 +114,7 @@
         - CannotSuicide
         - StunImmune
         - SlowImmune
+    - type: Targeting
 
 # From the uplink injector
 - type: entity

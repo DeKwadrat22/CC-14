@@ -43,6 +43,11 @@
   result: Hemostat
 
 - type: latheRecipe
+  parent: BaseSurgicalRecipe
+  id: MedicalStitches
+  result: MedicalStitches
+
+- type: latheRecipe
   id: BodyBag
   result: BodyBagFolded
   completetime: 2

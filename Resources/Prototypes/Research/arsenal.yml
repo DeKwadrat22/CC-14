@@ -19,12 +19,12 @@
   discipline: Arsenal
   tier: 1
   cost: 5000
-  position: 0,8
+  position: 9,8
   recipeUnlocks:
   - WeaponProtoKineticAccelerator
   - ShuttleGunKineticCircuitboard
   # These are roundstart but not replenishable for salvage
-
+  technologyPrerequisites: []
 - type: technology
   id: DraconicMunitions
   name: research-technology-draconic-munitions
@@ -32,9 +32,9 @@
     sprite: Objects/Weapons/Guns/Ammunition/Boxes/pistol.rsi
     state: incendiarydisplay
   discipline: Arsenal
-  tier: 1
+  tier: 3
   cost: 10000
-  position: 0,7
+  position: 12,6
   recipeUnlocks:
   - BoxShotgunIncendiary
   - MagazineRifleIncendiary
@@ -46,7 +46,9 @@
   - MagazineBoxMagnumIncendiary
   - MagazineBoxLightRifleIncendiary
   - MagazineBoxRifleIncendiary
-
+  technologyPrerequisites:
+    - ConcentratedLaserWeaponry
+  lineColor: Red
 - type: technology
   id: WeaponizedLaserManipulation
   name: research-technology-weaponized-laser-manipulation
@@ -54,12 +56,14 @@
     sprite: Objects/Weapons/Guns/Battery/laser_gun.rsi
     state: icon
   discipline: Arsenal
-  tier: 1
+  tier: 2
   cost: 7500
-  position: 1,5
+  position: 11,8
   recipeUnlocks:
   - WeaponLaserCarbine
-
+  technologyPrerequisites:
+    - SalvageWeapons
+  lineColor: Red
 - type: technology
   id: NonlethalAmmunition
   name: research-technology-nonlethal-ammunition
@@ -69,13 +73,15 @@
   discipline: Arsenal
   tier: 1
   cost: 5000
-  position: 2,7
+  position: 10,9
   recipeUnlocks:
   - BoxShellTranquilizer
   - BoxBeanbag
   - WeaponDisabler
   - WeaponDisablerSMG
-
+  technologyPrerequisites:
+    - SalvageWeapons
+  lineColor: Red
 - type: technology
   id: UraniumMunitions
   name: research-technology-uranium-munitions
@@ -83,9 +89,9 @@
     sprite: Objects/Materials/Sheets/other.rsi
     state: uranium
   discipline: Arsenal
-  tier: 1
+  tier: 3
   cost: 7500
-  position: 1,7
+  position: 13,6
   recipeUnlocks:
   - MagazineRifleUranium
   - MagazinePistolUranium
@@ -97,7 +103,8 @@
   - MagazineBoxLightRifleUranium
   - MagazineBoxRifleUranium
   - BoxShotgunUranium
-
+  technologyPrerequisites:
+    - DraconicMunitions
 - type: technology
   id: ExplosiveTechnology
   name: research-technology-explosive-technology
@@ -105,9 +112,9 @@
     sprite: Objects/Devices/payload.rsi
     state: payload-explosive-armed
   discipline: Arsenal
-  tier: 1
+  tier: 3
   cost: 10000
-  position: 1,9
+  position: 12,5
   recipeUnlocks:
   - SignallerAdvanced
   - SignalTrigger
@@ -118,7 +125,8 @@
   - ChemicalPayload
   - CableDetStack1
   - EmptyDetonator
-
+  technologyPrerequisites:
+    - DraconicMunitions
 - type: technology
   id: SpecialMeans
   name: research-technology-special-means
@@ -126,14 +134,16 @@
     sprite: Clothing/Back/Backpacks/electropack.rsi
     state: icon
   discipline: Arsenal
-  tier: 1
+  tier: 2
   cost: 5000
-  position: 2,9
+  position: 13,10
   recipeUnlocks:
   - ClothingBackpackElectropack
 
 # Tier 2
-
+  technologyPrerequisites:
+    - AdvancedRiotControl
+  lineColor: Red
 - type: technology
   id: AdvancedRiotControl
   name: research-technology-advanced-riot-control
@@ -143,13 +153,15 @@
   discipline: Arsenal
   tier: 2
   cost: 8000
-  position: 4,9
+  position: 12,9
   recipeUnlocks:
   - Truncheon
   - TelescopicShield
   - HoloprojectorSecurity
   - BorgModuleGorillaGauntlet # _ClawCommand: riot melee cyborg module
-
+  technologyPrerequisites:
+    - NonlethalAmmunition
+  lineColor: Red
 - type: technology
   id: ConcentratedLaserWeaponry
   name: research-technology-concentrated-laser-weaponry
@@ -157,16 +169,14 @@
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
     state: icon
   discipline: Arsenal
-  tier: 2
+  tier: 3
   cost: 10000
-  position: 4,5
+  position: 14,8
   recipeUnlocks:
   - WeaponLaserCannon
   - BorgModuleKill # _ClawCommand: lethal combat cyborg module
   technologyPrerequisites:
-  - WeaponizedLaserManipulation
-
-
+    - WeaponizedLaserManipulation
 - type: technology
   id: WaveParticleHarnessing
   name: research-technology-wave-particle-harnessing
@@ -174,15 +184,13 @@
     sprite: Objects/Weapons/Guns/Battery/xray.rsi
     state: icon
   discipline: Arsenal
-  tier: 2
+  tier: 3
   cost: 10000
-  position: 4,6
+  position: 12,7
   recipeUnlocks:
   - WeaponXrayCannon
   technologyPrerequisites:
-  - WeaponizedLaserManipulation
-
-
+    - WeaponizedLaserManipulation
 - type: technology
   id: KineticModifications
   name: research-technology-kinetic-modifications
@@ -190,17 +198,16 @@
     sprite: Objects/Tools/upgrade.rsi
     state: display
   discipline: Arsenal
-  tier: 2
+  tier: 1
   cost: 7500
-  position: 4,7
+  position: 10,7
   recipeUnlocks:
   - PKAUpgradeDamage
   - PKAUpgradeRange
   - PKAUpgradeFireRate
   technologyPrerequisites:
-  - SalvageWeapons
-
-
+    - SalvageWeapons
+  lineColor: Red
 - type: technology
   id: BasicShuttleArmament
   name: research-technology-basic-shuttle-armament
@@ -208,9 +215,9 @@
     sprite: Structures/Power/cage_recharger.rsi
     state: full
   discipline: Arsenal
-  tier: 2
+  tier: 3
   cost: 10500
-  position: 4,8
+  position: 12,4
   recipeUnlocks:
   - PowerCageRechargerCircuitboard
   - PowerCageSmall
@@ -222,8 +229,9 @@
   - ShuttleGunPerforatorCircuitboard
   - ShuttleGunFriendshipCircuitboard
   technologyPrerequisites:
-  - SalvageWeapons
-
+    - Shuttlecraft
+    - ExplosiveTechnology
+  lineColor: Red
 - type: technology
   id: DualWieldingTechnology
   name: research-technology-dual-wielding-technology
@@ -231,15 +239,13 @@
     sprite: Clothing/Back/Specific/harmpack.rsi
     state: icon
   discipline: Arsenal
-  tier: 2
+  tier: 3
   cost: 10000
-  position: 5,7
+  position: 14,11
   recipeUnlocks:
   - ClothingBackpackHarmpack
   technologyPrerequisites:
-  - SpecialMeans
-
-
+    - SpecialMeans
 # Tier 3
 
 - type: technology
@@ -251,15 +257,15 @@
   discipline: Arsenal
   tier: 3
   cost: 15000
-  position: 7,5
+  position: 15,7
   recipeUnlocks:
   - WeaponAdvancedLaser
   - PortableRecharger
   - BorgModuleAdvancedMeasures # _ClawCommand: top-tier combat cyborg module
   technologyPrerequisites:
-  - ConcentratedLaserWeaponry
-
-
+    - ConcentratedLaserWeaponry
+    - OptimizedMicrogalvanism
+  lineColor: Red
 - type: technology
   id: ThermalWeaponry
   name: research-technology-thermal-weaponry
@@ -269,13 +275,12 @@
   discipline: Arsenal
   tier: 3
   cost: 15000
-  position: 7,6
+  position: 14,7
   recipeUnlocks:
   - WeaponTemperatureGun
   technologyPrerequisites:
-  - ConcentratedLaserWeaponry
-
-
+    - ConcentratedLaserWeaponry
+  lineColor: Red
 - type: technology
   id: AdvancedShuttleWeapon
   name: research-technology-advanced-shuttle-weapon
@@ -285,10 +290,11 @@
   discipline: Arsenal
   tier: 3
   cost: 15000
-  position: 7,8
+  position: 13,4
   recipeUnlocks:
   - GrenadeEMP
   - PowerCageHigh
   - ShuttleGunDusterCircuitboard
   technologyPrerequisites:
-  - BasicShuttleArmament
+    - BasicShuttleArmament
+  lineColor: Red

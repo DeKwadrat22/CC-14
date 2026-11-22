@@ -1,5 +1,6 @@
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Body;
 
@@ -19,6 +20,12 @@ public sealed partial class BodyComponent : Component
     /// </summary>
     [ViewVariables]
     public Container? Organs;
+
+    [ViewVariables, Access(Other = AccessPermissions.ReadWrite)]
+    public TimeSpan HealAt;
+
+    [ViewVariables, Access(typeof(BodySystem), Other = AccessPermissions.Read)]
+    public HashSet<ProtoId<OrganCategoryPrototype>> ExpectedOrgans = new();
 }
 
 /// <summary>

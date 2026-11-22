@@ -21,10 +21,10 @@
   - WeaponEnergyTurretAIMachineCircuitboard
   - WeaponEnergyTurretAIControlPanelElectronics
   technologyPrerequisites:
-  - ConcentratedLaserWeaponry
-  position: 5,-1
-
-# Industrial — tier 2
+    - ConcentratedLaserWeaponry
+  position: 14,9
+  lineColor: Red
+# Industrial �?" tier 2
 
 - type: technology
   id: Ripley2
@@ -38,9 +38,9 @@
   recipeUnlocks:
   - RipleyMKIIHarness
   - RipleyUpgradeKit
-  position: 0,-7
+  position: 4,5
   technologyPrerequisites:
-  - RipleyAPLU
+    - RipleyAPLU
 
 - type: technology
   id: Clarke
@@ -60,5 +60,6 @@
   - ClarkeCentralElectronics
   - ClarkePeripheralsElectronics
   technologyPrerequisites:
-  - Ripley2
-  position: 0,-8
+    - Ripley2
+  position: 3,5
+  lineColor: Yellow

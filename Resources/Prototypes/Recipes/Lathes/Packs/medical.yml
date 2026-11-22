@@ -39,6 +39,7 @@
   - Drill
   - Saw
   - Hemostat
+  - MedicalStitches
 
 - type: latheRecipePack
   id: MedicalStatic

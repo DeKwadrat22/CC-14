@@ -19,6 +19,12 @@ health-analyzer-window-damage-type-text = {$damageType}: {$amount}
 health-analyzer-window-entity-unrevivable-text = [color=yellow]Unique body composition detected! Patient can not be resuscitated by normal means![/color]
 health-analyzer-window-entity-bleeding-text = [color=red]Patient has open wounds![/color]
 
+health-analyzer-window-tab-body = Body
+health-analyzer-window-tab-organs = Organs
+health-analyzer-window-tab-chemicals = Chemicals
+health-analyzer-window-return-button-text = Return
+health-analyzer-window-conditions-text = Conditions
+
 health-analyzer-window-scan-mode-text = Scan Mode:
 health-analyzer-window-scan-mode-active = Active
 health-analyzer-window-scan-mode-inactive = Inactive

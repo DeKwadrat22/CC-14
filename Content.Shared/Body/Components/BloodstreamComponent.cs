@@ -62,6 +62,12 @@ public sealed partial class BloodstreamComponent : Component
     [DataField, AutoNetworkedField]
     public float BleedAmount;
 
+    [DataField, AutoNetworkedField]
+    public float BleedAmountFromWounds;
+
+    [DataField, AutoNetworkedField]
+    public float BleedAmountNotFromWounds;
+
     /// <summary>
     /// How much should bleeding be reduced every update interval?
     /// </summary>
@@ -73,6 +79,12 @@ public sealed partial class BloodstreamComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MaxBleedAmount = 10.0f;
+
+    [DataField, AutoNetworkedField]
+    public float CritBleedMultiplier = 0.75f;
+
+    [DataField, AutoNetworkedField]
+    public float DeadBleedMultiplier = 0.2f;
 
     /// <summary>
     /// What percentage of current blood is necessary to avoid dealing blood loss damage?

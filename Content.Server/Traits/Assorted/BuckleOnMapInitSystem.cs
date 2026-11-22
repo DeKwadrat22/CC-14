@@ -8,10 +8,10 @@ public sealed partial class BuckleOnMapInitSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<BuckleOnMapInitComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<BuckleOnMapInitComponent, ComponentStartup>(OnStartup);
     }
 
-    private void OnMapInit(EntityUid uid, BuckleOnMapInitComponent component, MapInitEvent args)
+    private void OnStartup(EntityUid uid, BuckleOnMapInitComponent component, ref ComponentStartup args)
     {
         var buckle = Spawn(component.Prototype, Transform(uid).Coordinates);
         _buckleSystem.TryBuckle(uid, uid, buckle);

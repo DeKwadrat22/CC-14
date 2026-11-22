@@ -22,6 +22,9 @@ public sealed partial class DoAfterArgs
     [DataField(required: true)]
     public TimeSpan Delay;
 
+    [DataField]
+    public bool MultiplyDelay = true;
+
     /// <summary>
     ///     Applicable target (if relevant)
     /// </summary>
@@ -263,6 +266,7 @@ public sealed partial class DoAfterArgs
     {
         User = other.User;
         Delay = other.Delay;
+        MultiplyDelay = other.MultiplyDelay;
         Target = other.Target;
         Used = other.Used;
         Hidden = other.Hidden;

@@ -43,7 +43,6 @@
   - type: Prying
   - type: UseDelay
     delay: 1.5
-  # _ClawCommand Lavaland: dropped Shitmed Scalpel/BoneSaw/SurgeryTool (fork has no surgery system).
   - type: Construction
     graph: BoneAxeConstructionGraph
     node: axe
@@ -123,7 +122,6 @@
   - type: Prying
   - type: UseDelay
     delay: 1.5
-  # Claw Command: surgery tool components dropped (fork has no surgery system).
   - type: Construction
     graph: WeaponBoneAxeConstructionGraph
     node: axe

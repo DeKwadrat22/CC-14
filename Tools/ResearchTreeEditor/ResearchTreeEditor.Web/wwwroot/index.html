@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Tree Editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="toolbar">
+      <div class="brand">Research Tree Editor</div>
+      <input id="search" class="search" type="search" placeholder="Search technologies">
+      <button id="save" class="primary">Save</button>
+      <button id="clear-board" title="Set every technology position to 0,0">Reset positions</button>
+      <button id="zoom-out" title="Zoom out">−</button>
+      <button id="zoom-in" title="Zoom in">+</button>
+      <button id="zoom-fit">Fit</button>
+      <button id="zoom-reset" title="Game-scale 1:1 view">1:1</button>
+      <span id="status" class="status">Loading…</span>
+    </header>
+
+    <div class="workspace">
+      <div id="viewport" class="viewport">
+        <div id="world" class="world">
+          <svg id="edges" class="edges" width="20000" height="20000">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#9fb3c8"></path>
+              </marker>
+            </defs>
+            <g id="edge-layer"></g>
+            <path id="temp-edge" class="temp-edge" d="" marker-end="url(#arrow)"></path>
+          </svg>
+          <div id="nodes" class="nodes"></div>
+        </div>
+      </div>
+
+      <aside id="inspector" class="inspector hidden"></aside>
+    </div>
+
+    <footer class="dock">
+      <div class="dock-head">
+        <div id="categories" class="categories"></div>
+        <input id="library-search" class="library-search" type="search" placeholder="Filter this category">
+      </div>
+      <div id="library" class="library"></div>
+    </footer>
+
+    <div id="issues" class="issues hidden"></div>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

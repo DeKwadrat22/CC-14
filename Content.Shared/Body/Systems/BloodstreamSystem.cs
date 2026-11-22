@@ -1,4 +1,6 @@
+using Content.Shared._Shitmed.Medical.Surgery.Wounds.Components;
 using Content.Shared.Alert;
+using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Chemistry.Components;
@@ -42,9 +44,18 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private MetabolizerSystem _metabolizer = default!;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        InitializeWounds();
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        UpdateWounds(frameTime);
 
         var curTime = _timing.CurTime;
         var query = EntityQueryEnumerator<BloodstreamComponent>();
@@ -216,10 +227,11 @@ public sealed partial class BloodstreamSystem : EntitySystem
             return;
 
         // Does the calculation of how much bleed rate should be added/removed, then applies it
-        var oldBleedAmount = ent.Comp.BleedAmount;
+        var oldBleedAmount = ent.Comp.BleedAmountNotFromWounds;
         var total = bloodloss.GetTotal();
         var totalFloat = total.Float();
-        TryModifyBleedAmount(ent.AsNullable(), totalFloat);
+        if (!HasWoundSupport(ent.Owner))
+            TryModifyBleedAmount(ent.AsNullable(), totalFloat);
 
         // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
         // The crit chance is currently the bleed rate modifier divided by 25.
@@ -430,7 +442,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         if (!Resolve(ent, ref ent.Comp, logMissing: false)
             || !_solutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var bloodSolution)
-            || amount == 0)
+            || amount == 0
+            || (!ent.Comp.BloodIncreaseEnabled && amount > 0))
             return false;
 
         if (!ent.Comp.BloodIncreaseEnabled && amount > 0)
@@ -472,11 +485,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var ev = new BleedModifierEvent(entity.Comp.BleedAmount, entity.Comp.BleedReductionAmount);
         RaiseLocalEvent(entity, ref ev);
 
-        // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
-        TryBleedOut(entity.AsNullable(), ev.BleedAmount);
+        TryBleedOut(entity.AsNullable(), ev.BleedAmount * GetStateBleedMultiplier(entity));
 
-        // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
         TryModifyBleedAmount(entity.AsNullable(), -ev.BleedReductionAmount);
+    }
+
+    private float GetStateBleedMultiplier(Entity<BloodstreamComponent> entity)
+    {
+        if (_mobStateSystem.IsDead(entity))
+            return entity.Comp.DeadBleedMultiplier;
+
+        return _mobStateSystem.IsCritical(entity)
+            ? entity.Comp.CritBleedMultiplier
+            : 1f;
     }
 
     /// <summary>
@@ -518,20 +539,37 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return false;
 
-        ent.Comp.BleedAmount += amount;
-        ent.Comp.BleedAmount = Math.Clamp(ent.Comp.BleedAmount, 0, ent.Comp.MaxBleedAmount);
+        ent.Comp.BleedAmountNotFromWounds = Math.Clamp(ent.Comp.BleedAmountNotFromWounds + amount, 0, ent.Comp.MaxBleedAmount);
+        RecomputeBleedAmount(ent, ent.Comp);
+        return true;
+    }
 
-        DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BleedAmount));
+    private void RecomputeBleedAmount(EntityUid uid, BloodstreamComponent comp)
+    {
+        comp.BleedAmount = Math.Clamp(comp.BleedAmountFromWounds + comp.BleedAmountNotFromWounds, 0, comp.MaxBleedAmount);
+        DirtyField(uid, comp, nameof(BloodstreamComponent.BleedAmount));
 
-        if (ent.Comp.BleedAmount == 0)
-            _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);
+        if (comp.BleedAmount == 0)
+            _alertsSystem.ClearAlert(uid, comp.BleedingAlert);
         else
         {
-            var severity = (short)Math.Clamp(Math.Round(ent.Comp.BleedAmount, MidpointRounding.ToZero), 0, 10);
-            _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
+            var severity = (short)Math.Clamp(Math.Round(comp.BleedAmount, MidpointRounding.ToZero), 0, 10);
+            _alertsSystem.ShowAlert(uid, comp.BleedingAlert, severity);
+        }
+    }
+
+    private bool HasWoundSupport(EntityUid uid)
+    {
+        if (!TryComp<BodyComponent>(uid, out var body) || body.Organs is null)
+            return false;
+
+        foreach (var organ in body.Organs.ContainedEntities)
+        {
+            if (HasComp<WoundableComponent>(organ))
+                return true;
         }
 
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -687,6 +725,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
         cloneComp.UpdateIntervalMultiplier = source.Comp.UpdateIntervalMultiplier;
         cloneComp.BleedReductionAmount = source.Comp.BleedReductionAmount;
         cloneComp.MaxBleedAmount = source.Comp.MaxBleedAmount;
+        cloneComp.CritBleedMultiplier = source.Comp.CritBleedMultiplier;
+        cloneComp.DeadBleedMultiplier = source.Comp.DeadBleedMultiplier;
         cloneComp.BloodlossThreshold = source.Comp.BloodlossThreshold;
         cloneComp.BloodlossDamage = new DamageSpecifier(source.Comp.BloodlossDamage);
         cloneComp.BloodlossHealDamage = new DamageSpecifier(source.Comp.BloodlossHealDamage);

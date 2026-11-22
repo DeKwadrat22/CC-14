@@ -79,3 +79,5 @@ research-technology-clowning-utilities = Clowning Utilities
 research-technology-quantum-fiber-weaving = Quantum Fiber Weaving
 research-technology-bluespace-chemistry = Bluespace Chemistry
 research-technology-packaged-lights = Efficient Lamp Production
+research-technology-basic-cybernetics = Basic Cybernetics
+research-technology-advanced-cybernetics = Advanced Cybernetics

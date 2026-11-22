@@ -15,10 +15,10 @@
   discipline: Experimental
   tier: 1
   cost: 5000
-  position: 0,10
+  position: 5,8
   recipeUnlocks:
   - ProximitySensor
-
+  technologyPrerequisites: []
 - type: technology
   id: BasicAnomalousResearch
   name: research-technology-basic-anomalous-research
@@ -28,14 +28,16 @@
   discipline: Experimental
   tier: 1
   cost: 5000
-  position: 1,10
+  position: 4,8
   recipeUnlocks:
   - AnomalyScanner
   - AnomalyLocator
   - AnomalyLocatorWide
   - APECircuitboard
   - AnomalyVesselCircuitboard
-
+  technologyPrerequisites:
+    - BasicRobotics
+  lineColor: Purple
 - type: technology
   id: BasicXenoArcheology
   name: research-technology-basic-xenoarcheology
@@ -45,12 +47,14 @@
   discipline: Experimental
   tier: 1
   cost: 5000
-  position: 2,10
+  position: 4,9
   recipeUnlocks:
   - NodeScanner
   - AnalysisComputerCircuitboard
   - ArtifactAnalyzerMachineCircuitboard
-
+  technologyPrerequisites:
+    - BasicAnomalousResearch
+  lineColor: Purple
 - type: technology
   id: AlternativeResearch
   name: research-technology-alternative-research
@@ -60,10 +64,12 @@
   discipline: Experimental
   tier: 1
   cost: 5000
-  position: 0,11
+  position: 4,7
   recipeUnlocks:
   - TechDiskComputerCircuitboard
-
+  technologyPrerequisites:
+    - BasicAnomalousResearch
+  lineColor: Purple
 - type: technology
   id: MagnetsTech
   name: research-technology-magnets-tech
@@ -71,13 +77,15 @@
     sprite: Clothing/Shoes/Boots/magboots-science.rsi
     state: icon
   discipline: Experimental
-  tier: 1
+  tier: 2
   cost: 7500
-  position: 1,11
+  position: 3,7
   recipeUnlocks:
   - ClothingShoesBootsMagSci
   - ClothingShoesBootsMoon
-
+  technologyPrerequisites:
+    - AlternativeResearch
+  lineColor: Purple
 - type: technology
   id: AnomalyCoreHarnessing
   name: research-technology-anomaly-harnessing
@@ -85,14 +93,16 @@
     sprite: Objects/Weapons/Melee/gorilla.rsi
     state: icon
   discipline: Experimental
-  tier: 1
+  tier: 2
   cost: 10000
-  position: 2,11
+  position: 4,11
   recipeUnlocks:
   - WeaponGauntletGorilla
 
 # Tier 2
-
+  technologyPrerequisites:
+    - AbnormalArtifactManipulation
+  lineColor: Purple
 - type: technology
   id: AbnormalArtifactManipulation
   name: research-technology-abnormal-artifact-manipulation
@@ -102,12 +112,12 @@
   discipline: Experimental
   tier: 2
   cost: 5000
-  position: 4,12
+  position: 4,10
   recipeUnlocks:
   - ArtifactCrusherMachineCircuitboard
   technologyPrerequisites:
-  - BasicAnomalousResearch
-
+    - BasicXenoArcheology
+  lineColor: Purple
 - type: technology
   id: AdvancedAnomalyResearch
   name: research-technology-advanced-anomaly-research
@@ -117,14 +127,14 @@
   discipline: Experimental
   tier: 2
   cost: 10000
-  position: 4,10
+  position: 2,8
   recipeUnlocks:
   - WeaponPistolCHIMP
   - AnomalySynchronizerCircuitboard
   - AnomalyVesselExperimentalCircuitboard
   technologyPrerequisites:
-  - BasicAnomalousResearch
-
+    - BasicAnomalousResearch
+  lineColor: Purple
 - type: technology
   id: DeterrenceTechnologies
   name: research-technology-deterrence
@@ -134,14 +144,13 @@
   discipline: Experimental
   tier: 2
   cost: 7500
-  position: 4,11
+  position: 3,6
   recipeUnlocks:
   - WeaponParticleDecelerator
   - HoloprojectorField
   technologyPrerequisites:
-  - MagnetsTech
-  - PowerGeneration
-
+    - MagnetsTech
+  lineColor: Purple
 - type: technology
   id: GravityManipulation
   name: research-technology-gravity-manipulation
@@ -149,17 +158,16 @@
     sprite: Objects/Weapons/Guns/Launchers/tether_gun.rsi
     state: base
   discipline: Experimental
-  tier: 2
+  tier: 3
   cost: 10000
-  position: 5,11
+  position: 2,7
   recipeUnlocks:
     - WeaponForceGun
     - WeaponTetherGun
   technologyPrerequisites:
-  - MagnetsTech
-
+    - MagnetsTech
 # Tier 3
-
+  lineColor: Purple
 - type: technology
   id: QuantumLeaping
   name: research-technology-quantum-leaping
@@ -169,12 +177,12 @@
   discipline: Experimental
   tier: 3
   cost: 10000
-  position: 7,10
+  position: 1,11
   recipeUnlocks:
   - DeviceQuantumSpinInverter
   technologyPrerequisites:
-  - BluespaceTimeManipulation
-
+    - BluespaceTimeManipulation
+  lineColor: Purple
 - type: technology
   id: BluespaceTimeManipulation
   name: research-technology-bluespace-time-manipulation
@@ -184,13 +192,12 @@
   discipline: Experimental
   tier: 3
   cost: 10000
-  position: 7,11
+  position: 1,10
   recipeUnlocks:
   - DeviceDesynchronizer
   technologyPrerequisites:
-  - GravityManipulation
-  - AdvancedAnomalyResearch
-
+    - GravityManipulation
+    - AdvancedAnomalyResearch
 - type: technology
   id: TeleSci
   name: research-technology-telesci
@@ -200,14 +207,14 @@
   discipline: Experimental
   tier: 3
   cost: 10000
-  position: 7,12
+  position: 0,11
   recipeUnlocks:
   - StationTeleportersControlCircuitboard
   - StationTeleporterMachineCircuitboard
   - TeleporterChipBlank
   technologyPrerequisites:
-  - BluespaceTimeManipulation
-
+    - BluespaceTimeManipulation
+  lineColor: Purple
 - type: technology
   id: NightVisionTech
   name: research-technology-night-vision
@@ -222,4 +229,7 @@
   - ClothingEyesNightVisionSecurityGoggles
   - ClothingEyesNightVisionMedicalGoggles
   - ClothingEyesNightVisionDiagnosticGoggles
-  position: 7,13
+  position: 1,5
+  lineColor: Purple
+  technologyPrerequisites:
+    - GravityManipulation

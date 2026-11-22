@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
+using Content.Shared._Shitmed.DoAfter;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Body;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
@@ -259,6 +261,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
             return false;
         }
 
+        ApplyCyberneticDelayModifiers(args);
+
         // Duplicate blocking & cancellation.
         if (!ProcessDuplicates(args, comp))
         {
@@ -337,6 +341,28 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
     /// <summary>
     ///     Cancel any applicable duplicate DoAfters and return whether or not the new DoAfter should be created.
     /// </summary>
+    private void ApplyCyberneticDelayModifiers(DoAfterArgs args)
+    {
+        if (!args.MultiplyDelay
+            || !TryComp<BodyComponent>(args.User, out var body)
+            || body.Organs is not { } organs)
+            return;
+
+        var multiplier = 1f;
+        foreach (var organ in organs.ContainedEntities)
+        {
+            if (!TryComp<DoAfterDelayMultiplierComponent>(organ, out var limb))
+                continue;
+
+            multiplier *= limb.Multiplier;
+        }
+
+        if (multiplier == 1f)
+            return;
+
+        args.Delay = TimeSpan.FromSeconds(args.Delay.TotalSeconds * multiplier);
+    }
+
     private bool ProcessDuplicates(DoAfterArgs args, DoAfterComponent component)
     {
         var blocked = false;

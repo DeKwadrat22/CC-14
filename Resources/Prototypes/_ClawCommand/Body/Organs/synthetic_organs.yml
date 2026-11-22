@@ -1,0 +1,30 @@
+- type: entity
+  parent: OrganHumanHeart
+  id: OrganSyntheticHeart
+  name: synthetic heart
+  description: Whirrs and pumps blood.
+  components:
+  - type: Metabolizer
+    maxReagents: 4
+    stages: [ Bloodstream ]
+
+- type: entity
+  parent: OrganHumanLiver
+  id: OrganSyntheticLiver
+  name: synthetic liver
+  description: Filters toxins from the bloodstream at a higher rate than an old 'ganic liver.
+  components:
+  - type: Metabolizer
+    maxReagents: 5
+    updateInterval: 0.1
+    stages: [ Metabolites ]
+
+- type: entity
+  parent: OrganHumanKidneys
+  id: OrganSyntheticKidneys
+  name: synthetic kidneys
+  description: Filters toxins from the bloodstream at a higher rate than an old 'ganic liver.
+  components:
+  - type: Metabolizer
+    maxReagents: 5
+    updateInterval: 0.5
