@@ -67,6 +67,10 @@
     - id: KingRatMigration
     - id: RevenantSpawn
     - id: XenoVentsWeak # Claw Command
+      conditions: # Claw Command - only with two Security crew on duty to answer it
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 2
     - !type:NestedSelector
       tableId: DerelictBorgEventTable
 
@@ -84,6 +88,10 @@
     - id: SpaceChangelingSpawn
     - id: SyndieOutpostSpawn #claw command
     - id: XenoVents # Claw Command
+      conditions: # Claw Command - only with two Security crew on duty to answer it
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 2
     - !type:NestedSelector # Claw Command - NPC cult invasion, gated on Security being staffed
       tableId: CCCultInvasionTable
     - !type:NestedSelector

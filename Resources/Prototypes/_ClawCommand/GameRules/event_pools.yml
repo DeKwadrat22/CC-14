@@ -127,6 +127,10 @@
     - id: SpiderSpawn
     - id: SpiderClownSpawn
     - id: XenoVentsWeak
+      conditions: # Claw Command - only with two Security crew on duty to answer it
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 2
     - !type:NestedSelector
       tableId: CCRatKingTable
 
@@ -152,6 +156,10 @@
         min: 1
     - id: SpiderSpawn
     - id: XenoVentsWeak
+      conditions: # Claw Command - only with two Security crew on duty to answer it
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 2
     - !type:NestedSelector
       tableId: CCRatKingTable
     - !type:NestedSelector
@@ -179,6 +187,10 @@
     - id: SpiderSpawnHorde
     - id: SpiderClownSpawnHorde
     - id: XenoVents
+      conditions: # Claw Command - only with two Security crew on duty to answer it
+      - !type:DepartmentCrewCondition
+        departments: [ Security ]
+        min: 2
     - !type:NestedSelector
       tableId: CCCultInvasionTable
 
