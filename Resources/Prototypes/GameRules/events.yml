@@ -40,7 +40,15 @@
     - id: SlimesSpawn # Claw Command
     - id: SlimesSpawnHorde
     - id: ReagentSlimeVentsEasy # Claw Command
+      conditions: # Claw Command - only with a medic on duty to treat the reagent victims
+      - !type:DepartmentCrewCondition
+        departments: [ Medical ]
+        min: 1
     - id: ReagentSlimeVents # Claw Command
+      conditions: # Claw Command - only with two medics on duty to treat the reagent victims
+      - !type:DepartmentCrewCondition
+        departments: [ Medical ]
+        min: 2
     - id: SolarFlare
     - id: SnakeSpawnHorde
     - id: SpiderClownSpawn # Claw Command
