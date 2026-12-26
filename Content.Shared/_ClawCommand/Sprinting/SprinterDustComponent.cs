@@ -52,6 +52,14 @@ public sealed partial class SprinterDustComponent : Component
     public TimeSpan LastStep = TimeSpan.Zero;
 
     /// <summary>
+    /// Claw Command - least time between two start puffs, so tapping sprint can't spam the sound at people.
+    /// </summary>
+    [DataField]
+    public TimeSpan PuffCooldown = TimeSpan.FromSeconds(1.5);
+
+    public TimeSpan LastPuff = TimeSpan.Zero;
+
+    /// <summary>
     /// Tracks whether the entity was sprinting on the previous frame, so the system can detect
     /// the not-sprinting → sprinting transition and play the start sound exactly once. Client-only.
     /// </summary>

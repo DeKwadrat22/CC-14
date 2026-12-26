@@ -26,6 +26,12 @@ public sealed partial class SiliconComponent : Component
     public TimeSpan LastDrainTime = TimeSpan.Zero;
 
     /// <summary>
+    ///     Claw Command - when the charge level is next re-sent even if it didn't change.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan NextChargeStateSync = TimeSpan.Zero;
+
+    /// <summary>
     ///     Is the Silicon currently dead?
     /// </summary>
     public bool Dead;

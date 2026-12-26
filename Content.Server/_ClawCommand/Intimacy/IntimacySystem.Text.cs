@@ -306,7 +306,7 @@ public sealed partial class IntimacySystem
         if (string.IsNullOrWhiteSpace(text))
             return;
 
-        _chat.SendIntimacyNarration(source, text);
+        _chat.SendIntimacyNarration(source, text, NarratesFar(source));
         foreach (var uid in group.Members)
         {
             SendLog(uid, text);
@@ -324,7 +324,7 @@ public sealed partial class IntimacySystem
         if (string.IsNullOrWhiteSpace(text))
             return;
 
-        _chat.SendIntimacyNarration(source, text);
+        _chat.SendIntimacyNarration(source, text, NarratesFar(source));
 
         // Everyone in the group reads it in their panel, not just the two it's about.
         var readers = new HashSet<EntityUid>(GroupMembers(session.First)) { session.First, session.Second };

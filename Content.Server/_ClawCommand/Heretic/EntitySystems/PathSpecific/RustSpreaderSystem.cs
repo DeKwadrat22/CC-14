@@ -152,8 +152,10 @@ public sealed partial class RustSpreaderSystem : EntitySystem
                     _ability.MakeRustTile(tile.GridUid, mapGrid, tile, spreader.TileRune);
             }
 
+            // Claw Command - the spread speeds up as before, but tops out at MaxAmountToRust tiles per step instead of
+            // growing without end (hundreds of tile changes and rune spawns every two seconds late in a round).
             if (spreader.TilesToRust.Count > 0)
-                spreader.AmountToRust += 4;
+                spreader.AmountToRust = Math.Min(spreader.AmountToRust + 4, spreader.MaxAmountToRust);
         }
     }
 }

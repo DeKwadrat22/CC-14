@@ -38,4 +38,20 @@ public sealed partial class EmergencyAccessMedbayStateComponent : Component
     [DataField]
     public LocId AAUnlockedMessage = "no-doctors-aa-unlocked-announcement";
 
+    /// <summary>
+    /// Claw Command - whether medbay's emergency access is actually open right now.
+    /// </summary>
+    [DataField]
+    public bool AccessOpen;
+
+    /// <summary>
+    /// Claw Command - the access can't open or close again before this: medical staff joining and leaving
+    /// used to flip it (a station announcement and a pass over every airlock) each time.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextToggle;
+
+    [DataField]
+    public TimeSpan ToggleCooldown = TimeSpan.FromMinutes(5);
+
 }

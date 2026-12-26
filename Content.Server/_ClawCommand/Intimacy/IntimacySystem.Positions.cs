@@ -456,7 +456,7 @@ public sealed partial class IntimacySystem
         {
             var volume = activity.Pick(activity.BeatVolumes, running.Pace, -8f) - (running.Group != null ? 3f : 0f);
             _audio.PlayPvs(activity.BeatSound, partner,
-                AudioParams.Default.WithVolume(volume).WithMaxDistance(6f).WithVariation(0.06f));
+                AudioParams.Default.WithVolume(volume).WithMaxDistance(9f).WithVariation(0.06f));
 
             var interval = activity.Pick(activity.BeatIntervals, running.Pace, 1f);
             running.NextBeat = now + TimeSpan.FromSeconds(interval * _random.NextFloat(0.9f, 1.1f));

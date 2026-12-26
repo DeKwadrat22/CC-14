@@ -49,4 +49,11 @@ public sealed partial class ClawCCVars
     /// </summary>
     public static readonly CVarDef<bool> IntimacyAutoReact =
         CVarDef.Create("ic.intimacy_auto_react", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Client setting: how far the intimacy lines your character causes can be read. True: as far as an emote
+    /// (10 tiles, line of sight). False: only right beside you, like a subtle message (2 tiles).
+    /// </summary>
+    public static readonly CVarDef<bool> IntimacyNarrationFar =
+        CVarDef.Create("ic.intimacy_narration_far", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 }

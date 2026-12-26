@@ -151,7 +151,7 @@
   components:
   - type: StationEvent
     weight: 18
-    minimumPlayers: 15
+    minimumPlayers: 5 # Claw Command - was 15; small from 5, medium from 10, large from 15
   - type: MeteorSwarm
     meteors:
       MeteorSmall: 5 # from 7, Claw Command

@@ -69,6 +69,11 @@ public sealed partial class SiliconChargeSystem : EntitySystem
             DebugTools.Assert("SiliconComponent.EntityType is not a SiliconType enum.");
     }
 
+    // Claw Command - player silicons drain once a second instead of every tick, and their charge level is only
+    // re-sent (alert, speed, listeners) when it changes, plus a resync every few seconds.
+    private static readonly TimeSpan PlayerDrainInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ChargeStateResync = TimeSpan.FromSeconds(5);
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -80,6 +85,8 @@ public sealed partial class SiliconChargeSystem : EntitySystem
                     || !siliconComp.BatteryPowered)
                 continue;
 
+            var dt = frameTime;
+
             if (siliconComp.EntityType.Equals(SiliconType.Npc))
             {
                 var updateTime = _config.GetCVar(CCVars.SiliconNpcUpdateTime);
@@ -88,10 +95,20 @@ public sealed partial class SiliconChargeSystem : EntitySystem
 
                 siliconComp.LastDrainTime = _timing.CurTime;
             }
+            else
+            {
+                var since = _timing.CurTime - siliconComp.LastDrainTime;
+                if (since < PlayerDrainInterval)
+                    continue;
+
+                // The time since the last drain, at most a couple of seconds (the first pass, a paused round).
+                siliconComp.LastDrainTime = _timing.CurTime;
+                dt = (float) Math.Min(since.TotalSeconds, 2 * PlayerDrainInterval.TotalSeconds);
+            }
 
             if (!TryGetSiliconBattery(silicon, out var batteryComp))
             {
-                UpdateChargeState(silicon, 0, siliconComp);
+                UpdateChargeStateIfChanged(silicon, 0, siliconComp);
                 if (_alerts.IsShowingAlert(silicon, siliconComp.BatteryAlert))
                 {
                     _alerts.ClearAlert(silicon, siliconComp.BatteryAlert);
@@ -108,16 +125,29 @@ public sealed partial class SiliconChargeSystem : EntitySystem
             var drainRateFinalAddi = 0f;
 
             if (!siliconComp.EntityType.Equals(SiliconType.Npc))
-                    drainRateFinalAddi += SiliconHeatEffects(silicon, siliconComp, frameTime) - 1;
+                    drainRateFinalAddi += SiliconHeatEffects(silicon, siliconComp, dt) - 1;
 
             drainRate += Math.Clamp(drainRateFinalAddi, drainRate * -0.9f, batteryComp.Value.Comp.MaxCharge / 240);
 
-            _powerCell.TryUseCharge(silicon, frameTime * drainRate);
+            _powerCell.TryUseCharge(silicon, dt * drainRate);
 
             var chargePercent = (short) MathF.Round(_battery.GetCharge(batteryComp.Value.AsNullable()) / batteryComp.Value.Comp.MaxCharge * 10f);
 
-            UpdateChargeState(silicon, chargePercent, siliconComp);
+            UpdateChargeStateIfChanged(silicon, chargePercent, siliconComp);
         }
+    }
+
+    /// <summary>
+    ///     Claw Command - <see cref="UpdateChargeState"/> when the level changed, or every few seconds anyway.
+    /// </summary>
+    private void UpdateChargeStateIfChanged(EntityUid uid, short chargePercent, SiliconComponent component)
+    {
+        var now = _timing.CurTime;
+        if (chargePercent == component.ChargeState && now < component.NextChargeStateSync)
+            return;
+
+        component.NextChargeStateSync = now + ChargeStateResync;
+        UpdateChargeState(uid, chargePercent, component);
     }
 
         public void UpdateChargeState(EntityUid uid, short chargePercent, SiliconComponent component)

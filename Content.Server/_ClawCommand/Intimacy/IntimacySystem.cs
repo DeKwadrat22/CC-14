@@ -523,6 +523,16 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
                || _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyInvites);
     }
 
+    /// <summary>
+    ///     Whether the lines <paramref name="uid"/> causes can be read from emote range, or only from right beside
+    ///     them (their own panel setting).
+    /// </summary>
+    private bool NarratesFar(EntityUid uid)
+    {
+        return !TryComp<ActorComponent>(uid, out var actor)
+               || _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyNarrationFar);
+    }
+
     private bool AutoReacts(EntityUid uid)
     {
         return TryComp<ActorComponent>(uid, out var actor)

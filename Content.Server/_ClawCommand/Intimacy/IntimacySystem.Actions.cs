@@ -27,8 +27,9 @@ public sealed partial class IntimacySystem
 
     private static readonly ProtoId<IntimacyVoicePrototype> MoanVoice = "Moan";
 
-    private static readonly AudioParams VoiceParams = AudioParams.Default.WithVolume(-3f).WithMaxDistance(7f).WithVariation(0.05f);
-    private static readonly AudioParams ActionSoundParams = AudioParams.Default.WithVolume(-5f).WithMaxDistance(5f).WithVariation(0.08f);
+    // Heard about as far as the narration is read (emote range): voices all the way, softer sounds a little less.
+    private static readonly AudioParams VoiceParams = AudioParams.Default.WithVolume(-3f).WithMaxDistance(10f).WithVariation(0.05f);
+    private static readonly AudioParams ActionSoundParams = AudioParams.Default.WithVolume(-5f).WithMaxDistance(8f).WithVariation(0.08f);
 
     private void OnAct(EntityUid target, IntimacyPanelComponent comp, IntimacyActMessage msg)
     {

@@ -58,8 +58,11 @@ public sealed partial class SprinterDustSystem : EntitySystem
             }
 
             // Rising edge — play the puff sound exactly once when sprint begins.
-            if (sprintingNow && !dust.WasSprinting && CanHear(uid, dust))
+            if (sprintingNow && !dust.WasSprinting && now - dust.LastPuff >= dust.PuffCooldown && CanHear(uid, dust))
+            {
+                dust.LastPuff = now;
                 _audio.PlayPredicted(dust.StartSound, uid, uid);
+            }
 
             dust.WasSprinting = sprintingNow;
 

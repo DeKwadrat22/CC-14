@@ -95,6 +95,10 @@
     clothingVisuals:
       undergarmentBottom:
       - state: equipped-INNERCLOTHING # Terrible hack cause i can't be bothered to rename all the items' sprites
+  - type: HideLayerClothing # Claw Command - worn underwear covers the genital marking layers, like a uniform does
+    layers:
+      Genital: UNDERGARMENT_BOTTOM
+      Penis: UNDERGARMENT_BOTTOM
   - type: SlotBlocker
     blockedBy:
       slots:
@@ -116,6 +120,9 @@
     clothingVisuals:
       undergarmentTop:
       - state: equipped-INNERCLOTHING # Terrible hack cause i can't be bothered to rename all the items' sprites
+  - type: HideLayerClothing # Claw Command - a worn top covers the breasts marking layer
+    layers:
+      Breasts: UNDERGARMENT_TOP
   - type: SlotBlocker
     blockedBy:
       slots:

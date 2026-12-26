@@ -34,6 +34,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
     private readonly List<ThermalVisionRenderEntry> _entries = [];
+    private readonly HashSet<EntityUid> _seen = new();
 
     private EntityUid? _lightEntity;
 
@@ -93,10 +94,15 @@ public sealed partial class ThermalVisionOverlay : Overlay
         var eyeRot = eye.Rotation;
 
         _entries.Clear();
+        _seen.Clear();
+
+        // Claw Command - only bodies on or near the screen: going through every body the client knows about each
+        // frame cost the wearer FPS on busy servers.
+        var bounds = args.WorldAABB.Enlarged(2f);
         var entities = _entity.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
         while (entities.MoveNext(out var uid, out _, out var sprite, out var xform))
         {
-            if (!CanSee(sprite))
+            if (!CanSee(sprite) || xform.MapID != mapId || !bounds.Contains(_transform.GetWorldPosition(xform)))
                 continue;
 
             var entity = uid;
@@ -113,7 +119,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
                 }
             }
 
-            if (_entries.Any(e => e.Ent.Owner == entity))
+            if (!_seen.Add(entity))
                 continue;
 
             _entries.Add(new ThermalVisionRenderEntry((entity, sprite, xform), mapId, eyeRot));

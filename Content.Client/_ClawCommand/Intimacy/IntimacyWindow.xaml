@@ -30,11 +30,15 @@
                 <PanelContainer Name="WaitingPanel" StyleClasses="BackgroundDark">
                     <Label Name="WaitingLabel" Margin="8 6" HorizontalExpand="True" FontColorOverride="#FFD1E3" />
                 </PanelContainer>
+                <!-- The question on its own line(s), the answer buttons in a row under it: long proposals wrap instead of
+                     squeezing the buttons. -->
                 <PanelContainer Name="ProposalPanel" StyleClasses="BackgroundDark">
-                    <BoxContainer Orientation="Horizontal" Margin="8 6" SeparationOverride="6">
+                    <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="4">
                         <RichTextLabel Name="ProposalLabel" HorizontalExpand="True" />
-                        <Button Name="AcceptButton" StyleClasses="OpenRight" VerticalAlignment="Center" />
-                        <Button Name="DeclineButton" StyleClasses="OpenLeft" VerticalAlignment="Center" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="0" HorizontalAlignment="Right">
+                            <Button Name="AcceptButton" StyleClasses="OpenRight" MinWidth="90" />
+                            <Button Name="DeclineButton" StyleClasses="OpenLeft" MinWidth="90" />
+                        </BoxContainer>
                     </BoxContainer>
                 </PanelContainer>
                 <TabContainer Name="Tabs" VerticalExpand="True">
@@ -76,10 +80,20 @@
                                 <BoxContainer Name="PaceButtons" Orientation="Horizontal" SeparationOverride="2" />
                                 <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                     <Button Name="StopButton" />
-                                    <Label Name="FinishLabel" StyleClasses="LabelSubText" HorizontalExpand="True" />
-                                    <CheckBox Name="TogetherBox" />
+                                    <Control HorizontalExpand="True" />
+                                    <Button Name="ClimaxToggle" ToggleMode="True" MinWidth="120" />
                                 </BoxContainer>
-                                <GridContainer Name="FinishGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" />
+                                <!-- The ways to climax, only while opened with the Climax button above. -->
+                                <PanelContainer Name="ClimaxPanel" StyleClasses="BackgroundDark" Visible="False">
+                                    <BoxContainer Orientation="Vertical" Margin="6 4" SeparationOverride="4">
+                                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                            <Label Name="FinishLabel" StyleClasses="LabelKeyText" HorizontalExpand="True" ClipText="True" FontColorOverride="#FF7FAF" />
+                                            <CheckBox Name="TogetherBox" />
+                                        </BoxContainer>
+                                        <Label Name="FinishHint" StyleClasses="LabelSubText" />
+                                        <GridContainer Name="FinishGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" />
+                                    </BoxContainer>
+                                </PanelContainer>
                             </BoxContainer>
                         </PanelContainer>
                         <Label Name="NoActivitiesLabel" StyleClasses="LabelSubText" />
@@ -93,9 +107,9 @@
                             <Label Name="GroupMembersLabel" StyleClasses="LabelKeyText" />
                             <BoxContainer Name="GroupMemberList" Orientation="Vertical" SeparationOverride="2" Margin="8 0 0 0" />
                             <PanelContainer Name="ArrangementPanel" StyleClasses="BackgroundDark">
-                                <BoxContainer Orientation="Horizontal" Margin="8 6" SeparationOverride="6">
+                                <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="4">
                                     <RichTextLabel Name="ArrangementLabel" HorizontalExpand="True" />
-                                    <Button Name="LeaveArrangementButton" VerticalAlignment="Center" />
+                                    <Button Name="LeaveArrangementButton" HorizontalAlignment="Right" />
                                 </BoxContainer>
                             </PanelContainer>
                             <PanelContainer Name="GroupRunningPanel" StyleClasses="BackgroundDark">
@@ -127,6 +141,8 @@
                             <controls:Separator Orientation="Horizontal" />
                             <CheckBox Name="AutoReactBox" />
                             <CheckBox Name="InvitesBox" />
+                            <CheckBox Name="NarrationFarBox" />
+                            <Label Name="NarrationFarHint" StyleClasses="LabelSubText" />
                             <Label Name="ConsentHint" StyleClasses="LabelSubText" />
                         </BoxContainer>
                     </ScrollContainer>

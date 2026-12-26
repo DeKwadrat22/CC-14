@@ -9,9 +9,11 @@
   components:
   - type: StationEvent
     startAnnouncement: station-event-slimes-spawn-announcement
+    startAudio: # Claw Command - the station alert chime, like the upstream creature hordes
+      path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 10
-    weight: 5
+    weight: 4 # Claw Command - was 5
     duration: 60
   - type: VentCrittersRule
     entries:
@@ -33,9 +35,11 @@
   components:
   - type: StationEvent
     startAnnouncement: station-event-slimes-spawn-announcement
+    startAudio: # Claw Command - the station alert chime, like the upstream creature hordes
+      path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 10
-    weight: 5
+    weight: 4 # Claw Command - was 5
     duration: 60
   - type: VentCrittersRule
     entries:
@@ -61,9 +65,11 @@
   components:
   - type: StationEvent
     startAnnouncement: station-event-slimes-spawn-announcement
+    startAudio: # Claw Command - the station alert chime, like the upstream creature hordes
+      path: /Audio/Announcements/attention.ogg
     earliestStart: 30
     minimumPlayers: 15
-    weight: 3
+    weight: 2 # Claw Command - was 3
     duration: 60
   - type: VentCrittersRule
     entries:
@@ -99,6 +105,8 @@
   components:
   - type: StationEvent
     startAnnouncement: station-event-spider-spawn-announcement
+    startAudio: # Claw Command - the station alert chime, like the upstream creature hordes
+      path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 7
     weight: 3.35
@@ -115,6 +123,8 @@
   components:
   - type: StationEvent
     startAnnouncement: station-event-spider-clown-spawn-announcement
+    startAudio: # Claw Command - the station alert chime, like the upstream creature hordes
+      path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 10
     weight: 1.5

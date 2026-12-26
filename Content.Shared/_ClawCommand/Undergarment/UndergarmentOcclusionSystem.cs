@@ -19,9 +19,10 @@ public sealed partial class UndergarmentOcclusionSystem : EntitySystem
 {
     /// <summary>
     /// Not a real equipment slot - a bit of its own, so this never gets mixed up with (or cleared by)
-    /// a uniform that hides the same layers. Taking the jumpsuit off leaves the underwear's occlusion on.
+    /// clothing that hides the same layers. Taking the jumpsuit or worn underwear off leaves the underwear
+    /// markings' occlusion on. (It was 1 &lt;&lt; 20, which is also the UNDERGARMENT_BOTTOM slot.)
     /// </summary>
-    private const SlotFlags UndergarmentSource = (SlotFlags) (1 << 20);
+    private const SlotFlags UndergarmentSource = (SlotFlags) (1 << 28);
 
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private INetManager _net = default!;

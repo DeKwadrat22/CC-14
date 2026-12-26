@@ -194,6 +194,7 @@ button per version (`intimacy-variant-<activity>-<key>` names it).
 Consent (both panels open), the age limit (18, `ic.intimacy_minimum_age` can only raise it), range, and that only
 awake, present player characters take part. Everything a client sends is checked again on the server.
 
-Narration (`ChatSystem.SendIntimacyNarration`) reaches only players right beside the source with line of sight.
-Ghosts never see it (observers, admin ghosts, ghost-hearing mobs, ghosts with hearing toggled off) and it isn't
-recorded for replays; the admin log (`LogType.Intimacy`) keeps every line.
+Narration (`ChatSystem.SendIntimacyNarration`) reaches living players who can see the source: as far as an emote
+reaches (10 tiles, line of sight), or only 2 tiles if the one causing the line turned that off in their panel
+(`ic.intimacy_narration_far`); the sounds carry about as far. Ghosts (observers and admin ghosts) always see it
+within 2 tiles, never further. It isn't recorded for replays; the admin log (`LogType.Intimacy`) keeps every line.

@@ -411,21 +411,21 @@ namespace Content.Server.GameTicking
         /// <summary>
         /// Causes the given player to join the current game as observer ghost. See also <see cref="SpawnObserver"/>
         /// </summary>
-        public void JoinAsObserver(ICommonSession player)
+        public void JoinAsObserver(ICommonSession player, bool adminGhost = false) // Claw Command - adminGhost
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
                 return;
 
             PlayerJoinGame(player);
-            SpawnObserver(player);
+            SpawnObserver(player, adminGhost);
         }
 
         /// <summary>
         /// Spawns an observer ghost and attaches the given player to it. If the player does not yet have a mind, the
         /// player is given a new mind with the observer role. Otherwise, the current mind is transferred to the ghost.
         /// </summary>
-        public void SpawnObserver(ICommonSession player)
+        public void SpawnObserver(ICommonSession player, bool adminGhost = false) // Claw Command - adminGhost
         {
             if (DummyTicker)
                 return;
@@ -441,7 +441,7 @@ namespace Content.Server.GameTicking
                 makeObserver = true;
             }
 
-            var ghost = _ghost.SpawnGhost(mind.Value, session: player); // Claw Command - pass the session so VIP ghosts work from the lobby
+            var ghost = _ghost.SpawnGhost(mind.Value, session: player, adminGhost: adminGhost); // Claw Command - pass the session so VIP ghosts work from the lobby
             if (makeObserver)
                 Role.MindAddRole(mind.Value, "MindRoleObserver");
 

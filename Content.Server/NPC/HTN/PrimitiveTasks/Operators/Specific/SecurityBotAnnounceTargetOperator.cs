@@ -52,6 +52,10 @@ public sealed partial class SecurityBotAnnounceTargetOperator : HTNOperator
 
         _securityBot.MarkPerpSeen(bot, target);
 
+        // Claw Command - the chase goes on either way; only the announcement waits for its cooldown.
+        if (!_securityBot.TryStartAnnounce(bot))
+            return HTNOperatorStatus.Finished;
+
         _chat.TrySendInGameICMessage(
             owner,
             Loc.GetString("security-bot-taunt", ("name", Identity.Name(target, _entMan))),

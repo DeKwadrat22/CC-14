@@ -3,6 +3,7 @@
 using System.Linq;
 using Content.Shared._ClawCommand.Intimacy;
 using Content.Shared.Humanoid;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._ClawCommand.Intimacy;
@@ -29,6 +30,12 @@ public sealed partial class IntimacySystem
 
     private Dictionary<string, IntimacyGenitalPrototype>? _genitalsByMarking;
 
+    /// <summary>
+    ///     What a character with neither a cock nor a pussy among their markings is treated as having, so every
+    ///     character has the usual zones, activities and finishes.
+    /// </summary>
+    private static readonly ProtoId<IntimacyGenitalPrototype> AssumedGenital = "VaginaHuman";
+
     private readonly Dictionary<EntityUid, (TimeSpan Expires, Dictionary<IntimacyGenitalPart, IntimacyGenitalPrototype> Parts)>
         _genitalCache = new();
 
@@ -54,8 +61,9 @@ public sealed partial class IntimacySystem
     }
 
     /// <summary>
-    ///     The genitals <paramref name="uid"/>'s markings give them, one per part. Cached briefly: gathering markings
-    ///     isn't cheap and panels refresh several times a second.
+    ///     The genitals <paramref name="uid"/>'s markings give them, one per part. A character with no cock or pussy
+    ///     marking at all is taken to have a human pussy (<see cref="AssumedGenital"/>). Cached briefly: gathering
+    ///     markings isn't cheap and panels refresh several times a second.
     /// </summary>
     public IReadOnlyDictionary<IntimacyGenitalPart, IntimacyGenitalPrototype> GenitalsOf(EntityUid uid)
     {
@@ -78,6 +86,14 @@ public sealed partial class IntimacySystem
                     }
                 }
             }
+        }
+
+        if (!parts.ContainsKey(IntimacyGenitalPart.Penis)
+            && !parts.ContainsKey(IntimacyGenitalPart.Vagina)
+            && HasComp<HumanoidProfileComponent>(uid)
+            && _proto.TryIndex(AssumedGenital, out var assumed))
+        {
+            parts[assumed.Part] = assumed;
         }
 
         _genitalCache[uid] = (now + LayerCacheLifetime, parts);

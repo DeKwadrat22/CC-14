@@ -41,6 +41,17 @@ public sealed partial class ClientReferenceImageManager
     private readonly Dictionary<string, TimeSpan> _failed = new();
 
     /// <summary>
+    /// Claw Command - hashes whose data arrived and is being decoded. They stay in <see cref="_pending"/> until the
+    /// texture is ready, so asking again meanwhile waits for it instead of downloading it a second time.
+    /// </summary>
+    private readonly HashSet<string> _decoding = new();
+
+    /// <summary>
+    /// Claw Command - bumped by <see cref="ClearAll"/>, so a decode that finishes after a disconnect is thrown away.
+    /// </summary>
+    private int _generation;
+
+    /// <summary>
     /// Raised when the server sends the image slots of one of our characters (also after uploads/deletes).
     /// </summary>
     public event Action<MsgReferenceImageSlotState>? SlotStateReceived;
@@ -214,10 +225,11 @@ public sealed partial class ClientReferenceImageManager
 
     private async void OnImageData(MsgReferenceImageData msg)
     {
-        // Only accept images we actually asked for.
-        if (!_pending.Remove(msg.Hash, out var callbacks))
+        // Only accept images we actually asked for, once.
+        if (!_pending.ContainsKey(msg.Hash) || !_decoding.Add(msg.Hash))
             return;
 
+        var generation = _generation;
         OwnedTexture? texture = null;
         if (msg.Data.Length > 0)
         {
@@ -234,6 +246,38 @@ public sealed partial class ClientReferenceImageManager
             {
                 _sawmill.Warning($"Could not decode reference image {msg.Hash}: {e.Message}");
             }
+        }
+
+        // Disconnected (and cleared) while decoding: nobody is waiting any more.
+        if (generation != _generation)
+        {
+            texture?.Dispose();
+            return;
+        }
+
+        _decoding.Remove(msg.Hash);
+        if (!_pending.Remove(msg.Hash, out var callbacks))
+        {
+            texture?.Dispose();
+            return;
+        }
+
+        // Already cached somehow: keep the existing texture and hand that out.
+        if (texture != null && _textures.TryGetValue(msg.Hash, out var existing))
+        {
+            texture.Dispose();
+            texture = existing.Texture;
+            if (existing.RefCount == 0 && existing.IdleNode != null)
+            {
+                _idle.Remove(existing.IdleNode);
+                existing.IdleNode = null;
+            }
+
+            existing.RefCount += callbacks.Count;
+            foreach (var callback in callbacks)
+                callback(texture);
+
+            return;
         }
 
         if (texture == null)
@@ -275,6 +319,8 @@ public sealed partial class ClientReferenceImageManager
         }
 
         _pending.Clear();
+        _decoding.Clear();
+        _generation++;
     }
 
     private sealed class CacheEntry(OwnedTexture texture)

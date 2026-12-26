@@ -160,6 +160,22 @@ public sealed partial class SecurityBotSystem : EntitySystem
         return _timing.CurTime > bot.Comp.LastPerpLostAt + bot.Comp.ReacquireCooldown;
     }
 
+    /// <summary>
+    /// Claw Command - whether the bot may announce a target now; starts its announcement cooldown if so.
+    /// </summary>
+    public bool TryStartAnnounce(Entity<SecurityBotComponent?> bot)
+    {
+        if (!Resolve(bot, ref bot.Comp, false))
+            return true;
+
+        var now = _timing.CurTime;
+        if (now < bot.Comp.NextAnnounce)
+            return false;
+
+        bot.Comp.NextAnnounce = now + bot.Comp.AnnounceCooldown;
+        return true;
+    }
+
     public void MarkPerpSeen(Entity<SecurityBotComponent?> bot, EntityUid target)
     {
         if (!Resolve(bot, ref bot.Comp, false))

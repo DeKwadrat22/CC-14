@@ -499,8 +499,10 @@ namespace Content.Server.Ghost
         /// </summary>
         public bool IsVip(EntityUid? body, ICommonSession? session)
         {
-            return body is { } b && _adminManager.HasAdminFlag(b, AdminFlags.VIP)
-                || session != null && _adminManager.HasAdminFlag(session, AdminFlags.VIP);
+            // Claw Command - VIP is a perk, not an admin power: it counts while deadminned too (picking normal observe
+            // in the lobby deadmins staff before their ghost spawns).
+            return body is { } b && _adminManager.HasAdminFlag(b, AdminFlags.VIP, includeDeAdmin: true)
+                || session != null && _adminManager.HasAdminFlag(session, AdminFlags.VIP, includeDeAdmin: true);
         }
 
         public EntityUid? SpawnGhost(Entity<MindComponent?> mind, EntityUid targetEntity,
@@ -520,7 +522,7 @@ namespace Content.Server.Ghost
         }
 
         public EntityUid? SpawnGhost(Entity<MindComponent?> mind, EntityCoordinates? spawnPosition = null,
-            bool canReturn = false, ICommonSession? session = null)
+            bool canReturn = false, ICommonSession? session = null, bool adminGhost = false) // Claw Command - adminGhost
         {
             if (!Resolve(mind, ref mind.Comp))
                 return null;
@@ -547,13 +549,22 @@ namespace Content.Server.Ghost
             if (session == null && mind.Comp.UserId is { } vipUserId)
                 _player.TryGetSessionById(vipUserId, out session);
 
-            if (IsVip(mind.Comp.CurrentEntity, session))
+            var isVip = IsVip(mind.Comp.CurrentEntity, session);
+            if (isVip)
             {
                 ghostPrototype = "MobObserverVip";
             }
 
+            // Claw Command - staff observing as admin from the lobby get an admin ghost straight away (VIPs keep
+            // their purple, as with aghost).
+            if (adminGhost)
+                ghostPrototype = ServerGameTicker.AdminObserverPrototypeName;
+
             var ghost = SpawnAtPosition(ghostPrototype, spawnPosition.Value);
             var ghostComponent = Comp<GhostComponent>(ghost);
+
+            if (adminGhost && isVip)
+                SetColor((ghost, ghostComponent), VipGhostColor);
 
             if (TryComp<GhostSpriteStateComponent>(ghost, out var state))  // If more TryComps are added this should be turned into an event
             {

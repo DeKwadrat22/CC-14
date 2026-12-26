@@ -84,8 +84,8 @@
             Heat: 0.5
   - type: AtmosExposed
   - type: Kudzu
-    growthTickChance: 0.3
-    spreadChance: 0.4
+    growthTickChance: 0.2 # Claw Command - from 0.3
+    spreadChance: 0.26 # Claw Command - from 0.4
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.2
     sprintSpeedModifier: 0.2
@@ -218,8 +218,8 @@
       tags:
       - Flesh
   - type: Kudzu
-    growthTickChance: 0.1
-    spreadChance: 0.4
+    growthTickChance: 0.066 # Claw Command - from 0.1
+    spreadChance: 0.26 # Claw Command - from 0.4
     # Heals each time it manages to do a growth tick:
     damageRecovery:
       types:

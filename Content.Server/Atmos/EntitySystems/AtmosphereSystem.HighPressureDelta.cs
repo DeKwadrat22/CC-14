@@ -294,6 +294,19 @@ public sealed partial class AtmosphereSystem
             return;
         }
 
+        // Claw Command - still flying from an earlier gust: push it along instead of throwing it again. A new throw
+        // replaces the thrown-item component (removed and re-added on every client) each air cycle, for every
+        // loose item in a breach; the push gives the same speed without that.
+        if (component.Throwing
+            && TryComp(uid, out ThrownItemComponent? stillThrown)
+            && stillThrown.ThrownTime == component.WindThrownTime)
+        {
+            _physics.ApplyLinearImpulse(uid, direction * gain * physics.Mass, body: physics);
+            component.LastHighPressureMovementAirCycle = cycle;
+            component.ThrowingCutoffTarget = _gameTiming.CurTime + component.CutoffTime;
+            return;
+        }
+
         // Thrown to fly for the cutoff time; while the wind keeps blowing the next gust re-throws it first.
         if (!_throwing.TryThrow(uid,
                 direction * gain * (float) component.CutoffTime.TotalSeconds,

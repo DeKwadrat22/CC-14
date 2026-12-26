@@ -94,7 +94,7 @@ public sealed partial class JacquelineSystem : EntitySystem
             return;
 
         args.Handled = true;
-        Bark(ent, ent.Comp, ent.Comp.GreetLines, chance: 1f);
+        Reply(ent, ent.Comp, ent.Comp.GreetLines);
     }
 
     private void OnInteractUsing(Entity<JacquelineComponent> ent, ref InteractUsingEvent args)
@@ -106,7 +106,7 @@ public sealed partial class JacquelineSystem : EntitySystem
 
         if (!TryPrototype(args.Used, comp.Payment))
         {
-            Bark(uid, comp, comp.NoCandyLines, chance: 1f);
+            Reply(uid, comp, comp.NoCandyLines);
             return;
         }
 
@@ -154,6 +154,19 @@ public sealed partial class JacquelineSystem : EntitySystem
         }
 
         EnsureComp<SelfUnremovableClothingComponent>(spawned);
+    }
+
+    /// <summary>
+    /// Claw Command - an answer to someone clicking her or offering the wrong thing, at most once per ReplyCooldown.
+    /// </summary>
+    private void Reply(EntityUid uid, JacquelineComponent comp, ProtoId<LocalizedDatasetPrototype> set)
+    {
+        var now = _timing.CurTime;
+        if (now < comp.NextReplyTime)
+            return;
+
+        comp.NextReplyTime = now + comp.ReplyCooldown;
+        Bark(uid, comp, set, chance: 1f);
     }
 
     private void Bark(EntityUid uid, JacquelineComponent comp, ProtoId<LocalizedDatasetPrototype> set, float chance)

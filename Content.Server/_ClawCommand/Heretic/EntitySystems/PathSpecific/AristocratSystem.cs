@@ -605,7 +605,18 @@ public sealed partial class AristocratSystem : EntitySystem
                 continue;
 
             var newTile = _prot.Index(SnowTilePrototype);
-            _tile.ReplaceTile(tile.Value, newTile);
+
+            // Claw Command - tiles that are already snow are left alone (rewriting them changed nothing but cost a
+            // tile update every 0.4 s), apart from now and then re-freezing ice that melted away.
+            if (tile.Value.Tile.TypeId == newTile.TileId)
+            {
+                if (!_rand.Prob(0.1f))
+                    continue;
+            }
+            else
+            {
+                _tile.ReplaceTile(tile.Value, newTile);
+            }
 
             var condition = _lookup.GetEntitiesInRange(pos, .1f, LookupFlags.Static | LookupFlags.Sensors)
                 .All(e => Prototype(e)?.ID != IceTilePrototype.Id);

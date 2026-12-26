@@ -44,7 +44,12 @@ intimacy-ui-chip-link-tooltip = {$name} is with your group but not with you yet.
 
 intimacy-ui-activity-variant = {$activity}: {$variant}
 intimacy-ui-running-grouped = {$text} (with the group, see the Group tab)
-intimacy-ui-finish = Finish:
+intimacy-ui-finish = Choose how you climax:
+intimacy-ui-finish-hint = Clicking one makes you climax that way, right away.
+intimacy-ui-finish-button-tooltip = Climax now: {$finish}. {$description}
+intimacy-ui-climax-open = Climax...
+intimacy-ui-climax-close = Hide climax
+intimacy-ui-climax-open-tooltip = Show the ways you can climax right now.
 intimacy-ui-together = Together
 intimacy-ui-together-tooltip = Ask them to come with you, at the same moment. They choose by accepting.
 intimacy-proposal-together-mine = You're right at the edge and want to come together ({$finish}).

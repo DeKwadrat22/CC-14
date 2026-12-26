@@ -36,6 +36,17 @@ public sealed class IntimacyBodyView : Control
     private ProtoId<IntimacyZonePrototype>? _hovered;
     private bool _connected;
 
+    /// <summary>
+    ///     Where the mouse is over the view, in this control's pixels; null when it's elsewhere. Zones are only drawn
+    ///     near it, so the character is shown clean otherwise.
+    /// </summary>
+    private Vector2? _mouse;
+
+    /// <summary>
+    ///     Zones within this many (unscaled) pixels of the mouse are drawn, fading out towards the edge.
+    /// </summary>
+    private const float RevealRadius = 56f;
+
     public event Action<ProtoId<IntimacyZonePrototype>>? OnZoneClicked;
     public event Action<ProtoId<IntimacyZonePrototype>?>? OnZoneHovered;
 
@@ -172,6 +183,11 @@ public sealed class IntimacyBodyView : Control
 
     private void DrawZones(DrawingHandleScreen handle)
     {
+        // Nothing over the character unless the mouse is on it.
+        if (_mouse is not { } mouse)
+            return;
+
+        var radius = RevealRadius * UIScale;
         var ordered = new List<(int Priority, IntimacyZoneState Zone)>();
         foreach (var zone in _zones)
         {
@@ -189,10 +205,15 @@ public sealed class IntimacyBodyView : Control
 
             foreach (var rect in ZoneRects(zone))
             {
+                // Full strength under the mouse, fading out with distance, gone past the radius.
+                var fade = hovered ? 1f : Math.Clamp(1f - DistanceTo(rect, mouse) / radius, 0f, 1f);
+                if (fade <= 0f)
+                    continue;
+
                 if (reachable)
                 {
-                    handle.DrawRect(rect, hovered ? HoverFill : ReachableFill);
-                    handle.DrawRect(rect, ReachableEdge, filled: false);
+                    handle.DrawRect(rect, Faded(hovered ? HoverFill : ReachableFill, fade));
+                    handle.DrawRect(rect, Faded(ReachableEdge, fade), filled: false);
                 }
                 else if (hovered)
                 {
@@ -201,11 +222,27 @@ public sealed class IntimacyBodyView : Control
 
                 if (selected)
                 {
-                    handle.DrawRect(rect, SelectedEdge, filled: false);
-                    handle.DrawRect(new UIBox2(rect.Left + 1, rect.Top + 1, rect.Right - 1, rect.Bottom - 1), SelectedEdge, filled: false);
+                    var edge = Faded(SelectedEdge, fade);
+                    handle.DrawRect(rect, edge, filled: false);
+                    handle.DrawRect(new UIBox2(rect.Left + 1, rect.Top + 1, rect.Right - 1, rect.Bottom - 1), edge, filled: false);
                 }
             }
         }
+    }
+
+    private static Color Faded(Color color, float fade)
+    {
+        return color.WithAlpha(color.A * fade);
+    }
+
+    /// <summary>
+    ///     How far a point is from a rectangle's edge; zero inside it.
+    /// </summary>
+    private static float DistanceTo(UIBox2 rect, Vector2 point)
+    {
+        var dx = MathF.Max(MathF.Max(rect.Left - point.X, 0f), point.X - rect.Right);
+        var dy = MathF.Max(MathF.Max(rect.Top - point.Y, 0f), point.Y - rect.Bottom);
+        return MathF.Sqrt(dx * dx + dy * dy);
     }
 
     private void SetHovered(ProtoId<IntimacyZonePrototype>? zone)
@@ -266,12 +303,14 @@ public sealed class IntimacyBodyView : Control
         protected override void MouseMove(GUIMouseMoveEventArgs args)
         {
             base.MouseMove(args);
+            owner._mouse = args.RelativePixelPosition;
             owner.SetHovered(owner.ZoneAt(args.RelativePixelPosition)?.Zone);
         }
 
         protected override void MouseExited()
         {
             base.MouseExited();
+            owner._mouse = null;
             owner.SetHovered(null);
         }
 

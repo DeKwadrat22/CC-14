@@ -70,4 +70,14 @@ public sealed partial class SecurityBotComponent : Component
 
     [DataField]
     public TimeSpan LastPerpLostAt;
+
+    /// <summary>
+    /// Claw Command - least time between two announcements (taunt, radio call, alert sound) of one bot, whoever the
+    /// target: switching between two people used to announce every time.
+    /// </summary>
+    [DataField]
+    public TimeSpan AnnounceCooldown = TimeSpan.FromSeconds(6);
+
+    [DataField]
+    public TimeSpan NextAnnounce;
 }

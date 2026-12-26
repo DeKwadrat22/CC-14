@@ -26,6 +26,12 @@ public sealed partial class RustSpreaderComponent : Component
     [DataField]
     public int AmountToRust = 1;
 
+    /// <summary>
+    ///     Claw Command - the most tiles rusted in one step.
+    /// </summary>
+    [DataField]
+    public int MaxAmountToRust = 100;
+
     [DataField]
     public bool Paused;
 

@@ -9,28 +9,38 @@ namespace Content.Server.Chat.Systems;
 public sealed partial class ChatSystem
 {
     /// <summary>
-    ///     Claw Command - sends a finished narration line (from the intimacy panel) on the subtle channel to the
-    ///     players right next to <paramref name="source"/> with line of sight. Ghosts never get it: not observers, not
-    ///     admin ghosts, not ghost-hearing mobs, not a ghost standing beside them with ghost hearing toggled off. It
-    ///     isn't recorded for replays either (watched as a ghost); the admin log keeps the record.
+    ///     Claw Command - sends a finished narration line (from the intimacy panel) on the subtle channel to living
+    ///     players who can see <paramref name="source"/>, with line of sight: as far as an emote reaches
+    ///     (<see cref="VoiceRange"/>) when <paramref name="far"/>, else only right beside them like a subtle message
+    ///     (<see cref="WhisperClearRange"/>). Each player picks which for the lines they cause. Ghosts (observers and
+    ///     admin ghosts alike) always get it when they're right beside them (<see cref="WhisperClearRange"/>,
+    ///     whatever the setting and whether or not walls are in the way), never from further away. It isn't recorded
+    ///     for replays; the admin log keeps the record.
     ///     Unlike a subtle message it isn't prefixed with a name, because the line already names everyone in it.
     /// </summary>
-    public void SendIntimacyNarration(EntityUid source, string message)
+    public void SendIntimacyNarration(EntityUid source, string message, bool far = true)
     {
         if (string.IsNullOrWhiteSpace(message))
             return;
 
         var wrappedMessage = Loc.GetString("intimacy-narration-wrap", ("message", FormattedMessage.EscapeText(message)));
 
-        foreach (var (session, data) in GetRecipients(source, WhisperClearRange))
+        var range = far ? VoiceRange : WhisperClearRange;
+        foreach (var (session, data) in GetRecipients(source, range))
         {
             if (session.AttachedEntity is not { Valid: true } listener)
                 continue;
 
+            // Ghosts (observers, admin ghosts) read it only right beside them, always, walls or not.
             if (data.Observer || HasComp<GhostComponent>(listener))
-                continue;
+            {
+                if (data.Range >= 0 && data.Range <= WhisperClearRange)
+                    _chatManager.ChatMessageToOne(ChatChannel.Subtle, message, wrappedMessage, source, false, session.Channel);
 
-            if (data.Range <= WhisperClearRange && _examineSystem.InRangeUnOccluded(source, listener, WhisperClearRange))
+                continue;
+            }
+
+            if (data.Range <= range && _examineSystem.InRangeUnOccluded(source, listener, range))
                 _chatManager.ChatMessageToOne(ChatChannel.Subtle, message, wrappedMessage, source, false, session.Channel);
         }
     }

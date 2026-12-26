@@ -55,9 +55,16 @@ public sealed partial class EmergencyAccessMedbayStateSystem : EntitySystem
                 HandleNoDoctors(station, captainState, currentTime);
             else
             {
-                if (captainState.IsAAInPlay)
+                // Claw Command - only announce and walk the airlocks if the access was actually opened, and not
+                // again within the cooldown.
+                if (captainState.IsAAInPlay && (!captainState.AccessOpen || currentTime >= captainState.NextToggle))
                 {
                     captainState.IsAAInPlay = false;
+                    if (!captainState.AccessOpen)
+                        continue;
+
+                    captainState.AccessOpen = false;
+                    captainState.NextToggle = currentTime + captainState.ToggleCooldown;
                     _chat.DispatchStationAnnouncement(station, Loc.GetString(captainState.RevokeACOMessage), colorOverride: Color.Yellow);
 
                     var qquery = EntityQueryEnumerator<AirlockComponent>();
@@ -113,9 +120,11 @@ public sealed partial class EmergencyAccessMedbayStateSystem : EntitySystem
     private void HandleNoDoctors(Entity<EmergencyAccessMedbayStateComponent?> station, EmergencyAccessMedbayStateComponent captainState, TimeSpan currentTime)
     {
 
-        if (CheckUnlockAA(captainState, currentTime))
+        if (CheckUnlockAA(captainState, currentTime) && currentTime >= captainState.NextToggle)
         {
             captainState.IsAAInPlay = true;
+            captainState.AccessOpen = true;
+            captainState.NextToggle = currentTime + captainState.ToggleCooldown;
             _chat.DispatchStationAnnouncement(station, Loc.GetString(captainState.AAUnlockedMessage), colorOverride: Color.Yellow);
 
             // Extend access of spare id lockers to command so they can access emergency AA

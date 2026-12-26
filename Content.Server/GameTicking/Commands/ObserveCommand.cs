@@ -41,7 +41,9 @@ namespace Content.Server.GameTicking.Commands
             if (ticker.PlayerGameStatuses.TryGetValue(player.UserId, out var status) &&
                 status != PlayerGameStatus.JoinedGame)
             {
-                ticker.JoinAsObserver(player);
+                // Claw Command - "observe as admin" gives staff who may aghost an admin ghost right away.
+                var adminGhost = isAdminCommand && _adminManager.HasAdminFlag(player, AdminFlags.Admin);
+                ticker.JoinAsObserver(player, adminGhost);
             }
             else
             {

@@ -35,6 +35,11 @@ public sealed partial class IntimacyWindow : FancyWindow
     private static readonly Color Attention = Color.FromHex("#FFB86B");
 
     /// <summary>
+    ///     Tints everything that makes you climax, so it can't be mistaken for pace or stop.
+    /// </summary>
+    private static readonly Color ClimaxTint = Color.FromHex("#FF8FBF");
+
+    /// <summary>
     ///     A message for the panel on one partner.
     /// </summary>
     public event Action<EntityUid, BoundUserInterfaceMessage>? OnSend;
@@ -112,6 +117,14 @@ public sealed partial class IntimacyWindow : FancyWindow
         AcceptButton.Text = Loc.GetString("intimacy-ui-accept");
         StopButton.Text = Loc.GetString("intimacy-ui-stop");
         FinishLabel.Text = Loc.GetString("intimacy-ui-finish");
+        FinishHint.Text = Loc.GetString("intimacy-ui-finish-hint");
+        ClimaxToggle.Text = Loc.GetString("intimacy-ui-climax-open");
+        ClimaxToggle.ModulateSelfOverride = ClimaxTint;
+        ClimaxToggle.OnToggled += args =>
+        {
+            ClimaxPanel.Visible = args.Pressed;
+            ClimaxToggle.Text = Loc.GetString(args.Pressed ? "intimacy-ui-climax-close" : "intimacy-ui-climax-open");
+        };
         TogetherBox.Text = Loc.GetString("intimacy-ui-together");
         TogetherBox.ToolTip = Loc.GetString("intimacy-ui-together-tooltip");
         GroupMembersLabel.Text = Loc.GetString("intimacy-ui-group-members");
@@ -186,6 +199,16 @@ public sealed partial class IntimacyWindow : FancyWindow
         InvitesBox.OnToggled += args =>
         {
             _cfg.SetCVar(ClawCCVars.IntimacyInvites, args.Pressed);
+            _cfg.SaveToFile();
+        };
+
+        NarrationFarBox.Text = Loc.GetString("intimacy-ui-narration-far");
+        NarrationFarBox.ToolTip = Loc.GetString("intimacy-ui-narration-far-tooltip");
+        NarrationFarBox.Pressed = _cfg.GetCVar(ClawCCVars.IntimacyNarrationFar);
+        NarrationFarHint.Text = Loc.GetString("intimacy-ui-narration-far-hint");
+        NarrationFarBox.OnToggled += args =>
+        {
+            _cfg.SetCVar(ClawCCVars.IntimacyNarrationFar, args.Pressed);
             _cfg.SaveToFile();
         };
 
@@ -800,10 +823,18 @@ public sealed partial class IntimacyWindow : FancyWindow
                 PaceButtons.AddChild(button);
             }
 
-            // Every way to finish that fits what's happening, by name: inside them, over their face...
-            FinishLabel.Text = state.CanClimax
-                ? Loc.GetString("intimacy-ui-finish")
-                : state.ClimaxBlocked ?? Loc.GetString("intimacy-ui-finish");
+            // Every way to finish that fits what's happening, by name: inside them, over their face... Behind the
+            // Climax button, so they aren't a wall of buttons and can't be clicked by mistake.
+            ClimaxToggle.Disabled = !state.CanClimax;
+            ClimaxToggle.ToolTip = state.CanClimax ? Loc.GetString("intimacy-ui-climax-open-tooltip") : state.ClimaxBlocked;
+            if (!state.CanClimax && ClimaxToggle.Pressed)
+            {
+                ClimaxToggle.Pressed = false;
+                ClimaxPanel.Visible = false;
+                ClimaxToggle.Text = Loc.GetString("intimacy-ui-climax-open");
+            }
+
+            FinishLabel.Text = Loc.GetString("intimacy-ui-finish");
             TogetherBox.Visible = state.CanClimaxTogether;
             if (!state.CanClimaxTogether)
                 TogetherBox.Pressed = false;
@@ -814,9 +845,11 @@ public sealed partial class IntimacyWindow : FancyWindow
                 var button = new Button
                 {
                     Text = finish.Name,
-                    ToolTip = finish.Description ?? Loc.GetString("intimacy-ui-climax-tooltip"),
+                    ToolTip = Loc.GetString("intimacy-ui-finish-button-tooltip", ("finish", finish.Name),
+                        ("description", finish.Description ?? string.Empty)),
                     HorizontalExpand = true,
                     ClipText = true,
+                    ModulateSelfOverride = ClimaxTint,
                 };
                 button.OnPressed += _ => SendToSelected(new IntimacyClimaxMessage(id, TogetherBox.Pressed));
                 FinishGrid.AddChild(button);

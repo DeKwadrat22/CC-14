@@ -58,6 +58,15 @@ public sealed partial class JacquelineComponent : Component
     /// <summary>
     /// Minimum time between trades, so one player can't farm her for infinite rewards.
     /// </summary>
+    /// <summary>
+    /// Claw Command - least time between her answers to clicks and wrong items, so she can't be used to flood chat.
+    /// </summary>
+    [DataField]
+    public TimeSpan ReplyCooldown = TimeSpan.FromSeconds(3);
+
+    [DataField]
+    public TimeSpan NextReplyTime;
+
     [DataField]
     public TimeSpan TradeCooldown = TimeSpan.FromSeconds(10);
 
