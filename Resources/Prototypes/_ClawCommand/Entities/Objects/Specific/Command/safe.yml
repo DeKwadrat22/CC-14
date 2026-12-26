@@ -37,6 +37,7 @@
       access: [["CC-SpareSafe"]]
       breakOnAccessBreaker: false
     - type: SpareIDSafe
+    - type: SpareIdCabinetGuard # only Command/Security jobs may unlock, open or take from it; the lock cannot be forced
     - type: Tag
       tags:
       - EmagImmune
