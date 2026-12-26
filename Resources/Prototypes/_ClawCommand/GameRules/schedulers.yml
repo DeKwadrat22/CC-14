@@ -123,7 +123,8 @@
 #
 # Extended Irregular keeps roughly the old cadence and only fires when engineering is
 # staffed (the crew requirement lives on CCIrregularMeteorSwarmTable). Secret is markedly
-# more frequent, and gets more frequent again with difficulty.
+# more frequent, and gets more frequent again with difficulty. No meteor event in any mode
+# before 30 minutes.
 # ---------------------------------------------------------------------------
 
 - type: entity
@@ -132,11 +133,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 1500
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 900
     minMaxEventTiming:
       min: 1800
-      max: 7200
+      max: 14400
     scheduledGameRules: !type:NestedSelector
       tableId: CCIrregularMeteorSwarmTable
 
@@ -146,11 +147,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 1200
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 900
     minMaxEventTiming:
-      min: 1500
-      max: 5400
+      min: 1800
+      max: 10800
     scheduledGameRules: !type:NestedSelector
       tableId: CCIrregularMeteorSwarmTable
 
@@ -160,11 +161,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 1200
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 600
     minMaxEventTiming:
-      min: 1200
-      max: 4200
+      min: 1800
+      max: 7200
     scheduledGameRules: !type:NestedSelector
       tableId: CCIrregularMeteorSwarmTable
 
@@ -174,11 +175,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 900
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 600
     minMaxEventTiming:
       min: 1200
-      max: 3600
+      max: 7200
     scheduledGameRules: !type:NestedSelector
       tableId: BasicMeteorSwarmEventsTable
 
@@ -188,11 +189,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 720
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 480
     minMaxEventTiming:
-      min: 900
-      max: 2700
+      min: 1200
+      max: 5400
     scheduledGameRules: !type:NestedSelector
       tableId: BasicMeteorSwarmEventsTable
 
@@ -202,11 +203,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 600
+    minimumTimeUntilFirstEvent: 1800
     maximumSpanUntilFirstEvent: 360
     minMaxEventTiming:
-      min: 700
-      max: 2100
+      min: 1200
+      max: 3600
     scheduledGameRules: !type:NestedSelector
       tableId: BasicMeteorSwarmEventsTable
 

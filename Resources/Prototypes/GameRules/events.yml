@@ -3,10 +3,10 @@
   table: !type:AllSelector # we need to pass a list of rules, since rules have further restrictions to consider via StationEventComp
     children:
     - id: AnomalySpawn
-      conditions: # Claw Command - only while somebody in Science is alive to contain it
+      conditions: # Claw Command - only while two Science crew are alive to contain it
       - !type:DepartmentCrewCondition
         departments: [ Science ]
-        min: 1
+        min: 2
     - id: BluespaceArtifact
     - id: BluespaceLocker
     - id: BreakerFlip

@@ -42,7 +42,7 @@
     - id: NoosphericStorm
 
 # Split out so Extended Irregular can require a staffed science department.
-# The event itself also always needs at least one living Science crewmember, in every pool.
+# The event itself also always needs at least two living Science crewmembers, in every pool.
 - type: entityTable
   id: CCAnomalyEventsTable
   table: !type:AllSelector
@@ -51,7 +51,7 @@
       conditions:
       - !type:DepartmentCrewCondition
         departments: [ Science ]
-        min: 1
+        min: 2
 
 # "Psion storm". Split out so Extended Irregular can make it rarer, since a hostile
 # lawset silicon is a whole antag's worth of round for a mode that isn't about that.

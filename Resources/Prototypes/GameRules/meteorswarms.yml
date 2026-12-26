@@ -60,7 +60,7 @@
   components:
   - type: GameRule
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 1200 # 20 min Claw Command
+    minimumTimeUntilFirstEvent: 1800 # Claw Command - no meteors before 30 min
     minMaxEventTiming:
       min: 1200 # Claw Command
       max: 12800 #  Claw Command
@@ -73,7 +73,7 @@
   components:
   - type: GameRule
   - type: BasicStationEventScheduler
-    minimumTimeUntilFirstEvent: 1200 # Claw Command
+    minimumTimeUntilFirstEvent: 1800 # Claw Command - no meteors before 30 min
     minMaxEventTiming:
       min: 1200 #  Claw Command
       max: 12800 #  Claw Command
