@@ -247,6 +247,23 @@
     count: 3 # Capable of a 4-hit stun if all 12 shots collide, will in most cases take 5 shots.
     spread: 9
 
+# ClawCommand - the disabler SMG's bolt: 15 stamina and a light burn per hit, no slowdown (about 7 hits to stamcrit).
+- type: entity
+  parent: BulletDisablerSmgBase
+  id: BulletDisablerSmgHeavy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaminaDamageOnCollide
+    damage: 15
+  - type: Projectile
+    impactEffect: BulletImpactEffectDisabler
+    damage:
+      types:
+        Heat: 5
+    soundHit:
+      collection: WeakHit
+    forceSound: true
+
 # Energy crossbow
 - type: entity
   parent: [SolutionAmmo, SolutionToolVeryTiny, BaseBullet]

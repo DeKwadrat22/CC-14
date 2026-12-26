@@ -657,15 +657,15 @@
         shader: unshaded
   - type: Gun
     selectedMode: FullAuto
-    fireRate: 4.5
+    fireRate: 4 # ClawCommand - was 4.5
     availableModes:
       - SemiAuto
       - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
   - type: BatteryAmmoProvider
-    proto: BulletDisablerSmgSlowing
-    fireCost: 15.6 # 64 shots, 2 stamcrits, +7 miss buffer per stamcrit (256 stam damage total)
+    proto: BulletDisablerSmgHeavy # ClawCommand - 15 stamina + 5 heat bolts, was BulletDisablerSmgSlowing (4 stamina + slow)
+    fireCost: 33 # ClawCommand - 30 shots per charge, was 15.6 (64 shots)
   - type: MagazineVisuals
     magState: mag
     steps: 5
