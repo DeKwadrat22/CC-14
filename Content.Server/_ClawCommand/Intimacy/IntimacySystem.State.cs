@@ -456,6 +456,8 @@ public sealed partial class IntimacySystem
         foreach (var voice in AvailableVoices(actor))
             state.Voices.Add(new IntimacyVoiceOption { Voice = voice.ID });
 
+        BuildNow(state, session, actor, partner);
+
         state.ClimaxBlocked = ClimaxBlocked(session, actor);
         state.CanClimax = state.ClimaxBlocked == null;
         if (state.CanClimax)

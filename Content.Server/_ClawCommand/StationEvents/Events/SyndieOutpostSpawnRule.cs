@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking;
 using Robust.Shared.Random;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -26,9 +27,29 @@ public sealed partial class SyndieOutpostSpawnRule : StationEventSystem<SyndieOu
     [Dependency] private ServerStationSystem _stations = default!;
     [Dependency] private MapSystem _mapSystem = default!;
 
+    /// <summary>
+    ///     Claw Command - one syndicate outpost a round, however the rule got started (scheduler, admin, another
+    ///     preset). Cleared when the round restarts.
+    /// </summary>
+    private bool _spawnedThisRound;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _spawnedThisRound = false);
+    }
+
     protected override void Started(EntityUid uid, SyndieOutpostSpawnRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
         base.Started(uid, component, gameRule, args);
+
+        // Claw Command - only ever one outpost per round.
+        if (_spawnedThisRound || EntityQueryEnumerator<SyndieOutpostMarkerComponent>().MoveNext(out _, out _))
+        {
+            Log.Info($"Syndicate outpost already spawned this round, {ToPrettyString(uid)} spawns nothing");
+            return;
+        }
 
         // Gather all stations with data
         var stations = new List<(EntityUid Uid, StationDataComponent Data)>();
@@ -62,6 +83,8 @@ public sealed partial class SyndieOutpostSpawnRule : StationEventSystem<SyndieOu
 
         if (!_mapLoader.TryLoadGrid(targetMapId, new ResPath(_random.Pick(component.OutpostMapPaths)), out var outpost, offset: spawnPos))
             return;
+
+        _spawnedThisRound = true;
 
         // Register outpost grid as part of the target station so device networks,
         // crew monitoring, cameras etc. can communicate with the station's systems.

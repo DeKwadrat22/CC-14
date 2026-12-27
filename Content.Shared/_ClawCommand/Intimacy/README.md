@@ -217,6 +217,13 @@ more. Parts are picked on the body only: names show near the mouse, the wheel sw
 parts out of view show as small buttons under it. Descriptions are tooltips. A few small obvious buttons carry a colour
 icon from `intimacy_icons.rsi` (Twemoji, CC-BY 4.0, only the icons used; `IntimacyStyle.Icon` looks them up by emoji).
 
+## Right now
+
+The bottom of the panel has a "Right now" card beside the narration (`IntimacySystem.Now.cs`, lines in
+`IntimacyUiState.Now`): the position and your side, what's running (who leads, pace, depth), each person's latest touch
+for 12 seconds, a climax for 30 seconds, and in a group what the other pairs are doing. Stance and mood aren't repeated
+(they show by each name). Text: `intimacy-now-*` in `intimacy-ui.ftl`.
+
 ## Station AI holograms
 
 A station AI takes part through the character hologram it projects at a holopad (`_ClawCommand/Silicons/StationAi`).

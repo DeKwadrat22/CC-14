@@ -585,7 +585,53 @@ public sealed partial class IntimacyWindow : FancyWindow
         RebuildActivities();
         RebuildVoices();
         RebuildGroup();
+        RebuildNow(state);
         UpdateHoverLabel();
+    }
+
+    /// <summary>
+    ///     Claw Command - the "right now" card: one line per thing going on, a small coloured label for what it's about
+    ///     (the same colours as the rest of the panel) and the line itself. Touches and climaxes drop off on their own.
+    /// </summary>
+    private void RebuildNow(IntimacyUiState state)
+    {
+        NowTitle.Text = Loc.GetString("intimacy-now-title");
+        NowTitle.FontOverride = IntimacyStyle.Font(12, bold: true);
+        NowTitle.FontColorOverride = IntimacyStyle.Text;
+
+        NowList.RemoveAllChildren();
+        if (!state.Connected)
+        {
+            NowList.AddChild(IntimacyStyle.Label(state.Waiting ?? string.Empty, IntimacyStyle.Dim, 11));
+            return;
+        }
+
+        foreach (var line in state.Now)
+        {
+            var (label, color) = line.Kind switch
+            {
+                IntimacyNowKind.Position => ("intimacy-now-kind-position", IntimacyStyle.Positions),
+                IntimacyNowKind.Doing => ("intimacy-now-kind-doing", IntimacyStyle.Together),
+                IntimacyNowKind.Touch => ("intimacy-now-kind-touch", IntimacyStyle.Touch),
+                IntimacyNowKind.Climax => ("intimacy-now-kind-climax", IntimacyStyle.Climax),
+                _ => ("intimacy-now-kind-group", IntimacyStyle.Group),
+            };
+
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+            var kind = IntimacyStyle.Label(Loc.GetString(label), color, 10, bold: true);
+            kind.MinWidth = 58;
+            kind.VerticalAlignment = VAlignment.Top;
+            row.AddChild(kind);
+
+            var text = IntimacyStyle.Label(line.Text, IntimacyStyle.Text, 11);
+            text.ClipText = true;
+            text.HorizontalExpand = true;
+            text.ToolTip = line.Text;
+            text.MouseFilter = MouseFilterMode.Stop;
+            row.AddChild(text);
+
+            NowList.AddChild(row);
+        }
     }
 
     /// <summary>

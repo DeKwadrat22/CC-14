@@ -223,6 +223,16 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         public bool Ended;
 
         /// <summary>
+        ///     Claw Command - what each of them last did on the Touch tab, for the panel's "right now" summary.
+        /// </summary>
+        public readonly Dictionary<EntityUid, LastTouch> Touches = new();
+
+        /// <summary>
+        ///     Claw Command - the last climax (or holding back at the edge), for the "right now" summary.
+        /// </summary>
+        public LastClimax? Climax;
+
+        /// <summary>
         ///     When it stopped being valid (too far apart, someone can't take part), if it isn't right now. A blip
         ///     shorter than <see cref="SessionGrace"/> (a shove, a stumble) doesn't end it.
         /// </summary>
@@ -236,6 +246,14 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
         public EntityUid InRole(IntimacyRoleSlot slot) => slot == IntimacyRoleSlot.A ? RoleA : Other(RoleA);
     }
+
+    private readonly record struct LastTouch(
+        ProtoId<IntimacyActionPrototype> Action,
+        ProtoId<IntimacyZonePrototype> Zone,
+        IntimacyFirmness Firmness,
+        TimeSpan At);
+
+    private readonly record struct LastClimax(EntityUid Who, ProtoId<IntimacyFinishPrototype> Finish, TimeSpan At);
 
     private sealed class Proposal
     {

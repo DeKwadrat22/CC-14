@@ -228,6 +228,7 @@ public sealed partial class IntimacySystem
         var target = session.Other(actor);
         var me = EnsureComp<IntimacyParticipantComponent>(actor);
         var now = _timing.CurTime;
+        session.Climax = new LastClimax(actor, finish.ID, now);
 
         // Holding back: right at the edge and no further. Nothing comes out, and they're ready again soon.
         if (finish.Release == IntimacyRelease.None)

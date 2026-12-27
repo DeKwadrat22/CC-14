@@ -56,6 +56,13 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     private const float SameAsSkin = 0.04f;
 
     /// <summary>
+    ///     How much of the character's own colours shows through the hologram shader (0 for any other hologram): on the
+    ///     bright scanlines coloured parts glow in their own hue, paler; the dark scanlines, whites and greys stay
+    ///     hologram blue, so it still reads as a hologram.
+    /// </summary>
+    private const float CharacterColour = 1f;
+
+    /// <summary>
     ///     Walking, it stands on the floor with the slightest hover, rather than up on the pad.
     /// </summary>
     private static readonly Vector2 WalkingOffset = new(0f, 0.06f);
@@ -131,6 +138,16 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     }
 
     /// <summary>
+    ///     The colour strength the hologram shader should use for <paramref name="hologram"/>.
+    /// </summary>
+    public float ColourStrength(EntityUid hologram)
+    {
+        return TryComp<StationAiHologramComponent>(hologram, out var comp) && comp.Avatar != null && _dolls.ContainsKey(hologram)
+            ? CharacterColour
+            : 0f;
+    }
+
+    /// <summary>
     ///     Copies the AI's character body onto the hologram's sprite. False when the hologram should be drawn as usual
     ///     (no character, or a species this client can't build).
     /// </summary>
@@ -200,8 +217,8 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         _visualBody.ApplyProfile(doll, new OrganProfileData
         {
             Sex = avatar.Sex,
-            SkinColor = Tone(BodyLuma),
-            EyeColor = Tone(EyeLuma),
+            SkinColor = Tone(BodyLuma, appearance.SkinColor),
+            EyeColor = Tone(EyeLuma, appearance.EyeColor),
         });
         _visualBody.ApplyMarkings(doll, HologramMarkings(appearance.Markings, skinLuma, revealed));
         _scale.SetSpriteScale(doll, new Vector2(avatar.Width, avatar.Height), pinBottom: true);
@@ -251,11 +268,11 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     {
         var difference = Luma(color) - skinLuma;
         if (MathF.Abs(difference) < SameAsSkin)
-            return Tone(BodyLuma);
+            return Tone(BodyLuma, color);
 
         return difference > 0f
-            ? Tone(MathF.Min(LightestLuma, BodyLuma + MathF.Max(MinLighter, difference)))
-            : Tone(MathF.Max(DarkestLuma, BodyLuma - MathF.Max(MinDarker, -difference)));
+            ? Tone(MathF.Min(LightestLuma, BodyLuma + MathF.Max(MinLighter, difference)), color)
+            : Tone(MathF.Max(DarkestLuma, BodyLuma - MathF.Max(MinDarker, -difference)), color);
     }
 
     /// <summary>
@@ -267,21 +284,36 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     }
 
     /// <summary>
-    ///     A hologram blue of the given brightness, whitening towards the top end.
+    ///     <paramref name="hue"/>'s colour at the given brightness, whitening towards the top end. The shader turns the
+    ///     brightness into the hologram and lets a little of the colour show through. A grey (no colour) comes out as
+    ///     a hologram blue, so the sprite still looks like a hologram where the shader isn't (the intimacy panel).
     /// </summary>
-    private static Color Tone(float luma)
+    private static Color Tone(float luma, Color hue)
     {
-        var baseLuma = 0.2126f * BaseTone.X + 0.7152f * BaseTone.Y + 0.0722f * BaseTone.Z;
-        var tone = BaseTone * (luma / baseLuma);
+        var hsv = Color.ToHsv(hue);
+        var source = hsv.Y < 0.05f ? new Vector3(BaseTone.X, BaseTone.Y, BaseTone.Z) : Rgb(Color.FromHsv(new Vector4(hsv.X, hsv.Y, 1f, 1f)));
+        var sourceLuma = MathF.Max(0.0001f, Luma(source));
+        var tone = source * (luma / sourceLuma);
         var max = MathF.Max(tone.X, MathF.Max(tone.Y, tone.Z));
 
         if (max > 1f)
         {
-            var white = MathF.Min(1f, (max - 1f) / max);
+            // Too bright for the colour: keep the brightness by washing it towards white.
             tone /= max;
+            var white = Math.Clamp((luma - Luma(tone)) / MathF.Max(0.0001f, 1f - Luma(tone)), 0f, 1f);
             tone += (Vector3.One - tone) * white;
         }
 
         return new Color(tone.X, tone.Y, tone.Z);
+    }
+
+    private static Vector3 Rgb(Color color)
+    {
+        return new Vector3(color.R, color.G, color.B);
+    }
+
+    private static float Luma(Vector3 color)
+    {
+        return 0.2126f * color.X + 0.7152f * color.Y + 0.0722f * color.Z;
     }
 }

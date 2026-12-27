@@ -486,3 +486,27 @@ intimacy-voice-name-growl = Growl
 intimacy-voice-name-snarl = Snarl
 intimacy-voice-name-hiss = Hiss
 intimacy-voice-name-chitter = Chitter
+
+## Right now: what's going on at a glance (the panel's summary card).
+
+intimacy-now-title = Right now
+intimacy-now-kind-position = Position
+intimacy-now-kind-doing = Doing
+intimacy-now-kind-touch = Touch
+intimacy-now-kind-climax = Climax
+intimacy-now-kind-group = Group
+intimacy-now-you = You
+intimacy-now-position = {$position} · you: {$mine}
+intimacy-now-variant = {$activity} ({$variant})
+intimacy-now-doing = {$activity} · {$lead} · {$pace}
+intimacy-now-doing-depth = {$activity} · {$lead} · {$pace} · {$depth}
+intimacy-now-lead-you = you lead
+intimacy-now-lead-them = {$name} leads
+intimacy-now-nothing = Nothing together yet
+intimacy-now-zone-yours = your {$zone}
+intimacy-now-zone-theirs = {$name}'s {$zone}
+intimacy-now-touch = {$who} → {$where}: {$action}, {$firmness}
+intimacy-now-climax = {$who} just came: {$finish}
+intimacy-now-edge = {$who} is holding right at the edge
+intimacy-now-group = {$a} & {$b}: {$what}
+intimacy-now-group-doing = {$activity}, {$pace}

@@ -75,6 +75,13 @@ public sealed class IntimacyUiState
     public IntimacyGroupState? Group;
 
     /// <summary>
+    ///     Claw Command - what's going on right now, at a glance: position, what they're doing, the latest touches, a
+    ///     climax just now, the rest of the group. Already worded by the server; touches and climaxes drop off
+    ///     after a few seconds.
+    /// </summary>
+    public List<IntimacyNowLine> Now = new();
+
+    /// <summary>
     ///     A string that changes whenever anything shown changes, so the server only sends real updates.
     /// </summary>
     public string Signature()
@@ -89,6 +96,11 @@ public sealed class IntimacyUiState
             sb.Append(finish.Finish.Id).Append(finish.Name).Append(';');
 
         sb.Append('|').Append(Group?.Signature());
+        sb.Append('|');
+
+        foreach (var line in Now)
+            sb.Append(line.Kind).Append(line.Text).Append(';');
+
         sb.Append('|');
 
         foreach (var zone in Zones)
@@ -123,6 +135,29 @@ public sealed class IntimacyUiState
 
         return sb.ToString();
     }
+}
+
+/// <summary>
+///     Claw Command - one line of the panel's "right now" summary.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class IntimacyNowLine
+{
+    public IntimacyNowKind Kind;
+    public string Text = string.Empty;
+}
+
+/// <summary>
+///     What a "right now" line is about, which picks its label and colour.
+/// </summary>
+[Serializable, NetSerializable]
+public enum IntimacyNowKind : byte
+{
+    Position,
+    Doing,
+    Touch,
+    Climax,
+    Group,
 }
 
 [Serializable, NetSerializable]

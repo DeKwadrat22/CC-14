@@ -81,6 +81,7 @@
             Passenger: [ -1, -1 ]
             Prisoner: [ 2, 2 ]
             #silicon
+            StationAi: [ 1, 1 ] # the map has an AI core, like the other pool maps
             Borg: [ 10, 10 ]
             DogborgMedical: [ 8, 8 ] # source: MedicalBorg + MedicalQuadBorg
             DogborgService: [ 8, 8 ] # source: ServiceQuadBorg

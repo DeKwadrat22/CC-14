@@ -139,6 +139,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         instance.SetParameter("intensity", holopadHologram.Intensity);
         instance.SetParameter("texHeight", texHeight);
         instance.SetParameter("t", (float)_timing.CurTime.TotalSeconds * holopadHologram.ScrollRate);
+        instance.SetParameter("tint", _aiHologram.ColourStrength(uid)); // Claw Command
 
         _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Holopad, instance)
         {

@@ -160,9 +160,20 @@
                         </BoxContainer>
                     </ScrollContainer>
                 </TabContainer>
-                <PanelContainer StyleClasses="BackgroundDark" SetHeight="110">
-                    <OutputPanel Name="NarrationLog" Margin="4" />
-                </PanelContainer>
+                <!-- Right now (what's going on at a glance) beside the narration, so nobody has to read back through it. -->
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6" SetHeight="150">
+                    <PanelContainer StyleClasses="BackgroundDark" HorizontalExpand="True" SizeFlagsStretchRatio="1.8">
+                        <BoxContainer Orientation="Vertical" Margin="8 5" SeparationOverride="2">
+                            <Label Name="NowTitle" />
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                                <BoxContainer Name="NowList" Orientation="Vertical" SeparationOverride="2" HorizontalExpand="True" />
+                            </ScrollContainer>
+                        </BoxContainer>
+                    </PanelContainer>
+                    <PanelContainer StyleClasses="BackgroundDark" HorizontalExpand="True">
+                        <OutputPanel Name="NarrationLog" Margin="4" />
+                    </PanelContainer>
+                </BoxContainer>
             </BoxContainer>
         </BoxContainer>
     </BoxContainer>
