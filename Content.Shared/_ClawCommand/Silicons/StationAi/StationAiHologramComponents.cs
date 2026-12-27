@@ -44,6 +44,13 @@ public sealed partial class StationAiCharacterComponent : Component
     /// </summary>
     [ViewVariables]
     public HumanoidCharacterProfile? Profile;
+
+    /// <summary>
+    ///     Server only: emoting was switched on for the AI while it projects itself (a brain can't emote otherwise),
+    ///     so it's switched off again when the hologram goes.
+    /// </summary>
+    [ViewVariables]
+    public bool GrantedEmoting;
 }
 
 /// <summary>

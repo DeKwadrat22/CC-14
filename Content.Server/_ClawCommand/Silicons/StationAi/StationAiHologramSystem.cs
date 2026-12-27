@@ -3,11 +3,16 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._ClawCommand.Intimacy;
+using Content.Server.Chat.Systems;
+using Content.Server.Emoting.Components;
+using Content.Shared.Chat;
+using Content.Shared.Chat.Prototypes;
 using Content.Server.Telephone;
 using Content.Shared._ClawCommand.Body;
 using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared.CCVar;
 using Content.Shared.DetailExaminable;
+using Content.Shared.Emoting;
 using Content.Shared.GameTicking;
 using Content.Shared.Holopad;
 using Content.Shared.Humanoid;
@@ -47,6 +52,7 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private NameModifierSystem _nameModifier = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
@@ -86,6 +92,7 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         SubscribeLocalEvent<StationAiHologramComponent, MoveEvent>(OnHologramMoved);
         SubscribeLocalEvent<StationAiHologramComponent, ListenAttemptEvent>(OnListenAttempt);
         SubscribeLocalEvent<StationAiHologramComponent, ListenEvent>(OnListen);
+        SubscribeLocalEvent<StationAiHologramComponent, EmoteEvent>(OnEmote);
         SubscribeLocalEvent<HoloTetherComponent, EntityTerminatingEvent>(OnEyeTerminating);
     }
 
@@ -320,6 +327,12 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         {
             character.Hologram = null;
             Dirty(ent.Comp.Ai, character);
+
+            if (character.GrantedEmoting)
+            {
+                character.GrantedEmoting = false;
+                RemComp<EmotingComponent>(ent.Comp.Ai);
+            }
         }
 
         if (TerminatingOrDeleted(ent))
@@ -370,6 +383,13 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         var character = EnsureComp<StationAiCharacterComponent>(ai.Value);
         character.Hologram = hologram;
         Dirty(ai.Value, character);
+
+        // A positronic brain can't emote; its hologram can, and the holopad shows the AI's emotes on it.
+        if (!HasComp<EmotingComponent>(ai.Value))
+        {
+            EnsureComp<EmotingComponent>(ai.Value);
+            character.GrantedEmoting = true;
+        }
     }
 
     private void OnHologramMoved(Entity<StationAiHologramComponent> ent, ref MoveEvent args)
@@ -506,6 +526,28 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
 
         var others = Filter.PvsExcept(hologram).RemoveWhereAttachedEntity(e => e == user || e == ai);
         _popup.PopupEntity(Loc.GetString($"station-ai-hologram-touch-{key}-others", args), hologram, others, true);
+    }
+
+    /// <summary>
+    ///     The AI's emotes show on its hologram (the holopad passes them on); a character hologram makes the sounds its
+    ///     character would: its voice for the vocal ones, its species' body sounds for claps, snaps and the like.
+    /// </summary>
+    private void OnEmote(Entity<StationAiHologramComponent> ent, ref EmoteEvent args)
+    {
+        if (args.Handled || ent.Comp.Avatar == null)
+            return;
+
+        ent.Comp.LastActivity = _timing.CurTime;
+
+        ProtoId<EmoteSoundsPrototype>? sounds = null;
+        if (args.Emote.Category.HasFlag(EmoteCategory.Vocal) && TryComp<HumanoidProfileComponent>(ent, out var profile))
+            sounds = profile.Voice;
+        else if (args.Emote.Category.HasFlag(EmoteCategory.Hands) && TryGetCharacterSpecies(ent.Comp.Ai, out var mob)
+                 && mob.TryGetComponent<BodyEmotesComponent>(out var body, Factory))
+            sounds = body.SoundsId;
+
+        if (sounds is { } id && _proto.TryIndex(id, out var proto))
+            args.Handled = _chat.TryPlayEmoteSound(ent, proto, args.Emote);
     }
 
     private void OnListenAttempt(Entity<StationAiHologramComponent> ent, ref ListenAttemptEvent args)

@@ -187,6 +187,10 @@ public abstract partial class SharedChatSystem
     /// <param name="emote">The emote being used</param>
     public bool AllowedToUseEmote(EntityUid source, EmotePrototype emote)
     {
+        // Claw Command - a station AI projecting its character hologram can make that character's sounds.
+        if (_aiHologram.CharacterAllowsEmote(source, emote))
+            return true;
+
         // If emote is in AllowedEmotes, it will bypass whitelist and blacklist
         if (TryComp<SpeechComponent>(source, out var speech) &&
             speech.AllowedEmotes.Contains(emote.ID))

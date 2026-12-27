@@ -56,6 +56,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private Content.Shared._ClawCommand.Silicons.StationAi.SharedStationAiHologramSystem _aiHologram = default!; // Claw Command
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 

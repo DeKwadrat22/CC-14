@@ -3,7 +3,11 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._ClawCommand.InteractionVerbs;
 using Content.Shared.Body;
+using Content.Shared.Chat.Prototypes;
 using Content.Shared.Examine;
+using Content.Shared.Speech;
+using Content.Shared.Tag;
+using Content.Shared.Whitelist;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Interaction;
@@ -88,6 +92,69 @@ public abstract partial class SharedStationAiHologramSystem : EntitySystem
 
         ai = comp.Ai;
         return true;
+    }
+
+    /// <summary>
+    ///     Whether <paramref name="user"/> may use <paramref name="emote"/> through the character hologram it's
+    ///     projecting: anything that character's species can do, its own emotes (barks, purrs...) as well as the vocal
+    ///     and hand ones every body has. A hologram's hands are always there. False for anyone not projecting one.
+    /// </summary>
+    public bool CharacterAllowsEmote(EntityUid user, EmotePrototype emote)
+    {
+        if (!TryGetCharacterSpecies(user, out var mob))
+            return false;
+
+        if (mob.TryGetComponent<SpeechComponent>(out var speech, Factory) && speech.AllowedEmotes.Contains(emote.ID))
+            return true;
+
+        if (!emote.Available)
+            return false;
+
+        return Fits(emote.Whitelist, mob, true) && !Fits(emote.Blacklist, mob, false);
+    }
+
+    /// <summary>
+    ///     The species body the character hologram <paramref name="user"/> projects is built on.
+    /// </summary>
+    public bool TryGetCharacterSpecies(EntityUid user, [NotNullWhen(true)] out EntityPrototype? mob)
+    {
+        mob = null;
+        var body = BodyOf(user);
+        return body != user
+               && TryComp<StationAiHologramComponent>(body, out var comp)
+               && comp.Avatar is { } avatar
+               && ProtoMan.TryIndex(avatar.Species, out var species)
+               && ProtoMan.TryIndex(species.Prototype, out mob);
+    }
+
+    /// <summary>
+    ///     An emote white- or blacklist judged against what the species' body has. With nothing in it, a whitelist lets
+    ///     everyone through and a blacklist stops no one.
+    /// </summary>
+    private bool Fits(EntityWhitelist? list, EntityPrototype mob, bool emptyResult)
+    {
+        if (list == null)
+            return emptyResult;
+
+        var checks = new List<bool>();
+        foreach (var name in list.Components ?? [])
+        {
+            checks.Add(name == "Hands" || mob.Components.ContainsKey(name));
+        }
+
+        if (list.Tags is { Count: > 0 } tags)
+        {
+            var mobTags = mob.TryGetComponent<TagComponent>(out var tagComp, Factory) ? tagComp.Tags : new HashSet<ProtoId<TagPrototype>>();
+            foreach (var tag in tags)
+            {
+                checks.Add(mobTags.Contains(tag));
+            }
+        }
+
+        if (checks.Count == 0)
+            return emptyResult;
+
+        return list.RequireAll ? checks.TrueForAll(c => c) : checks.Contains(true);
     }
 
     /// <summary>

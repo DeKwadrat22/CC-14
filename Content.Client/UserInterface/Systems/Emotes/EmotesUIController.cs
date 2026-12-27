@@ -135,6 +135,7 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
     private IEnumerable<RadialMenuOptionBase> ConvertToButtons(IEnumerable<EmotePrototype> emotePrototypes)
     {
         var whitelistSystem = EntitySystemManager.GetEntitySystem<EntityWhitelistSystem>();
+        var aiHologram = EntitySystemManager.GetEntitySystem<Content.Client._ClawCommand.Silicons.StationAi.StationAiHologramSystem>(); // Claw Command
         var player = _playerManager.LocalSession?.AttachedEntity;
 
         Dictionary<EmoteCategory, List<RadialMenuOptionBase>> emotesByCategory = new();
@@ -143,15 +144,21 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
             if (emote.Category == EmoteCategory.Invalid)
                 continue;
 
-            // only valid emotes that have ways to be triggered by chat and player have access / no restriction on
-            if (emote.Category == EmoteCategory.Invalid
-                || emote.ChatTriggers.Count == 0
-                || !(player.HasValue && whitelistSystem.IsWhitelistPassOrNull(emote.Whitelist, player.Value))
-                || whitelistSystem.IsWhitelistPass(emote.Blacklist, player.Value))
+            if (emote.ChatTriggers.Count == 0)
                 continue;
 
-            if (!emote.Available
-                && EntityManager.TryGetComponent<SpeechComponent>(player.Value, out var speech)
+            // Claw Command - a station AI projecting its character hologram gets that character's emotes.
+            var viaHologram = player.HasValue && aiHologram.CharacterAllowsEmote(player.Value, emote);
+
+            // only valid emotes that have ways to be triggered by chat and player have access / no restriction on
+            if (!viaHologram
+                && (!(player.HasValue && whitelistSystem.IsWhitelistPassOrNull(emote.Whitelist, player.Value))
+                    || whitelistSystem.IsWhitelistPass(emote.Blacklist, player.Value)))
+                continue;
+
+            if (!viaHologram
+                && !emote.Available
+                && EntityManager.TryGetComponent<SpeechComponent>(player!.Value, out var speech)
                 && !speech.AllowedEmotes.Contains(emote.ID))
                 continue;
 
