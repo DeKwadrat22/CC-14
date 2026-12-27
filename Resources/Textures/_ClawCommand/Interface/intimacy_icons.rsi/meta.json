@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "license": "CC-BY-4.0",
+    "copyright": "Twemoji graphics, Copyright Twitter, Inc and other contributors, licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Taken unmodified from https://github.com/jdecked/twemoji (assets/72x72); only the few icons the intimacy panel uses, each state named by its emoji's code points.",
+    "size": {
+        "x": 72,
+        "y": 72
+    },
+    "states": [
+        {
+            "name": "1f49e"
+        },
+        {
+            "name": "1f4a6"
+        },
+        {
+            "name": "1f504"
+        },
+        {
+            "name": "21a9"
+        },
+        {
+            "name": "23f3"
+        },
+        {
+            "name": "23f9"
+        },
+        {
+            "name": "2699"
+        },
+        {
+            "name": "2753"
+        }
+    ]
+}

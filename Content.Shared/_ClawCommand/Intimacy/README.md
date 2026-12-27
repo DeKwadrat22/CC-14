@@ -45,6 +45,12 @@ variants just by adding more numbers. Lookups go from most to least specific and
 - Moods: `intimacy-react-<mood>-N` (reactions in that mood), `intimacy-mood-<mood>-N` (switching to it).
 - Voices: `intimacy-voice-<voice>-N`.
 
+Every line about two characters also gets their bodies, as text: `$ufeet`, `$uhands`, `$umouth` (paws, footpaws,
+muzzle, beak...) and `$ucock`, `$uballs`, `$upussy`, `$ubreasts` (their own genitals by size and feature, "thick
+knotted cock"), the same with `$t` for the target, and `$a` / `$b` in position lines (`IntimacySystem.AddBodyArgs`).
+A character without a part still gets the plain word, so genital variables only belong in lines whose keys already
+say the part is there.
+
 IDs are lower-cased in keys (`LowerBack` becomes `lowerback`). The server logs a warning at startup for an action,
 position or activity without any text, and `IntimacyTextTest` fails on missing names.
 
@@ -188,6 +194,39 @@ drips or floods onto the floor), `Self`, or `None` (held back at the edge). Line
 
 Activities whose anatomy lines fit two different ways for these bodies (oral on someone with a cock and a pussy) get a
 button per version (`intimacy-variant-<activity>-<key>` names it).
+
+## Depth
+
+While a cock is inside one of the two (an anatomy line with `penetrator: Lead|Partner`, `into: Body|Mouth`), one of
+them decides how deep: tip, shallow, deep, hilt (a mouth: down the throat) and knot (a knotted cock, never a mouth).
+Who decides: a Dominant partner over one who isn't; else the side of the position with `decidesDepth: true` (riding,
+on top, behind, pinning, lifting); else whoever leads. The other one's clicks ask for it instead (a line and a popup).
+Lines (`IntimacySystem.Depth.cs`): running `intimacy-activity-<id>-<anatomy>-<depth>[-<cock feature>]-N` and
+`-<depth>-partner-N` (here the knot depth is `tied`, as `-knot-` already means a knotted cock at any depth); changing `...-depth-<depth>-<giving|taking>-N`, `intimacy-depth-<body|mouth>-<depth>-<role>-N`,
+`intimacy-depth-unknot-<role>-N`; asking `intimacy-depth-ask-...`; finishing `intimacy-finish-depth-<kind>-<depth>[-<amount>]-N`;
+climaxing `intimacy-climax-depth-<kind>-<depth>-<role>-N`. Text: `intimacy-depth.ftl`, `intimacy-depth-moments.ftl`.
+
+## The panel
+
+Text first, colour-coded: touch pink, together red, positions violet, climax hot pink, group teal, you gold. Your
+stance and mood are two dropdowns in a strip at the top (a mood also sets the feeling of your touches: `intent:` on
+the mood); what's happening now (pace and depth meters, climax menu, stop) is pinned above the tabs while it runs;
+two tabs below: Touch (firmness meter, the part picked on the body and what can be done to it) and Together (things to
+do, positions as tiles with category filters, a side picker for positions with two sides), plus Group with three or
+more. Parts are picked on the body only: names show near the mouse, the wheel switches between overlapping parts,
+parts out of view show as small buttons under it. Descriptions are tooltips. A few small obvious buttons carry a colour
+icon from `intimacy_icons.rsi` (Twemoji, CC-BY 4.0, only the icons used; `IntimacyStyle.Icon` looks them up by emoji).
+
+## Station AI holograms
+
+A station AI takes part through the character hologram it projects at a holopad (`_ClawCommand/Silicons/StationAi`).
+Every session, panel and rule works with **bodies**; the system maps once at its edges: `Body(uid)` turns the AI's
+brain into its walking hologram (messages from the AI's player are remapped before the handlers run), and `Player(uid)`
+turns a hologram back into the AI for panels, popups, client settings and the present/awake checks. The hologram carries
+a real `HumanoidProfileComponent` (species, sex, age, height, width) and `BodyWeightComponent`, so size and anatomy
+work unchanged; its markings come from the character (`TryGetMarkings`: genitals and tails always, underwear only while
+it shows). Its hands are always free, nothing it releases is real fluid (the line is told as usual, nothing is left
+behind) and anything released into or onto it lands on the floor. No hologram-specific lines.
 
 ## Rules that stay in code on purpose
 

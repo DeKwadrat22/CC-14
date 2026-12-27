@@ -56,7 +56,7 @@ public sealed partial class IntimacySystem
         if ((ActionBlocked(actor, action, zone, reach, cover, GetAbilities(actor), target, StandingHeightTier(session, actor, target))
              ?? ActionDenied(actor, target, action, zone)) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -142,12 +142,7 @@ public sealed partial class IntimacySystem
         if (!allowLine)
             return;
 
-        var args = new (string, object)[]
-        {
-            ("user", Ident(reactor)),
-            ("target", Ident(toward)),
-            ("part", part ?? string.Empty),
-        };
+        var args = PairArgs(reactor, toward, ("part", part ?? string.Empty));
 
         var keys = new List<string>(4);
         if (voice != null && _random.Prob(0.5f))
@@ -256,8 +251,7 @@ public sealed partial class IntimacySystem
                      || session.Activity is { Pace: >= IntimacyPace.Fast };
 
         PlayVoice(actor, voice, heated);
-        Narrate(session, actor, PickLine(new[] { $"intimacy-voice-{Key(voice.ID)}" },
-            ("user", Ident(actor)), ("target", Ident(target))));
+        Narrate(session, actor, PickLine(new[] { $"intimacy-voice-{Key(voice.ID)}" }, PairArgs(actor, target)));
     }
 
     private void OnSetStatus(EntityUid target, IntimacyPanelComponent comp, IntimacySetStatusMessage msg)
@@ -287,7 +281,7 @@ public sealed partial class IntimacySystem
             return;
         }
 
-        var args = new (string, object)[] { ("user", Ident(actor)), ("target", Ident(target)) };
+        var args = PairArgs(actor, target);
         if (stanceChanged && msg.Stance != IntimacyStance.None)
             Narrate(session, actor, PickLine(new[] { $"intimacy-stance-{Key(msg.Stance)}" }, args));
 
@@ -322,7 +316,7 @@ public sealed partial class IntimacySystem
 
         if (!_rotate.TryFaceAngle(target, angle))
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-turn-failed", ("target", Ident(target))), actor, actor, PopupType.SmallCaution);
+            PopupTo(Loc.GetString("intimacy-turn-failed", ("target", Ident(target))), actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -334,7 +328,7 @@ public sealed partial class IntimacySystem
             keys.AddRange(SizeKeys(turnKey, sizeWords));
 
         keys.Add(turnKey);
-        Narrate(session, actor, PickLine(keys, ("user", Ident(actor)), ("target", Ident(target))));
+        Narrate(session, actor, PickLine(keys, PairArgs(actor, target)));
 
         RefreshBoth(session);
     }

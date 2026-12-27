@@ -1,3 +1,4 @@
+using Content.Shared._ClawCommand.Silicons.StationAi; // Claw Command
 using Content.Shared.Holopad;
 using Content.Shared.Mobs;
 using Robust.Shared.Player;
@@ -43,7 +44,13 @@ public abstract partial class SharedStationAiSystem
 
         // Update hologram
         if (groupPrototype.Category == StationAiCustomizationType.Hologram)
+        {
             UpdateHolographicAvatar((held.Value, stationAiCustomization));
+
+            // Claw Command - holograms showing the AI may need to put its character on or take it off.
+            var choiceChanged = new StationAiHologramChoiceChangedEvent();
+            RaiseLocalEvent(held.Value, ref choiceChanged);
+        }
 
         // Update core iconography
         if (groupPrototype.Category == StationAiCustomizationType.CoreIconography && TryComp<StationAiHolderComponent>(entity, out var stationAiHolder))

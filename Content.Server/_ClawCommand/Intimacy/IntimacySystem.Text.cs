@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using Content.Shared._ClawCommand.Intimacy;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
@@ -137,7 +138,7 @@ public sealed partial class IntimacySystem
             keys.Add($"intimacy-flourish-{intentKey}-{stance}");
 
         keys.Add($"intimacy-flourish-{intentKey}");
-        return PickLine(keys, ("user", Ident(actor)), ("target", Ident(target))) ?? string.Empty;
+        return PickLine(keys, PairArgs(actor, target)) ?? string.Empty;
     }
 
     /// <summary>
@@ -203,7 +204,7 @@ public sealed partial class IntimacySystem
                 if (session.Activity == null || other == actor || other == target)
                     continue;
 
-                return PickLine(new[] { key }, ("user", Ident(actor)), ("target", Ident(target)), ("other", Ident(other)));
+                return PickLine(new[] { key }, PairArgs(actor, target, ("other", Ident(other))));
             }
         }
 
@@ -275,9 +276,13 @@ public sealed partial class IntimacySystem
             ("part", NarrationName(zone, target)),
             ("through", through),
             ("flourish", string.Empty),
-            ("ufeet", PartName(actor, FeetZone)),
-            ("uhands", PartName(actor, HandsZone)),
         };
+
+        // Both bodies too ($umouth, $tcock...), after the fixed ones so args[4] stays the flourish.
+        var bodies = new List<(string, object)>(14);
+        AddBodyArgs(bodies, "u", actor);
+        AddBodyArgs(bodies, "t", target);
+        args = args.Concat(bodies).ToArray();
 
         var key = PickKey(special);
 
@@ -312,7 +317,7 @@ public sealed partial class IntimacySystem
             SendLog(uid, text);
         }
 
-        _adminLog.Add(LogType.Intimacy, LogImpact.Low, $"{ToPrettyString(source):player} (intimacy group): {text}");
+        _adminLog.Add(LogType.Intimacy, LogImpact.Low, $"{ToPrettyString(Player(source)):player} (intimacy group): {text}");
     }
 
     /// <summary>
@@ -333,6 +338,6 @@ public sealed partial class IntimacySystem
             SendLog(uid, text);
         }
 
-        _adminLog.Add(LogType.Intimacy, LogImpact.Low, $"{ToPrettyString(source):player} (intimacy): {text}");
+        _adminLog.Add(LogType.Intimacy, LogImpact.Low, $"{ToPrettyString(Player(source)):player} (intimacy): {text}");
     }
 }

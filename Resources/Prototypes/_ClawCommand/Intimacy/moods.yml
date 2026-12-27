@@ -16,6 +16,7 @@
 - type: intimacyMood
   id: Playful
   name: intimacy-mood-name-playful
+  intent: Playful # touches feel playful in this mood
   description: intimacy-mood-desc-playful
   order: 2
   feelings:
@@ -35,6 +36,7 @@
 - type: intimacyMood
   id: Aloof
   name: intimacy-mood-name-aloof
+  intent: Teasing # touches feel teasing in this mood
   description: intimacy-mood-desc-aloof
   order: 4
   reactionChance: 0.45
@@ -44,6 +46,7 @@
 - type: intimacyMood
   id: InHeat
   name: intimacy-mood-name-inheat
+  intent: Hungry # touches feel hungry in this mood
   description: intimacy-mood-desc-inheat
   order: 5
   reactionChance: 1.35
@@ -56,6 +59,7 @@
 - type: intimacyMood
   id: AtPeak
   name: intimacy-mood-name-atpeak
+  intent: Hungry # touches feel hungry in this mood
   description: intimacy-mood-desc-atpeak
   order: 6
   reactionChance: 1.5

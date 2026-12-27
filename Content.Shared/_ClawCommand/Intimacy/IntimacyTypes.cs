@@ -95,6 +95,30 @@ public enum IntimacyPace : byte
     Frantic,
 }
 
+/// <summary>
+///     How deep a cock goes while it's inside someone (or in a mouth). <see cref="Knot"/> only for a knotted cock, and
+///     never in a mouth.
+/// </summary>
+[Serializable, NetSerializable]
+public enum IntimacyDepth : byte
+{
+    Tip,
+    Shallow,
+    Deep,
+    Hilt,
+    Knot,
+}
+
+/// <summary>
+///     Where a cock goes in an activity: into the body (pussy or ass) or a mouth.
+/// </summary>
+[Serializable, NetSerializable]
+public enum IntimacyPenetration : byte
+{
+    Body,
+    Mouth,
+}
+
 [Serializable, NetSerializable]
 public enum IntimacyPosture : byte
 {

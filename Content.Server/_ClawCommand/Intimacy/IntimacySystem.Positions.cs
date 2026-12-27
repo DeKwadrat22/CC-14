@@ -37,7 +37,7 @@ public sealed partial class IntimacySystem
         if ((ArrangementLock(session) ?? PostureConflict(session, position, role, actor)
              ?? PositionBlocked(position, role, actor, target)) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -50,7 +50,7 @@ public sealed partial class IntimacySystem
             Expires = _timing.CurTime + ProposalLifetime,
         };
 
-        _popup.PopupEntity(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(position.Name))),
+        PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(position.Name))),
             target, target, PopupType.Medium);
 
         RefreshBoth(session);
@@ -77,7 +77,7 @@ public sealed partial class IntimacySystem
 
         if ((ActivityGroupBlocked(session) ?? ActivityBlocked(session, link, actor, GetView(actor, target, session))) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -90,7 +90,7 @@ public sealed partial class IntimacySystem
             Expires = _timing.CurTime + ProposalLifetime,
         };
 
-        _popup.PopupEntity(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(activity.Name))),
+        PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(activity.Name))),
             target, target, PopupType.Medium);
 
         RefreshBoth(session);
@@ -103,7 +103,7 @@ public sealed partial class IntimacySystem
     {
         if (session.Pending is { } pending && pending.From != actor)
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-answer-first"), actor, actor, PopupType.SmallCaution);
+            PopupTo(Loc.GetString("intimacy-proposal-answer-first"), actor, actor, PopupType.SmallCaution);
             return false;
         }
 
@@ -138,7 +138,7 @@ public sealed partial class IntimacySystem
 
         if (!msg.Accept)
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
+            PopupTo(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
                 pending.From, pending.From, PopupType.Medium);
             RefreshBoth(session);
             return;
@@ -151,8 +151,8 @@ public sealed partial class IntimacySystem
                 if ((ArrangementLock(session) ?? PostureConflict(session, position, pending.FromRole, pending.From)
                      ?? PositionBlocked(position, pending.FromRole, pending.From, actor)) is { } blocked)
                 {
-                    _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
-                    _popup.PopupEntity(blocked, pending.From, pending.From, PopupType.SmallCaution);
+                    PopupTo(blocked, actor, actor, PopupType.SmallCaution);
+                    PopupTo(blocked, pending.From, pending.From, PopupType.SmallCaution);
                     break;
                 }
 
@@ -169,7 +169,7 @@ public sealed partial class IntimacySystem
                 if ((ActivityGroupBlocked(session)
                      ?? ActivityBlocked(session, link, pending.From, GetView(pending.From, actor, session))) is { } activityBlocked)
                 {
-                    _popup.PopupEntity(activityBlocked, pending.From, pending.From, PopupType.SmallCaution);
+                    PopupTo(activityBlocked, pending.From, pending.From, PopupType.SmallCaution);
                     break;
                 }
 
@@ -435,7 +435,7 @@ public sealed partial class IntimacySystem
         running.NextLine = now + TimeSpan.FromSeconds(3);
 
         Narrate(session, actor, PickLine(new[] { $"intimacy-pace-{Key(msg.Pace)}", faster ? "intimacy-pace-faster" : "intimacy-pace-slower" },
-            ("user", Ident(actor)), ("target", Ident(target))));
+            PairArgs(actor, target)));
 
         RefreshBoth(session);
     }
@@ -474,8 +474,8 @@ public sealed partial class IntimacySystem
         // Clothes went back on, or a body changed: it can't go on like this.
         if (ActivityRequirementsBlocked(activity, lead, partner, lead) is { } gone)
         {
-            _popup.PopupEntity(gone, lead, lead, PopupType.SmallCaution);
-            _popup.PopupEntity(ActivityRequirementsBlocked(activity, lead, partner, partner) ?? gone, partner, partner, PopupType.SmallCaution);
+            PopupTo(gone, lead, lead, PopupType.SmallCaution);
+            PopupTo(ActivityRequirementsBlocked(activity, lead, partner, partner) ?? gone, partner, partner, PopupType.SmallCaution);
             StopActivity(session, null);
             RefreshBoth(session);
             return;
@@ -551,7 +551,11 @@ public sealed partial class IntimacySystem
         if (partnerLine)
         {
             if (anatomyId != null)
+            {
+                // How it feels at this depth, now and then ("intimacy-activity-ride-vaginal-hilt-partner").
+                keys.AddRange(DepthLineKeys(session, running, anatomyId, partnerLine: true));
                 keys.Add($"intimacy-activity-{anatomyId}-partner");
+            }
 
             keys.Add($"intimacy-activity-{id}-partner");
         }
@@ -559,6 +563,10 @@ public sealed partial class IntimacySystem
         {
             if (anatomyId != null)
             {
+                // About half the time it's about how deep it goes ("intimacy-activity-anal-penis-hilt").
+                if (keys.Count == 0)
+                    keys.AddRange(DepthLineKeys(session, running, anatomyId, partnerLine: false));
+
                 keys.Add($"intimacy-activity-{anatomyId}-{Key(running.Pace)}");
                 keys.Add($"intimacy-activity-{anatomyId}");
             }
@@ -582,8 +590,10 @@ public sealed partial class IntimacySystem
         if (session.Ended || session.Activity != running)
             return;
 
-        var chance = activity.Pick(activity.ReactionChances, running.Pace, 0.4f);
-        var heat = 0.3f + 0.15f * (int) running.Pace;
+        // Deeper runs hotter: reactions come a little more often, and stronger.
+        var depthHeat = DepthHeat(session, running);
+        var chance = activity.Pick(activity.ReactionChances, running.Pace, 0.4f) + depthHeat * 0.5f;
+        var heat = 0.3f + 0.15f * (int) running.Pace + depthHeat;
 
         if (_random.Prob(chance))
         {

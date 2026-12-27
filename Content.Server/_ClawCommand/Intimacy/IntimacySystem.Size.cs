@@ -234,6 +234,6 @@ public sealed partial class IntimacySystem
         if (words.Count == 0)
             return;
 
-        Narrate(session, subject, PickLine(SizeKeys("intimacy-meet", words), ("user", Ident(subject)), ("target", Ident(other))));
+        Narrate(session, subject, PickLine(SizeKeys("intimacy-meet", words), PairArgs(subject, other)));
     }
 }

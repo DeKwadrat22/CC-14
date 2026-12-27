@@ -109,7 +109,7 @@ public sealed partial class IntimacySystem
             return cached.Layers;
 
         var layers = new HashSet<HumanoidVisualLayers>();
-        if (_visualBody.TryGatherMarkingsData(uid, LayersOfInterest(), out _, out _, out var applied))
+        if (TryGetMarkings(uid, LayersOfInterest(), false, out var applied))
         {
             foreach (var perOrgan in applied.Values)
             {
@@ -169,7 +169,7 @@ public sealed partial class IntimacySystem
         string? hands = null;
         if (!_actionBlocker.CanInteract(actor, null))
             hands = Loc.GetString("intimacy-blocked-hands-bound");
-        else if (_hands.CountFreeHands(actor) <= 0)
+        else if (_hands.CountFreeHands(actor) <= 0 && !_hologram.IsCharacterHologram(actor)) // Claw Command - a hologram's hands are always free
             hands = Loc.GetString("intimacy-blocked-hands-full");
 
         var mouth = _ingestion.HasMouthAvailable(actor) ? null : Loc.GetString("intimacy-blocked-own-mouth");
@@ -446,6 +446,8 @@ public sealed partial class IntimacySystem
                     ? VariantName(runningProto, variantKey)
                     : null,
             };
+
+            FillDepthState(session, running, actor, state.Running);
         }
 
         if (session.Pending is { } pending)

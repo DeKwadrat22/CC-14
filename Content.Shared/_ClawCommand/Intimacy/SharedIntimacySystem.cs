@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Shared._ClawCommand.CCVar;
+using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
@@ -25,6 +26,7 @@ public abstract partial class SharedIntimacySystem : EntitySystem
     [Dependency] protected SharedTransformSystem XformSystem = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedStationAiHologramSystem _hologram = default!;
 
     public static readonly SpriteSpecifier HeartIcon =
         new SpriteSpecifier.Texture(new("/Textures/_ClawCommand/Interface/VerbIcons/intimacy.svg.192dpi.png"));
@@ -46,19 +48,23 @@ public abstract partial class SharedIntimacySystem : EntitySystem
         var user = args.User;
         var target = ent.Owner;
 
-        if (user == target || !Cfg.GetCVar(ClawCCVars.IntimacyEnabled))
+        // Claw Command - a station AI takes part through the character hologram it's projecting, and a hologram has no
+        // life of its own to check (it goes when its AI does).
+        var body = _hologram.BodyOf(user);
+
+        if (user == target || body == target || !Cfg.GetCVar(ClawCCVars.IntimacyEnabled))
             return;
 
-        if (!TryComp<HumanoidProfileComponent>(user, out var userProfile)
+        if (!TryComp<HumanoidProfileComponent>(body, out var userProfile)
             || !IsOldEnough(userProfile)
             || !IsOldEnough(ent.Comp)
             || !_mobState.IsAlive(user)
-            || !_mobState.IsAlive(target))
+            || !_hologram.IsCharacterHologram(target) && !_mobState.IsAlive(target))
         {
             return;
         }
 
-        var inRange = InIntimacyRange(user, target);
+        var inRange = InIntimacyRange(body, target);
         args.Verbs.Add(new ExamineVerb
         {
             Act = () => OpenPanel(user, target),

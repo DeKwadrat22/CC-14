@@ -515,8 +515,29 @@
   description: A holographic representation of an AI.
   categories: [ HideSpawnMenu, DoNotMap ]
   components:
+  # Claw Command - the AI's view while it projects itself at a holopad walks around the pad, carrying its hologram
+  # along; HoloTether (added when it projects) keeps it within reach of the pad. Walls stop it, people walk through it.
   - type: Transform
-    anchored: true
+    anchored: false
+  - type: Physics
+    bodyType: KinematicController
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.25
+        density: 10
+        mask:
+        - Impassable
+        - HighImpassable
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
+  - type: MovementIgnoreGravity
+  - type: CanMoveInAir
   - type: WarpPoint
     follow: true
   - type: Eye

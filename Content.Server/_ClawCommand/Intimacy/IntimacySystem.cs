@@ -5,6 +5,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server._ClawCommand.Lewd;
+using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared._ClawCommand.CCVar;
 using Content.Shared._ClawCommand.Intimacy;
 using Content.Shared.ActionBlocker;
@@ -67,6 +68,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
     [Dependency] private SharedHideableHumanoidLayersSystem _hideable = default!;
     [Dependency] private LewdReservoirSystem _reservoir = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private SharedStationAiHologramSystem _hologram = default!;
 
     // Claw Command - once a second: every open panel rebuilds its whole state on each poll. Anything a player does
     // already refreshes the panels it touches at once, so this only catches changes like distance and clothing.
@@ -103,24 +105,26 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         {
             subs.Event<BoundUIOpenedEvent>(OnPanelOpened);
             subs.Event<BoundUIClosedEvent>(OnPanelClosed);
-            subs.Event<IntimacyActMessage>(OnAct);
-            subs.Event<IntimacyProposePositionMessage>(OnProposePosition);
-            subs.Event<IntimacyProposeActivityMessage>(OnProposeActivity);
-            subs.Event<IntimacyRespondMessage>(OnRespond);
-            subs.Event<IntimacySetPaceMessage>(OnSetPace);
-            subs.Event<IntimacyStopActivityMessage>(OnStopActivity);
-            subs.Event<IntimacyLeavePositionMessage>(OnLeavePosition);
-            subs.Event<IntimacySetStatusMessage>(OnSetStatus);
-            subs.Event<IntimacyVoiceMessage>(OnVoice);
-            subs.Event<IntimacyTurnPartnerMessage>(OnTurnPartner);
-            subs.Event<IntimacyClimaxMessage>(OnClimax);
-            subs.Event<IntimacyLinkMessage>(OnLink);
-            subs.Event<IntimacyArrangeMessage>(OnArrange);
-            subs.Event<IntimacyGroupActivityMessage>(OnGroupActivity);
-            subs.Event<IntimacyGroupRespondMessage>(OnGroupRespond);
-            subs.Event<IntimacyGroupPaceMessage>(OnGroupPace);
-            subs.Event<IntimacyGroupStopMessage>(OnGroupStop);
-            subs.Event<IntimacyGroupLeaveMessage>(OnGroupLeave);
+            // Claw Command - a station AI acts through its character hologram: messages from its player act as the hologram.
+            subs.Event(AsBody<IntimacyActMessage>(OnAct));
+            subs.Event(AsBody<IntimacyProposePositionMessage>(OnProposePosition));
+            subs.Event(AsBody<IntimacyProposeActivityMessage>(OnProposeActivity));
+            subs.Event(AsBody<IntimacyRespondMessage>(OnRespond));
+            subs.Event(AsBody<IntimacySetPaceMessage>(OnSetPace));
+            subs.Event(AsBody<IntimacySetDepthMessage>(OnSetDepth));
+            subs.Event(AsBody<IntimacyStopActivityMessage>(OnStopActivity));
+            subs.Event(AsBody<IntimacyLeavePositionMessage>(OnLeavePosition));
+            subs.Event(AsBody<IntimacySetStatusMessage>(OnSetStatus));
+            subs.Event(AsBody<IntimacyVoiceMessage>(OnVoice));
+            subs.Event(AsBody<IntimacyTurnPartnerMessage>(OnTurnPartner));
+            subs.Event(AsBody<IntimacyClimaxMessage>(OnClimax));
+            subs.Event(AsBody<IntimacyLinkMessage>(OnLink));
+            subs.Event(AsBody<IntimacyArrangeMessage>(OnArrange));
+            subs.Event(AsBody<IntimacyGroupActivityMessage>(OnGroupActivity));
+            subs.Event(AsBody<IntimacyGroupRespondMessage>(OnGroupRespond));
+            subs.Event(AsBody<IntimacyGroupPaceMessage>(OnGroupPace));
+            subs.Event(AsBody<IntimacyGroupStopMessage>(OnGroupStop));
+            subs.Event(AsBody<IntimacyGroupLeaveMessage>(OnGroupLeave));
         });
 
         SubscribeLocalEvent<IntimacyParticipantComponent, EntityTerminatingEvent>(OnParticipantTerminating);
@@ -134,6 +138,46 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         base.Shutdown();
         _proto.PrototypesReloaded -= OnPrototypesReloaded;
     }
+
+    #region Bodies and players
+
+    /// <summary>
+    ///     The body <paramref name="uid"/> takes part as. Everyone is their own body, except a station AI, which takes
+    ///     part through the character hologram it's projecting. Sessions, panels and every rule work with bodies.
+    /// </summary>
+    private EntityUid Body(EntityUid uid)
+    {
+        return _hologram.BodyOf(uid);
+    }
+
+    /// <summary>
+    ///     The player-controlled entity behind a body: the AI behind its hologram, else the body itself. Panels, popups,
+    ///     settings and presence checks go to this one.
+    /// </summary>
+    private EntityUid Player(EntityUid body)
+    {
+        return _hologram.ControllerOf(body);
+    }
+
+    private ComponentEventHandler<IntimacyPanelComponent, T> AsBody<T>(ComponentEventHandler<IntimacyPanelComponent, T> handler)
+        where T : BoundUserInterfaceMessage
+    {
+        return (uid, comp, msg) =>
+        {
+            msg.Actor = Body(msg.Actor);
+            handler(uid, comp, msg);
+        };
+    }
+
+    /// <summary>
+    ///     A popup at <paramref name="at"/>'s body for <paramref name="to"/>'s player.
+    /// </summary>
+    private void PopupTo(string message, EntityUid at, EntityUid to, PopupType type = PopupType.Small)
+    {
+        _popup.PopupEntity(message, Body(at), Player(to), type);
+    }
+
+    #endregion
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
@@ -229,13 +273,18 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         ///     Part of a group activity: the group narrates it and sets its pace.
         /// </summary>
         public GroupRunning? Group;
+
+        /// <summary>
+        ///     How deep, while a cock is inside one of them (see <see cref="DepthOf"/>).
+        /// </summary>
+        public IntimacyDepth Depth = IntimacyDepth.Shallow;
     }
 
     protected override void OpenPanel(EntityUid user, EntityUid target)
     {
-        if (!CanPair(user, target, out var reason))
+        if (!CanPair(Body(user), target, out var reason))
         {
-            _popup.PopupEntity(reason, user, user, PopupType.SmallCaution);
+            PopupTo(reason, user, user, PopupType.SmallCaution);
             return;
         }
 
@@ -253,11 +302,11 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
     private void OnPanelOpened(EntityUid target, IntimacyPanelComponent comp, BoundUIOpenedEvent args)
     {
-        var actor = args.Actor;
+        var actor = Body(args.Actor);
         if (!CanPair(actor, target, out var reason))
         {
-            _popup.PopupEntity(reason, actor, actor, PopupType.SmallCaution);
-            _ui.CloseUi(target, IntimacyUiKey.Key, actor);
+            PopupTo(reason, actor, actor, PopupType.SmallCaution);
+            _ui.CloseUi(target, IntimacyUiKey.Key, args.Actor);
             return;
         }
 
@@ -281,7 +330,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
     private void OnPanelClosed(EntityUid target, IntimacyPanelComponent comp, BoundUIClosedEvent args)
     {
-        var actor = args.Actor;
+        var actor = Body(args.Actor);
         if (_openOn.TryGetValue(actor, out var list))
         {
             list.Remove(target);
@@ -309,7 +358,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
             foreach (var target in targets)
             {
                 if (!TerminatingOrDeleted(target))
-                    _ui.CloseUi(target, IntimacyUiKey.Key, ent.Owner);
+                    _ui.CloseUi(target, IntimacyUiKey.Key, Player(ent.Owner));
             }
         }
 
@@ -377,21 +426,21 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
             var partner = session.Other(uid);
             var started = new IntimacySessionStartedEvent(partner);
             RaiseLocalEvent(uid, ref started);
-            _popup.PopupEntity(Loc.GetString("intimacy-connected", ("partner", Identity.Entity(partner, EntityManager))),
+            PopupTo(Loc.GetString("intimacy-connected", ("partner", Identity.Entity(partner, EntityManager))),
                 uid, uid, PopupType.Medium);
         }
 
         foreach (var other in before)
         {
             var newcomer = SessionsOf(other).Any(s => s.Has(first)) ? second : first;
-            _popup.PopupEntity(Loc.GetString("intimacy-group-joined", ("user", Ident(newcomer))), other, other, PopupType.Medium);
+            PopupTo(Loc.GetString("intimacy-group-joined", ("user", Ident(newcomer))), other, other, PopupType.Medium);
         }
 
         RefreshGroupOf(first);
         NarrateMeeting(session);
 
         _adminLog.Add(LogType.Intimacy, LogImpact.Low,
-            $"{ToPrettyString(first):player} and {ToPrettyString(second):player} opened the intimacy panel on each other");
+            $"{ToPrettyString(Player(first)):player} and {ToPrettyString(Player(second)):player} opened the intimacy panel on each other");
     }
 
     private void AddSessionOf(EntityUid uid, Session session)
@@ -452,13 +501,13 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
             if (closedBy != null && uid != closedBy)
             {
-                _popup.PopupEntity(Loc.GetString("intimacy-ended-by-partner",
+                PopupTo(Loc.GetString("intimacy-ended-by-partner",
                     ("partner", Identity.Entity(closedBy.Value, EntityManager))), uid, uid, PopupType.Medium);
             }
             else if (closedBy == null && reason != null)
             {
                 // Never silently: say why it ended.
-                _popup.PopupEntity(Loc.GetString("intimacy-ended-reason",
+                PopupTo(Loc.GetString("intimacy-ended-reason",
                     ("partner", Identity.Entity(session.Other(uid), EntityManager)), ("reason", reason)), uid, uid, PopupType.Medium);
             }
         }
@@ -470,7 +519,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         }
 
         _adminLog.Add(LogType.Intimacy, LogImpact.Low,
-            $"Intimate session between {ToPrettyString(session.First):player} and {ToPrettyString(session.Second):player} ended");
+            $"Intimate session between {ToPrettyString(Player(session.First)):player} and {ToPrettyString(Player(session.Second)):player} ended");
     }
 
     /// <summary>
@@ -493,7 +542,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
     /// </summary>
     private void Invite(EntityUid actor, EntityUid target)
     {
-        if (!TryComp<ActorComponent>(target, out var targetActor) || !InvitesEnabled(target))
+        if (!TryComp<ActorComponent>(Player(target), out var targetActor) || !InvitesEnabled(target))
             return;
 
         var now = _timing.CurTime;
@@ -508,7 +557,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
         // Someone already sharing a moment gets told it'd make it a group, and that it shows up in their panel.
         var busy = SessionsOf(target).Count > 0;
-        _popup.PopupEntity(Loc.GetString(busy ? "intimacy-invite-popup-group" : "intimacy-invite-popup", ("user", who)),
+        PopupTo(Loc.GetString(busy ? "intimacy-invite-popup-group" : "intimacy-invite-popup", ("user", who)),
             target, target, PopupType.Medium);
 
         var message = Loc.GetString(busy ? "intimacy-invite-chat-group" : "intimacy-invite-chat", ("user", who));
@@ -519,7 +568,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
     private bool InvitesEnabled(EntityUid uid)
     {
-        return !TryComp<ActorComponent>(uid, out var actor)
+        return !TryComp<ActorComponent>(Player(uid), out var actor)
                || _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyInvites);
     }
 
@@ -529,13 +578,13 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
     /// </summary>
     private bool NarratesFar(EntityUid uid)
     {
-        return !TryComp<ActorComponent>(uid, out var actor)
+        return !TryComp<ActorComponent>(Player(uid), out var actor)
                || _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyNarrationFar);
     }
 
     private bool AutoReacts(EntityUid uid)
     {
-        return TryComp<ActorComponent>(uid, out var actor)
+        return TryComp<ActorComponent>(Player(uid), out var actor)
                && _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyAutoReact);
     }
 
@@ -553,19 +602,23 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
             return false;
         }
 
-        if (!TryComp<HumanoidProfileComponent>(uid, out var profile) || !IsOldEnough(profile))
+        // A station AI takes part through its character hologram: the body is the hologram, the player the AI. Only the
+        // hologram walking with the AI counts, not the copies a broadcast puts on other pads.
+        var player = Player(uid);
+        if (!TryComp<HumanoidProfileComponent>(uid, out var profile) || !IsOldEnough(profile)
+            || player != uid && Body(player) != uid)
         {
             reason = Loc.GetString("intimacy-not-eligible", ("target", who));
             return false;
         }
 
-        if (!HasComp<ActorComponent>(uid) || TryComp<SSDIndicatorComponent>(uid, out var ssd) && ssd.IsSSD)
+        if (!HasComp<ActorComponent>(player) || TryComp<SSDIndicatorComponent>(player, out var ssd) && ssd.IsSSD)
         {
             reason = Loc.GetString("intimacy-not-present", ("target", who));
             return false;
         }
 
-        if (!_mobStateSystem.IsAlive(uid) || HasComp<SleepingComponent>(uid))
+        if (!_mobStateSystem.IsAlive(player) || HasComp<SleepingComponent>(player))
         {
             reason = Loc.GetString("intimacy-not-awake", ("target", who));
             return false;
@@ -840,7 +893,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
                 continue;
 
             _lastSignature[(actor, target)] = signature;
-            _ui.ServerSendUiMessage(target, IntimacyUiKey.Key, new IntimacyStateMessage(state), actor);
+            _ui.ServerSendUiMessage(target, IntimacyUiKey.Key, new IntimacyStateMessage(state), Player(actor));
         }
     }
 
@@ -857,7 +910,7 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
             if (TerminatingOrDeleted(target))
                 continue;
 
-            _ui.ServerSendUiMessage(target, IntimacyUiKey.Key, new IntimacyLogMessage(text), uid);
+            _ui.ServerSendUiMessage(target, IntimacyUiKey.Key, new IntimacyLogMessage(text), Player(uid));
             return;
         }
     }

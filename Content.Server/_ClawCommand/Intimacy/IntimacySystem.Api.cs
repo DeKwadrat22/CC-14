@@ -137,12 +137,15 @@ public sealed partial class IntimacySystem
     /// </summary>
     public void StopIntimacy(EntityUid uid)
     {
+        // Claw Command - a station AI's sessions belong to its hologram.
+        uid = Body(uid);
+
         foreach (var session in SessionsOf(uid).ToArray())
         {
             var partner = session.Other(uid);
             EndSession(session, null);
             if (!TerminatingOrDeleted(uid))
-                _ui.CloseUi(uid, IntimacyUiKey.Key, partner);
+                _ui.CloseUi(uid, IntimacyUiKey.Key, Player(partner));
         }
 
         if (_openOn.TryGetValue(uid, out var targets))
@@ -150,9 +153,28 @@ public sealed partial class IntimacySystem
             foreach (var target in targets.ToArray())
             {
                 if (!TerminatingOrDeleted(target))
-                    _ui.CloseUi(target, IntimacyUiKey.Key, uid);
+                    _ui.CloseUi(target, IntimacyUiKey.Key, Player(uid));
             }
         }
+    }
+
+    /// <summary>
+    ///     Claw Command - whether <paramref name="uid"/> is using the panel at all: has it open on someone, has someone
+    ///     with it open on them, or shares a moment. A station AI's hologram counts this as being in use, so its holopad
+    ///     doesn't hang up on it.
+    /// </summary>
+    public bool IsInvolved(EntityUid uid)
+    {
+        if (_openOn.ContainsKey(uid) || SessionsOf(uid).Count > 0)
+            return true;
+
+        foreach (var targets in _openOn.Values)
+        {
+            if (targets.Contains(uid))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>

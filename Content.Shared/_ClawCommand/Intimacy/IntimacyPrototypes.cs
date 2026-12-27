@@ -313,6 +313,13 @@ public sealed partial class IntimacyRole
     /// </summary>
     [DataField]
     public List<ProtoId<IntimacyZonePrototype>> RequiresBare = new();
+
+    /// <summary>
+    ///     Whoever takes this side decides how deep a cock goes here, whoever leads: the one riding, on top, behind,
+    ///     pinning, lifting. A dominant partner still overrides it.
+    /// </summary>
+    [DataField]
+    public bool DecidesDepth;
 }
 
 /// <summary>
@@ -619,6 +626,13 @@ public sealed partial class IntimacyMoodPrototype : IPrototype
     [DataField(required: true)]
     public LocId Description;
 
+    /// <summary>
+    ///     The feeling behind touches made in this mood (tender, teasing, playful, hungry): the panel uses it, so the
+    ///     player sets a mood once instead of picking a feeling for every touch.
+    /// </summary>
+    [DataField]
+    public IntimacyIntent Intent = IntimacyIntent.Tender;
+
     [DataField]
     public int Order;
 
@@ -764,6 +778,19 @@ public sealed partial class IntimacyAnatomyLines
     /// </summary>
     [DataField]
     public List<IntimacyGenitalPart> Partner = new();
+
+    /// <summary>
+    ///     Whose cock goes inside the other in this version, if anyone's: then one of the two decides how deep
+    ///     (<see cref="IntimacyDepth"/>), and narration has lines per depth.
+    /// </summary>
+    [DataField]
+    public IntimacyActivitySide? Penetrator;
+
+    /// <summary>
+    ///     Where it goes: <c>Body</c> (pussy or ass) or <c>Mouth</c>.
+    /// </summary>
+    [DataField]
+    public IntimacyPenetration Into = IntimacyPenetration.Body;
 }
 
 /// <summary>

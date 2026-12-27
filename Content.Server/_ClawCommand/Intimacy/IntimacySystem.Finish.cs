@@ -63,7 +63,7 @@ public sealed partial class IntimacySystem
 
         if (ClimaxBlocked(session, actor) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -86,7 +86,7 @@ public sealed partial class IntimacySystem
 
         if (ClimaxBlocked(session, target) is { } theirs)
         {
-            _popup.PopupEntity(theirs, actor, actor, PopupType.SmallCaution);
+            PopupTo(theirs, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -98,7 +98,7 @@ public sealed partial class IntimacySystem
             Expires = _timing.CurTime + TimeSpan.FromSeconds(20),
         };
 
-        _popup.PopupEntity(Loc.GetString("intimacy-together-popup", ("user", Ident(actor))), target, target, PopupType.Medium);
+        PopupTo(Loc.GetString("intimacy-together-popup", ("user", Ident(actor))), target, target, PopupType.Medium);
         RefreshBoth(session);
     }
 
@@ -120,7 +120,7 @@ public sealed partial class IntimacySystem
         if (mine == null || other == null)
             return;
 
-        Narrate(session, proposer, PickLine(new[] { "intimacy-climax-together" }, ("user", Ident(proposer)), ("target", Ident(partner))));
+        Narrate(session, proposer, PickLine(new[] { "intimacy-climax-together" }, PairArgs(proposer, partner)));
         DoClimax(session, proposer, mine, together: true);
         DoClimax(session, partner, other, together: true);
     }
@@ -233,7 +233,7 @@ public sealed partial class IntimacySystem
         if (finish.Release == IntimacyRelease.None)
         {
             me.NextClimax = now + ClimaxClickGuard;
-            Narrate(session, actor, PickLine(FinishKeys(finish, session, null), FinishArgs(actor, target, finish, null)));
+            Narrate(session, actor, PickLine(FinishKeys(finish, session, actor, null), FinishArgs(actor, target, finish, null)));
             React(session, target, actor, IntimacyFeeling.Needy, 0.6f, null, _random.Prob(0.4f));
             _adminLog.Add(LogType.Intimacy, LogImpact.Low,
                 $"{ToPrettyString(actor):player} held back at the edge with {ToPrettyString(target):player}");
@@ -260,7 +260,13 @@ public sealed partial class IntimacySystem
         }
 
         // Where it goes.
-        if (!_reservoir.TryTake(actor, out var released))
+        if (_hologram.IsCharacterHologram(actor))
+        {
+            // Claw Command - a station AI's hologram comes like anyone, told the same way; it's only light, so nothing
+            // real is left behind.
+            Release(session, actor, target, finish, HologramRelease(actor), physical: false);
+        }
+        else if (!_reservoir.TryTake(actor, out var released))
         {
             // Drained: everything but the release.
             Narrate(session, actor, PickLine(new[] { $"intimacy-finish-{Key(finish.ID)}-dry", "intimacy-finish-dry" },
@@ -291,6 +297,9 @@ public sealed partial class IntimacySystem
     private string? ClimaxLine(Session session, EntityUid actor, EntityUid target, string? stance)
     {
         var keys = new List<string>(12);
+
+        // Coming while it's this deep, either side of it.
+        AddDepthClimaxKeys(keys, session, actor);
 
         if (session.Activity is { } climaxActivity && _random.Prob(0.85f))
         {
@@ -323,16 +332,16 @@ public sealed partial class IntimacySystem
             keys.Add($"intimacy-climax-{stance}");
 
         keys.Add("intimacy-climax");
-        return PickLine(keys, ("user", Ident(actor)), ("target", Ident(target)));
+        return PickLine(keys, PairArgs(actor, target));
     }
 
     /// <summary>
     ///     Puts what came out where the finish says, and narrates it, by how much there was.
     /// </summary>
-    private void Release(Session session, EntityUid actor, EntityUid target, IntimacyFinishPrototype finish, Solution released)
+    private void Release(Session session, EntityUid actor, EntityUid target, IntimacyFinishPrototype finish, Solution released, bool physical = true)
     {
         var amount = released.Volume.Float();
-        var fluid = _reservoir.FluidKey(actor);
+        var fluid = physical ? _reservoir.FluidKey(actor) : HologramFluidKey(actor);
         IntimacyZonePrototype? zone = finish.Zone is { } zoneId ? _proto.Index(zoneId) : null;
 
         // Landing on clothes says so: "all over her black jumpsuit".
@@ -341,12 +350,23 @@ public sealed partial class IntimacySystem
             clothing = outer;
 
         var args = FinishArgs(actor, target, finish, clothing);
-        Narrate(session, actor, PickLine(FinishKeys(finish, session, AmountKey(amount), clothing != null), args));
+        Narrate(session, actor, PickLine(FinishKeys(finish, session, actor, AmountKey(amount), clothing != null), args));
+
+        // Claw Command - nothing to put anywhere.
+        if (!physical)
+            return;
 
         switch (finish.Release)
         {
             case IntimacyRelease.Inside:
             {
+                // Claw Command - a hologram holds nothing: it goes straight through, onto the floor.
+                if (_hologram.IsCharacterHologram(target))
+                {
+                    _reservoir.Spill(target, released);
+                    break;
+                }
+
                 var overflow = _mess.Fill(target, released);
                 if (overflow.Volume > FixedPoint2.Zero)
                 {
@@ -359,6 +379,13 @@ public sealed partial class IntimacySystem
 
             case IntimacyRelease.Mouth:
             {
+                // Claw Command - a hologram holds nothing: it goes straight through, onto the floor.
+                if (_hologram.IsCharacterHologram(target))
+                {
+                    _reservoir.Spill(target, released);
+                    break;
+                }
+
                 // They swallow what they can; the rest spills over their lips, and a big load can make them sputter.
                 if (amount > SwallowLimit)
                 {
@@ -368,20 +395,17 @@ public sealed partial class IntimacySystem
 
                     if (amount >= GagAmount && _random.Prob(0.65f))
                     {
-                        Narrate(session, target, PickLine(new[] { $"intimacy-finish-gag-{fluid}", "intimacy-finish-gag" },
-                            ("user", Ident(target)), ("target", Ident(actor))));
+                        Narrate(session, target, PickLine(new[] { $"intimacy-finish-gag-{fluid}", "intimacy-finish-gag" }, PairArgs(target, actor)));
                         _chat.TryEmoteWithoutChat(target, "Cough", ignoreActionBlocker: true);
                     }
                     else
                     {
-                        Narrate(session, target, PickLine(new[] { $"intimacy-finish-overflow-mouth-{fluid}", "intimacy-finish-overflow-mouth" },
-                            ("user", Ident(target)), ("target", Ident(actor))));
+                        Narrate(session, target, PickLine(new[] { $"intimacy-finish-overflow-mouth-{fluid}", "intimacy-finish-overflow-mouth" }, PairArgs(target, actor)));
                     }
                 }
                 else
                 {
-                    Narrate(session, target, PickLine(new[] { $"intimacy-finish-swallow-{fluid}", "intimacy-finish-swallow" },
-                        ("user", Ident(target)), ("target", Ident(actor))));
+                    Narrate(session, target, PickLine(new[] { $"intimacy-finish-swallow-{fluid}", "intimacy-finish-swallow" }, PairArgs(target, actor)));
                 }
 
                 break;
@@ -407,6 +431,13 @@ public sealed partial class IntimacySystem
     /// </summary>
     private void OnBody(Session session, EntityUid actor, EntityUid on, Solution released, string part, string fluid, (string, object)[] args)
     {
+        // Claw Command - nothing sticks to a hologram: it all lands on the floor.
+        if (_hologram.IsCharacterHologram(on))
+        {
+            _reservoir.Spill(on, released);
+            return;
+        }
+
         var amount = released.Volume.Float();
         if (amount >= DrenchAmount)
         {
@@ -425,6 +456,21 @@ public sealed partial class IntimacySystem
         _mess.AddMess(on, part, fluid, released.Volume.Float());
     }
 
+    /// <summary>
+    ///     Claw Command - what a station AI's hologram "releases" for the narration: what its character's body would,
+    ///     in an ordinary amount. It's never put anywhere.
+    /// </summary>
+    private Solution HologramRelease(EntityUid hologram)
+    {
+        var reagent = GenitalsOf(hologram).ContainsKey(IntimacyGenitalPart.Penis) ? "Cum" : "NaturalLubricant";
+        return new Solution(reagent, FixedPoint2.New(_random.NextFloat(3f, 9f)));
+    }
+
+    private string HologramFluidKey(EntityUid hologram)
+    {
+        return GenitalsOf(hologram).ContainsKey(IntimacyGenitalPart.Penis) ? "cum" : "slick";
+    }
+
     private static string AmountKey(float amount)
     {
         return amount switch
@@ -439,14 +485,17 @@ public sealed partial class IntimacySystem
     /// <summary>
     ///     Most specific first: these bodies at this amount, these bodies, this amount, any.
     /// </summary>
-    private List<string> FinishKeys(IntimacyFinishPrototype finish, Session session, string? amount, bool clothed = false)
+    private List<string> FinishKeys(IntimacyFinishPrototype finish, Session session, EntityUid actor, string? amount, bool clothed = false)
     {
         var id = $"intimacy-finish-{Key(finish.ID)}";
         var anatomy = session.Activity is { } running ? AnatomyFor(session, running)?.Key : null;
-        var keys = new List<string>(8);
+        var keys = new List<string>(12);
 
         if (clothed)
             keys.Add($"{id}-clothed");
+
+        // Coming at the depth it's at: pumped deep at the hilt, locked in by a knot, just inside at the tip.
+        AddDepthFinishKeys(keys, id, finish, session, actor, amount);
 
         if (anatomy != null && amount != null)
             keys.Add($"{id}-{anatomy}-{amount}");
@@ -464,16 +513,6 @@ public sealed partial class IntimacySystem
     private (string, object)[] FinishArgs(EntityUid actor, EntityUid target, IntimacyFinishPrototype finish, string? clothing)
     {
         var part = finish.Zone is { } zoneId && _proto.TryIndex(zoneId, out var zone) ? NarrationName(zone, target) : string.Empty;
-        return new (string, object)[]
-        {
-            ("user", Ident(actor)),
-            ("target", Ident(target)),
-            ("part", part),
-            ("clothing", clothing ?? string.Empty),
-            ("ufeet", PartName(actor, FeetZone)),
-            ("tfeet", PartName(target, FeetZone)),
-            ("uhands", PartName(actor, HandsZone)),
-            ("thands", PartName(target, HandsZone)),
-        };
+        return PairArgs(actor, target, ("part", part), ("clothing", clothing ?? string.Empty));
     }
 }

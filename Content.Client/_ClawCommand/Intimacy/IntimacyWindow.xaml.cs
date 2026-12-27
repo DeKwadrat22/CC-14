@@ -17,10 +17,13 @@ using Robust.Shared.Utility;
 namespace Content.Client._ClawCommand.Intimacy;
 
 /// <summary>
-///     Claw Command - the intimacy panel. One window for everyone the player has it open on: their portraits along
-///     the top, the one picked shown large with everything to do with them, and a Group tab for what the whole
-///     group does together. Everything shown comes from the server's <see cref="IntimacyUiState"/> (one per
-///     partner); every button only asks the server, which checks it again.
+///     Claw Command - the intimacy panel. One window for everyone the player has it open on: their portraits along the
+///     top, the one picked shown large on the left (their body is how a part is picked: names appear near the mouse),
+///     and on the right a strip with your own stance and mood, what's happening now (pace, depth, climax: always shown
+///     while it runs), and two tabs: Touch and Together (Group joins them with three or more). Colour icons and section
+///     colours carry the meaning; positions and activities are tiles; descriptions live in tooltips. Everything shown
+///     comes from the server's <see cref="IntimacyUiState"/> (one per partner); every button only asks the server,
+///     which checks it again.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class IntimacyWindow : FancyWindow
@@ -30,14 +33,8 @@ public sealed partial class IntimacyWindow : FancyWindow
     [Dependency] private IEntityManager _entMan = default!;
 
     private static readonly Color LogColor = Color.FromHex("#FFC2DD");
-    private static readonly Color DimmedZone = Color.FromHex("#9A9AA8");
-    private static readonly Color Pink = Color.FromHex("#FFD1E3");
-    private static readonly Color Attention = Color.FromHex("#FFB86B");
-
-    /// <summary>
-    ///     Tints everything that makes you climax, so it can't be mistaken for pace or stop.
-    /// </summary>
-    private static readonly Color ClimaxTint = Color.FromHex("#FF8FBF");
+    private static readonly Color AcceptTint = Color.FromHex("#7BE39A");
+    private static readonly Color DeclineTint = Color.FromHex("#FF7B7B");
 
     /// <summary>
     ///     A message for the panel on one partner.
@@ -45,19 +42,31 @@ public sealed partial class IntimacyWindow : FancyWindow
     public event Action<EntityUid, BoundUserInterfaceMessage>? OnSend;
 
     /// <summary>
-    ///     A message about the whole group (any of the panels will do).
+    ///     A message about the whole group (sent through any partner's panel).
     /// </summary>
     public event Action<BoundUserInterfaceMessage>? OnSendGroup;
 
     /// <summary>
-    ///     Close the panel on one partner only.
+    ///     The x on a partner's portrait: stop being with just them.
     /// </summary>
     public event Action<EntityUid>? OnClosePartner;
 
     private readonly IntimacyBodyView _body;
-    private readonly Dictionary<IntimacyStance, Button> _stanceButtons = new();
-    private readonly Dictionary<string, Button> _moodButtons = new();
+    private readonly IntimacyMeter _firmnessMeter = new();
+    private readonly IntimacyMeter _paceMeter = new();
+    private readonly IntimacyMeter _depthMeter = new();
+    private readonly IntimacyMeter _groupPaceMeter = new();
+    private readonly List<ProtoId<IntimacyMoodPrototype>> _moods = new();
+    private readonly List<(Control Tab, IntimacyIconButton Button)> _tabButtons = new();
     private ProtoId<IntimacyMoodPrototype> _defaultMood;
+
+    private readonly IntimacyIconButton _stopButton;
+    private readonly IntimacyIconButton _climaxToggle;
+    private readonly IntimacyIconButton _leaveButton;
+    private readonly IntimacyIconButton _acceptButton;
+    private readonly IntimacyIconButton _declineButton;
+    private readonly IntimacyIconButton _groupStopButton;
+    private readonly IntimacyIconButton _leaveArrangementButton;
 
     private readonly List<EntityUid> _partners = new();
     private readonly Dictionary<EntityUid, IntimacyUiState> _states = new();
@@ -67,14 +76,27 @@ public sealed partial class IntimacyWindow : FancyWindow
     private IntimacyUiState? _state;
     private ProtoId<IntimacyZonePrototype>? _selectedZone;
     private IntimacyFirmness _firmness = IntimacyFirmness.Gentle;
-    private IntimacyIntent _intent = IntimacyIntent.Tender;
+
+    private List<IntimacyPace> _paces = new();
+    private List<IntimacyDepth> _depths = new();
+    private List<IntimacyPace> _groupPaces = new();
 
     /// <summary>
-    ///     Which of the possible castings each arrangement shows (cycled with its "other places" button).
+    ///     The position category shown in the tile grid; null for all of them.
+    /// </summary>
+    private string? _positionCategory;
+
+    /// <summary>
+    ///     A position clicked that has two sides: the side picker is open for it.
+    /// </summary>
+    private ProtoId<IntimacyPositionPrototype>? _sideChoice;
+
+    /// <summary>
+    ///     Which of several ways to arrange the group each arrangement shows ("other places" cycles it).
     /// </summary>
     private readonly Dictionary<string, int> _castingIndex = new();
 
-    // Sections are only rebuilt when what they show changed, so a click isn't lost to a rebuild.
+    // What each section was last built from: rebuilt only when it changes, so buttons don't flicker under the mouse.
     private string _zoneSignature = string.Empty;
     private string _positionSignature = string.Empty;
     private string _activitySignature = string.Empty;
@@ -91,100 +113,134 @@ public sealed partial class IntimacyWindow : FancyWindow
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            MinSize = new Vector2(300, 360),
+            MinSize = new Vector2(300, 330),
         };
         BodyHolder.AddChild(_body);
         _body.OnZoneClicked += SelectZone;
         _body.OnZoneHovered += _ => UpdateHoverLabel();
 
-        TabContainer.SetTabTitle(TouchTab, Loc.GetString("intimacy-ui-tab-touch"));
-        TabContainer.SetTabTitle(PositionsTab, Loc.GetString("intimacy-ui-tab-positions"));
-        TabContainer.SetTabTitle(TogetherTab, Loc.GetString("intimacy-ui-tab-together"));
-        TabContainer.SetTabTitle(GroupTab, Loc.GetString("intimacy-ui-tab-group"));
-        TabContainer.SetTabTitle(YouTab, Loc.GetString("intimacy-ui-tab-you"));
-        TabContainer.SetTabVisible(GroupTab, false);
+        // Our own tab buttons, so they can carry an icon and their section's colour.
+        Tabs.TabsVisible = false;
+        AddTab(TouchTab, "intimacy-ui-tab-touch", IntimacyStyle.Touch);
+        AddTab(TogetherTab, "intimacy-ui-tab-together", IntimacyStyle.Together);
+        AddTab(GroupTab, "intimacy-ui-tab-group", IntimacyStyle.Group);
+        SetTabShown(GroupTab, false);
+        SelectTab(TouchTab);
 
-        PartnersLabel.Text = Loc.GetString("intimacy-ui-partners");
-        FirmnessLabel.Text = Loc.GetString("intimacy-ui-firmness");
-        IntentLabel.Text = Loc.GetString("intimacy-ui-intent");
-        AllZonesLabel.Text = Loc.GetString("intimacy-ui-all-zones");
-        StanceLabel.Text = Loc.GetString("intimacy-ui-stance");
-        MoodLabel.Text = Loc.GetString("intimacy-ui-mood");
-        VoiceLabel.Text = Loc.GetString("intimacy-ui-voice");
-        ConsentHint.Text = Loc.GetString("intimacy-ui-consent-hint");
-        TurnButton.Text = Loc.GetString("intimacy-ui-turn");
-        LeaveButton.Text = Loc.GetString("intimacy-ui-leave-position");
-        AcceptButton.Text = Loc.GetString("intimacy-ui-accept");
-        StopButton.Text = Loc.GetString("intimacy-ui-stop");
-        FinishLabel.Text = Loc.GetString("intimacy-ui-finish");
-        FinishHint.Text = Loc.GetString("intimacy-ui-finish-hint");
-        ClimaxToggle.Text = Loc.GetString("intimacy-ui-climax-open");
-        ClimaxToggle.ModulateSelfOverride = ClimaxTint;
-        ClimaxToggle.OnToggled += args =>
+        StyleLabels();
+
+        // Buttons that live for the whole window.
+        _stopButton = IntimacyStyle.Button("⏹", Loc.GetString("intimacy-ui-stop"), null, null, expand: false, iconSize: 16, fontSize: 11);
+        _stopButton.OnPressed += _ => SendToSelected(new IntimacyStopActivityMessage());
+        StopHolder.AddChild(_stopButton);
+
+        _climaxToggle = IntimacyStyle.Button("💦", Loc.GetString("intimacy-ui-climax-open"), null, IntimacyStyle.Climax, iconSize: 20, fontSize: 13);
+        _climaxToggle.ToggleMode = true;
+        _climaxToggle.TextLabel.FontOverride = IntimacyStyle.Font(13, bold: true);
+        _climaxToggle.OnToggled += args =>
         {
             ClimaxPanel.Visible = args.Pressed;
-            ClimaxToggle.Text = Loc.GetString(args.Pressed ? "intimacy-ui-climax-close" : "intimacy-ui-climax-open");
+            _climaxToggle.TextLabel.Text = Loc.GetString(args.Pressed ? "intimacy-ui-climax-close" : "intimacy-ui-climax-open");
         };
+        ClimaxHolder.AddChild(_climaxToggle);
         TogetherBox.Text = Loc.GetString("intimacy-ui-together");
         TogetherBox.ToolTip = Loc.GetString("intimacy-ui-together-tooltip");
-        GroupMembersLabel.Text = Loc.GetString("intimacy-ui-group-members");
-        GroupActivitiesLabel.Text = Loc.GetString("intimacy-ui-group-activities");
-        ArrangementsLabel.Text = Loc.GetString("intimacy-ui-arrangements");
-        LeaveArrangementButton.Text = Loc.GetString("intimacy-ui-leave-arrangement");
-        GroupStopButton.Text = Loc.GetString("intimacy-ui-stop");
-        GroupClimaxHint.Text = Loc.GetString("intimacy-ui-group-climax-hint");
 
+        _leaveButton = IntimacyStyle.Button("↩", Loc.GetString("intimacy-ui-leave-position"), null, IntimacyStyle.Positions, expand: false, iconSize: 16, fontSize: 11);
+        _leaveButton.OnPressed += _ => SendToSelected(new IntimacyLeavePositionMessage());
+        LeaveHolder.AddChild(_leaveButton);
+
+        _acceptButton = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-accept"), null, AcceptTint, expand: false, fontSize: 12);
+        _acceptButton.Strength = 0.55f;
+        _acceptButton.TextLabel.Align = Label.AlignMode.Center;
+        _acceptButton.MinWidth = 110;
+        _acceptButton.OnPressed += _ => Respond(true);
+        _declineButton = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-decline"), null, DeclineTint, expand: false, fontSize: 12);
+        _declineButton.Strength = 0.45f;
+        _declineButton.TextLabel.Align = Label.AlignMode.Center;
+        _declineButton.MinWidth = 110;
+        _declineButton.OnPressed += _ => Respond(false);
+        ProposalButtons.AddChild(_acceptButton);
+        ProposalButtons.AddChild(_declineButton);
+
+        _groupStopButton = IntimacyStyle.Button("⏹", Loc.GetString("intimacy-ui-stop"), null, null, expand: false, iconSize: 16, fontSize: 11);
+        _groupStopButton.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupStopMessage());
+        GroupStopHolder.AddChild(_groupStopButton);
+
+        _leaveArrangementButton = IntimacyStyle.Button("↩", Loc.GetString("intimacy-ui-leave-arrangement"), null, IntimacyStyle.Group, expand: false, iconSize: 16, fontSize: 11);
+        _leaveArrangementButton.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupLeaveMessage());
+        LeaveArrangementHolder.AddChild(_leaveArrangementButton);
+
+        // Turning them around is a small icon button (its name on hover), so the position line keeps its room.
+        TurnButton.Label.Visible = false;
+        TurnButton.AddChild(IntimacyStyle.IconControl("🔄", 18));
+        TurnButton.ToolTip = Loc.GetString("intimacy-ui-turn");
         TurnButton.OnPressed += _ => SendToSelected(new IntimacyTurnPartnerMessage());
-        LeaveButton.OnPressed += _ => SendToSelected(new IntimacyLeavePositionMessage());
-        AcceptButton.OnPressed += _ => Respond(true);
-        DeclineButton.OnPressed += _ => Respond(false);
-        StopButton.OnPressed += _ => SendToSelected(new IntimacyStopActivityMessage());
-        LeaveArrangementButton.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupLeaveMessage());
-        GroupStopButton.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupStopMessage());
 
-        BuildChoice(FirmnessButtons, Enum.GetValues<IntimacyFirmness>(), _firmness, "intimacy-firmness", v => _firmness = v);
-        BuildChoice(IntentButtons, Enum.GetValues<IntimacyIntent>(), _intent, "intimacy-intent", v => _intent = v);
+        SettingsButton.Label.Visible = false;
+        SettingsButton.AddChild(IntimacyStyle.IconControl("⚙", 18));
+        SettingsButton.ToolTip = Loc.GetString("intimacy-ui-settings-tooltip");
+        SettingsButton.OnToggled += args => SettingsPanel.Visible = args.Pressed;
 
-        var stanceGroup = new ButtonGroup(isNoneSetAllowed: false);
-        foreach (var stance in Enum.GetValues<IntimacyStance>())
+        // Meters: one click picks, the fill shows where it is.
+        FirmnessHolder.AddChild(_firmnessMeter);
+        _firmnessMeter.OnPicked += index =>
         {
-            var button = new Button
-            {
-                Text = Loc.GetString($"intimacy-stance-name-{stance.ToString().ToLowerInvariant()}"),
-                ToolTip = Loc.GetString($"intimacy-stance-desc-{stance.ToString().ToLowerInvariant()}"),
-                ToggleMode = true,
-                Group = stanceGroup,
-                HorizontalExpand = true,
-            };
-            var chosen = stance;
-            button.OnPressed += _ => SendToSelected(new IntimacySetStatusMessage(chosen, _state?.MyMood ?? _defaultMood));
-            _stanceButtons[stance] = button;
-            StanceGrid.AddChild(button);
-        }
+            _firmness = (IntimacyFirmness) index;
+            UpdateFirmness();
+        };
+        UpdateFirmness();
+
+        PaceHolder.AddChild(_paceMeter);
+        _paceMeter.OnPicked += index =>
+        {
+            if (index < _paces.Count)
+                SendToSelected(new IntimacySetPaceMessage(_paces[index]));
+        };
+
+        DepthHolder.AddChild(_depthMeter);
+        _depthMeter.OnPicked += index =>
+        {
+            if (index < _depths.Count)
+                SendToSelected(new IntimacySetDepthMessage(_depths[index]));
+        };
+
+        GroupPaceHolder.AddChild(_groupPaceMeter);
+        _groupPaceMeter.OnPicked += index =>
+        {
+            if (index < _groupPaces.Count)
+                OnSendGroup?.Invoke(new IntimacyGroupPaceMessage(_groupPaces[index]));
+        };
+
+        // You: stance and mood as two small dropdowns; what they do on hover.
+        StanceOption.Prefix = Loc.GetString("intimacy-ui-stance-prefix");
+        foreach (var stance in Enum.GetValues<IntimacyStance>())
+            StanceOption.AddItem(Loc.GetString($"intimacy-stance-name-{stance.ToString().ToLowerInvariant()}"), (int) stance);
+
+        StanceOption.OnItemSelected += args =>
+        {
+            StanceOption.SelectId(args.Id);
+            SendToSelected(new IntimacySetStatusMessage((IntimacyStance) args.Id, _state?.MyMood ?? _defaultMood));
+        };
 
         // Moods are prototypes (Resources/Prototypes/_ClawCommand/Intimacy/moods.yml): new ones show up here by themselves.
-        var moodGroup = new ButtonGroup(isNoneSetAllowed: false);
+        MoodOption.Prefix = Loc.GetString("intimacy-ui-mood-prefix");
         foreach (var mood in _proto.EnumeratePrototypes<IntimacyMoodPrototype>().OrderBy(m => m.Order).ThenBy(m => m.ID))
         {
-            var button = new Button
-            {
-                Text = Loc.GetString(mood.Name),
-                ToolTip = Loc.GetString(mood.Description),
-                ToggleMode = true,
-                Group = moodGroup,
-                HorizontalExpand = true,
-                Pressed = mood.Default,
-            };
-            ProtoId<IntimacyMoodPrototype> chosen = mood.ID;
+            MoodOption.AddItem(Loc.GetString(mood.Name), _moods.Count);
+            _moods.Add(mood.ID);
             if (mood.Default)
-                _defaultMood = chosen;
-
-            button.OnPressed += _ => SendToSelected(new IntimacySetStatusMessage(_state?.MyStance ?? IntimacyStance.None, chosen));
-            _moodButtons[mood.ID] = button;
-            MoodGrid.AddChild(button);
+                _defaultMood = mood.ID;
         }
 
-        _stanceButtons[IntimacyStance.None].Pressed = true;
+        MoodOption.OnItemSelected += args =>
+        {
+            MoodOption.SelectId(args.Id);
+            if (args.Id < _moods.Count)
+                SendToSelected(new IntimacySetStatusMessage(_state?.MyStance ?? IntimacyStance.None, _moods[args.Id]));
+        };
+
+        UpdateYouStrip(IntimacyStance.None, _defaultMood);
 
         AutoReactBox.Text = Loc.GetString("intimacy-ui-auto-react");
         AutoReactBox.Pressed = _cfg.GetCVar(ClawCCVars.IntimacyAutoReact);
@@ -203,9 +259,8 @@ public sealed partial class IntimacyWindow : FancyWindow
         };
 
         NarrationFarBox.Text = Loc.GetString("intimacy-ui-narration-far");
-        NarrationFarBox.ToolTip = Loc.GetString("intimacy-ui-narration-far-tooltip");
+        NarrationFarBox.ToolTip = string.Concat(Loc.GetString("intimacy-ui-narration-far-tooltip"), "\n", Loc.GetString("intimacy-ui-narration-far-hint"));
         NarrationFarBox.Pressed = _cfg.GetCVar(ClawCCVars.IntimacyNarrationFar);
-        NarrationFarHint.Text = Loc.GetString("intimacy-ui-narration-far-hint");
         NarrationFarBox.OnToggled += args =>
         {
             _cfg.SetCVar(ClawCCVars.IntimacyNarrationFar, args.Pressed);
@@ -216,30 +271,92 @@ public sealed partial class IntimacyWindow : FancyWindow
         ProposalPanel.Visible = false;
         RunningPanel.Visible = false;
         TurnButton.Visible = false;
-        LeaveButton.Visible = false;
+        _leaveButton.Visible = false;
+        OffViewRow.Visible = false;
         UpdateHoverLabel();
         RebuildZoneSection(force: true);
     }
 
-    private static void BuildChoice<T>(BoxContainer box, T[] values, T initial, string locPrefix, Action<T> onPick) where T : struct, Enum
+    /// <summary>
+    ///     Fonts that draw symbols, colours by what a label is about, and the section titles.
+    /// </summary>
+    private void StyleLabels()
     {
-        var group = new ButtonGroup(isNoneSetAllowed: false);
-        foreach (var value in values)
+        static void Style(Label label, Color color, int size = 11, bool bold = false)
         {
-            var key = value.ToString().ToLowerInvariant();
-            var button = new Button
-            {
-                Text = Loc.GetString($"{locPrefix}-name-{key}"),
-                ToolTip = Loc.GetString($"{locPrefix}-desc-{key}"),
-                ToggleMode = true,
-                Group = group,
-                Pressed = EqualityComparer<T>.Default.Equals(value, initial),
-            };
-            var chosen = value;
-            button.OnPressed += _ => onPick(chosen);
-            box.AddChild(button);
+            label.FontOverride = IntimacyStyle.Font(size, bold);
+            label.FontColorOverride = color;
+        }
+
+        Style(PartnerLabel, IntimacyStyle.Text, 16, bold: true);
+        Style(PartnerSizeLabel, IntimacyStyle.SubText, 10);
+        Style(HoverLabel, IntimacyStyle.SubText, 11);
+        Style(OffViewLabel, IntimacyStyle.SubText, 10);
+        Style(FirmnessLabel, IntimacyStyle.SubText);
+        Style(ZoneCoverLabel, IntimacyStyle.SubText, 10);
+        Style(TouchHint, IntimacyStyle.SubText, 10);
+        Style(PaceLabel, IntimacyStyle.SubText);
+        Style(DepthLabel, IntimacyStyle.SubText);
+        Style(DepthHint, IntimacyStyle.SubText, 10);
+        Style(FinishHint, IntimacyStyle.SubText, 10);
+        Style(NoActivitiesLabel, IntimacyStyle.SubText, 10);
+        Style(GroupClimaxHint, IntimacyStyle.SubText, 10);
+
+        FirmnessLabel.Text = Loc.GetString("intimacy-ui-firmness");
+        PaceLabel.Text = Loc.GetString("intimacy-ui-pace");
+        DepthLabel.Text = Loc.GetString("intimacy-ui-depth");
+        OffViewLabel.Text = Loc.GetString("intimacy-ui-off-view");
+        FinishHint.Text = Loc.GetString("intimacy-ui-finish-hint");
+        GroupClimaxHint.Text = Loc.GetString("intimacy-ui-group-climax-hint");
+        // The rules in full on hover: the panel stays short.
+        Style(ConsentHint, IntimacyStyle.SubText, 10);
+        ConsentHint.Text = Loc.GetString("intimacy-ui-consent-short");
+        ConsentHint.ToolTip = Loc.GetString("intimacy-ui-consent-hint");
+
+        Style(YouLabel, IntimacyStyle.Me, 12, bold: true);
+        YouLabel.Text = Loc.GetString("intimacy-ui-you-title");
+        ActivitiesTitle.AddChild(IntimacyStyle.Header(Loc.GetString("intimacy-ui-section-activities"), IntimacyStyle.Together));
+        PositionsTitle.AddChild(IntimacyStyle.Header(Loc.GetString("intimacy-ui-section-positions"), IntimacyStyle.Positions));
+        GroupMembersTitle.AddChild(IntimacyStyle.Header(Loc.GetString("intimacy-ui-group-members"), IntimacyStyle.Group));
+        GroupActivitiesTitle.AddChild(IntimacyStyle.Header(Loc.GetString("intimacy-ui-group-activities"), IntimacyStyle.Group));
+    }
+
+    #region Tabs
+
+    private void AddTab(Control tab, string locId, Color color)
+    {
+        var button = IntimacyStyle.Button(null, Loc.GetString(locId), null, color, fontSize: 13);
+        button.TextLabel.FontOverride = IntimacyStyle.Font(13, bold: true);
+        button.TextLabel.Align = Label.AlignMode.Center;
+        button.MinHeight = 30;
+        button.OnPressed += _ => SelectTab(tab);
+        _tabButtons.Add((tab, button));
+        TabBar.AddChild(button);
+    }
+
+    private void SelectTab(Control tab)
+    {
+        Tabs.CurrentTab = tab.GetPositionInParent();
+        foreach (var (other, button) in _tabButtons)
+        {
+            button.Selected = other == tab;
         }
     }
+
+    private void SetTabShown(Control tab, bool shown)
+    {
+        TabContainer.SetTabVisible(tab, shown);
+        foreach (var (other, button) in _tabButtons)
+        {
+            if (other == tab)
+                button.Visible = shown;
+        }
+
+        if (!shown && Tabs.CurrentTab == tab.GetPositionInParent())
+            SelectTab(TouchTab);
+    }
+
+    #endregion
 
     #region Partners
 
@@ -272,6 +389,7 @@ public sealed partial class IntimacyWindow : FancyWindow
     {
         _selectedPartner = partner;
         _selectedZone = null;
+        _sideChoice = null;
         _body.SetEntity(partner);
         _state = _states.GetValueOrDefault(partner);
         _zoneSignature = _positionSignature = _activitySignature = _voiceSignature = string.Empty;
@@ -332,8 +450,9 @@ public sealed partial class IntimacyWindow : FancyWindow
                 StyleClasses = { "OpenRight" },
                 ToolTip = state == null ? null : Loc.GetString(state.Connected ? "intimacy-ui-chip-connected" : "intimacy-ui-chip-waiting"),
             };
+            button.Label.Visible = false;
 
-            var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 5 };
             var portrait = new SpriteView
             {
                 SetSize = new Vector2(32, 32),
@@ -344,19 +463,14 @@ public sealed partial class IntimacyWindow : FancyWindow
             content.AddChild(portrait);
 
             var name = state?.PartnerName ?? _entMan.GetComponentOrNull<MetaDataComponent>(partner)?.EntityName ?? "?";
-            var label = new Label { Text = name, VerticalAlignment = VAlignment.Center };
-            if (AsksMe(state))
-            {
-                label.Text = Loc.GetString("intimacy-ui-chip-asks", ("name", name));
-                label.FontColorOverride = Attention;
-            }
-            else if (state is { Connected: false })
-            {
-                label.FontColorOverride = DimmedZone;
-            }
-
+            var asks = AsksMe(state);
+            content.AddChild(IntimacyStyle.IconControl(asks ? "❓" : state is { Connected: true } ? "💞" : "⏳", 16));
+            var label = IntimacyStyle.Label(asks ? Loc.GetString("intimacy-ui-chip-asks", ("name", name)) : name,
+                asks ? IntimacyStyle.Ask : state is { Connected: false } ? IntimacyStyle.Dim : IntimacyStyle.Text);
+            label.VerticalAlignment = VAlignment.Center;
             content.AddChild(label);
             button.AddChild(content);
+
             var chosen = partner;
             button.OnPressed += _ => SelectPartner(chosen);
             chip.AddChild(button);
@@ -387,11 +501,8 @@ public sealed partial class IntimacyWindow : FancyWindow
 
     private Button LinkButton(IntimacyGroupMember member, string text, string tooltip)
     {
-        var button = new Button
-        {
-            Text = Loc.GetString(text, ("name", member.Name)),
-            ToolTip = Loc.GetString(tooltip, ("name", member.Name)),
-        };
+        var button = IntimacyStyle.Button(null, Loc.GetString(text, ("name", member.Name)),
+            Loc.GetString(tooltip, ("name", member.Name)), IntimacyStyle.Group, expand: false, fontSize: 11);
         var target = member.Entity;
         button.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyLinkMessage(target));
         return button;
@@ -447,13 +558,14 @@ public sealed partial class IntimacyWindow : FancyWindow
             ? Loc.GetString("intimacy-ui-title-group", ("name", state.PartnerName), ("count", _partners.Count))
             : Loc.GetString("intimacy-ui-title", ("name", state.PartnerName));
         PartnerLabel.Text = state.PartnerName;
-        PartnerStatusLabel.Text = StatusText(state.PartnerStance, state.PartnerMood);
+        RebuildPartnerStatus(state.PartnerStance, state.PartnerMood);
         PartnerSizeLabel.Visible = state.PartnerSize != null;
         PartnerSizeLabel.Text = state.PartnerSize ?? string.Empty;
         PartnerSizeLabel.ToolTip = state.PartnerSize;
 
         WaitingPanel.Visible = !state.Connected;
-        WaitingLabel.Text = state.Waiting ?? string.Empty;
+        WaitingBox.RemoveAllChildren();
+        WaitingBox.AddChild(IntimacyStyle.IconLabel("⏳", state.Waiting ?? string.Empty, IntimacyStyle.Ask, 12, clip: true));
 
         UpdateProposal();
 
@@ -462,12 +574,11 @@ public sealed partial class IntimacyWindow : FancyWindow
 
         _body.Update(state.View, state.Connected, state.Zones, _selectedZone);
 
-        PositionLabel.Text = PositionText(state);
+        PositionBox.RemoveAllChildren();
+        PositionBox.AddChild(IntimacyStyle.IconLabel(null, PositionText(state), IntimacyStyle.Positions, 11, clip: true));
         TurnButton.Visible = state.Connected && state.CanTurnPartner;
 
-        _stanceButtons[state.MyStance].Pressed = true;
-        if (state.MyMood is { } myMood && _moodButtons.TryGetValue(myMood.Id, out var moodButton))
-            moodButton.Pressed = true;
+        UpdateYouStrip(state.MyStance, state.MyMood);
 
         RebuildZoneSection();
         RebuildPositions();
@@ -475,6 +586,40 @@ public sealed partial class IntimacyWindow : FancyWindow
         RebuildVoices();
         RebuildGroup();
         UpdateHoverLabel();
+    }
+
+    /// <summary>
+    ///     The partner's stance and mood, as icons with their names.
+    /// </summary>
+    private void RebuildPartnerStatus(IntimacyStance stance, ProtoId<IntimacyMoodPrototype>? mood)
+    {
+        PartnerStatusBox.RemoveAllChildren();
+        var parts = new List<string>(2);
+        if (stance != IntimacyStance.None)
+            parts.Add(Loc.GetString($"intimacy-stance-name-{stance.ToString().ToLowerInvariant()}"));
+
+        if (mood is { } moodId && _proto.TryIndex(moodId, out var moodProto) && !moodProto.Default)
+            parts.Add(Loc.GetString(moodProto.Name));
+
+        PartnerStatusBox.AddChild(parts.Count == 0
+            ? IntimacyStyle.Label(Loc.GetString("intimacy-ui-status-none"), IntimacyStyle.SubText, 11)
+            : IntimacyStyle.Label(string.Join("  ·  ", parts), IntimacyStyle.Touch, 12, bold: true));
+    }
+
+    /// <summary>
+    ///     Your stance and mood, shown in their dropdowns.
+    /// </summary>
+    private void UpdateYouStrip(IntimacyStance stance, ProtoId<IntimacyMoodPrototype>? mood)
+    {
+        StanceOption.SelectId((int) stance);
+        StanceOption.ToolTip = Loc.GetString($"intimacy-stance-desc-{stance.ToString().ToLowerInvariant()}");
+
+        var current = mood ?? _defaultMood;
+        var index = _moods.IndexOf(current);
+        if (index >= 0)
+            MoodOption.SelectId(index);
+
+        MoodOption.ToolTip = _proto.TryIndex(current, out var moodProto) ? Loc.GetString(moodProto.Description) : null;
     }
 
     /// <summary>
@@ -486,9 +631,8 @@ public sealed partial class IntimacyWindow : FancyWindow
         {
             ProposalPanel.Visible = true;
             ProposalLabel.SetMessage(FormattedMessage.FromUnformatted(groupProposal.Text));
-            AcceptButton.Visible = groupProposal.NeedsMyAnswer;
-            DeclineButton.Visible = true;
-            DeclineButton.Text = Loc.GetString(groupProposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
+            _acceptButton.Visible = groupProposal.NeedsMyAnswer;
+            _declineButton.TextLabel.Text = Loc.GetString(groupProposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
             return;
         }
 
@@ -498,9 +642,8 @@ public sealed partial class IntimacyWindow : FancyWindow
             return;
 
         ProposalLabel.SetMessage(FormattedMessage.FromUnformatted(proposal.Text));
-        AcceptButton.Visible = !proposal.FromMe;
-        DeclineButton.Visible = true;
-        DeclineButton.Text = Loc.GetString(proposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
+        _acceptButton.Visible = !proposal.FromMe;
+        _declineButton.TextLabel.Text = Loc.GetString(proposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
     }
 
     private void Respond(bool accept)
@@ -512,18 +655,6 @@ public sealed partial class IntimacyWindow : FancyWindow
         }
 
         SendToSelected(new IntimacyRespondMessage(accept));
-    }
-
-    private string StatusText(IntimacyStance stance, ProtoId<IntimacyMoodPrototype>? mood)
-    {
-        var parts = new List<string>(2);
-        if (stance != IntimacyStance.None)
-            parts.Add(Loc.GetString($"intimacy-stance-name-{stance.ToString().ToLowerInvariant()}"));
-
-        if (mood is { } moodId && _proto.TryIndex(moodId, out var moodProto) && !moodProto.Default)
-            parts.Add(Loc.GetString(moodProto.Name));
-
-        return parts.Count == 0 ? Loc.GetString("intimacy-ui-status-none") : string.Join(" · ", parts);
     }
 
     private string PositionText(IntimacyUiState state)
@@ -538,13 +669,37 @@ public sealed partial class IntimacyWindow : FancyWindow
                 ("role", Loc.GetString(position.GetRole(state.MyRole).Name)));
     }
 
+    #region Touch
+
     private void SelectZone(ProtoId<IntimacyZonePrototype> zone)
     {
         _selectedZone = zone;
         _body.SetSelected(zone);
-        Tabs.CurrentTab = 0;
+        SelectTab(TouchTab);
         RebuildZoneSection(force: true);
         UpdateHoverLabel();
+    }
+
+    private void UpdateFirmness()
+    {
+        var segments = Enum.GetValues<IntimacyFirmness>()
+            .Select(f =>
+            {
+                var key = f.ToString().ToLowerInvariant();
+                return (string.Empty, Loc.GetString($"intimacy-firmness-name-{key}"),
+                    Loc.GetString($"intimacy-firmness-desc-{key}"));
+            })
+            .ToList();
+        _firmnessMeter.Set(segments, (int) _firmness);
+    }
+
+    /// <summary>
+    ///     The feeling behind a touch follows your mood: playful when playful, hungry in heat, tender otherwise.
+    /// </summary>
+    private IntimacyIntent CurrentIntent()
+    {
+        var mood = _state?.MyMood ?? _defaultMood;
+        return _proto.TryIndex(mood, out var proto) ? proto.Intent : IntimacyIntent.Tender;
     }
 
     private void UpdateHoverLabel()
@@ -564,14 +719,20 @@ public sealed partial class IntimacyWindow : FancyWindow
         }
 
         var name = Capitalize(zone.Name);
+        string text;
         if (!_state.Connected)
-            HoverLabel.Text = name;
+            text = name;
         else if (!zone.Reachable)
-            HoverLabel.Text = Loc.GetString("intimacy-ui-hover-unreachable", ("part", name));
+            text = Loc.GetString("intimacy-ui-hover-unreachable", ("part", name));
         else if (zone.Covered != null)
-            HoverLabel.Text = Loc.GetString("intimacy-ui-hover-covered", ("part", name), ("clothing", zone.Covered));
+            text = Loc.GetString("intimacy-ui-hover-covered", ("part", name), ("clothing", zone.Covered));
         else
-            HoverLabel.Text = name;
+            text = name;
+
+        if (_body.Hovered != null && _body.OverlapCount > 1)
+            text = Loc.GetString("intimacy-ui-hover-overlap", ("text", text), ("count", _body.OverlapCount));
+
+        HoverLabel.Text = text;
     }
 
     private void RebuildZoneSection(bool force = false)
@@ -583,7 +744,7 @@ public sealed partial class IntimacyWindow : FancyWindow
         {
             foreach (var zone in state.Zones)
             {
-                sb.Append(zone.Zone.Id).Append(zone.Name).Append(zone.Reachable).Append(zone.Covered).Append('[');
+                sb.Append(zone.Zone.Id).Append(zone.Name).Append(zone.Reachable).Append(zone.Visible).Append(zone.Covered).Append('[');
                 foreach (var action in zone.Actions)
                     sb.Append(action.Action.Id).Append('=').Append(action.Blocked).Append(';');
                 sb.Append(']');
@@ -596,177 +757,249 @@ public sealed partial class IntimacyWindow : FancyWindow
 
         _zoneSignature = signature;
         ActionGrid.RemoveAllChildren();
-        ZoneGrid.RemoveAllChildren();
+        ZoneHeader.RemoveAllChildren();
+        RebuildOffView();
 
         var selected = state?.Zones.FirstOrDefault(z => z.Zone == _selectedZone);
         if (selected == null)
         {
-            ZoneLabel.Text = Loc.GetString("intimacy-ui-pick-zone");
+            ZoneHeader.AddChild(IntimacyStyle.Label(Loc.GetString("intimacy-ui-pick-zone"), IntimacyStyle.Touch, 14, bold: true));
             ZoneCoverLabel.Visible = false;
-        }
-        else
-        {
-            ZoneLabel.Text = Capitalize(selected.Name);
-            ZoneCoverLabel.Visible = selected.Covered != null;
-            ZoneCoverLabel.Text = Loc.GetString("intimacy-ui-covered", ("clothing", selected.Covered ?? string.Empty));
-
-            if (state is { Connected: false })
-            {
-                ActionGrid.AddChild(new Label { Text = Loc.GetString("intimacy-ui-waiting-short"), StyleClasses = { "LabelSubText" } });
-            }
-
-            foreach (var option in selected.Actions)
-            {
-                if (!_proto.TryIndex(option.Action, out var action))
-                    continue;
-
-                var zoneId = selected.Zone;
-                var actionId = option.Action;
-                var button = new Button
-                {
-                    Text = Loc.GetString(action.Name),
-                    Disabled = option.Blocked != null,
-                    ToolTip = option.Blocked ?? Loc.GetString($"intimacy-means-{action.Means.ToString().ToLowerInvariant()}"),
-                    HorizontalExpand = true,
-                };
-                button.OnPressed += _ => SendToSelected(new IntimacyActMessage(zoneId, actionId, _firmness, _intent));
-                ActionGrid.AddChild(button);
-            }
-        }
-
-        if (state == null)
+            TouchHint.Visible = true;
+            TouchHint.Text = Loc.GetString("intimacy-ui-touch-hint", ("name", state?.PartnerName ?? string.Empty));
             return;
+        }
 
-        foreach (var zone in state.Zones)
+        TouchHint.Visible = false;
+        ZoneHeader.AddChild(IntimacyStyle.Label(Capitalize(selected.Name), IntimacyStyle.Touch, 15, bold: true));
+        ZoneCoverLabel.Visible = selected.Covered != null;
+        ZoneCoverLabel.Text = Loc.GetString("intimacy-ui-covered", ("clothing", selected.Covered ?? string.Empty));
+
+        if (state is { Connected: false })
+            ActionGrid.AddChild(IntimacyStyle.Label(Loc.GetString("intimacy-ui-waiting-short"), IntimacyStyle.SubText, 10));
+
+        foreach (var option in selected.Actions)
         {
-            var id = zone.Zone;
-            var button = new Button
-            {
-                Text = Capitalize(zone.Name),
-                ToggleMode = true,
-                Pressed = id == _selectedZone,
-                HorizontalExpand = true,
-                ToolTip = !state.Connected || zone.Reachable ? null : Loc.GetString("intimacy-ui-zone-unreachable"),
-            };
+            if (!_proto.TryIndex(option.Action, out var action))
+                continue;
 
-            if (state.Connected && !zone.Reachable)
-                button.Modulate = DimmedZone;
+            var zoneId = selected.Zone;
+            var actionId = option.Action;
 
-            button.OnPressed += _ => SelectZone(id);
-            ZoneGrid.AddChild(button);
+            // Coloured by what it's done with (hands, mouth, body, tail, feet), so the grid sorts itself for the eye.
+            var button = IntimacyStyle.Button(null, Loc.GetString(action.Name),
+                option.Blocked ?? Loc.GetString($"intimacy-means-{action.Means.ToString().ToLowerInvariant()}"),
+                IntimacyStyle.MeansColor(action.Means), fontSize: 12);
+            button.MinHeight = 30;
+            button.Disabled = option.Blocked != null;
+            button.OnPressed += _ => SendToSelected(new IntimacyActMessage(zoneId, actionId, _firmness, CurrentIntent()));
+            ActionGrid.AddChild(button);
         }
     }
 
-    private void RebuildPositions()
+    /// <summary>
+    ///     Parts that can be reached but don't show from this side (their back while facing them), as small chips
+    ///     under the body; everything in view is picked on the body itself.
+    /// </summary>
+    private void RebuildOffView()
+    {
+        OffViewZones.RemoveAllChildren();
+        var state = _state;
+        var any = false;
+        if (state is { Connected: true })
+        {
+            foreach (var zone in state.Zones)
+            {
+                if (zone.Visible || !zone.Reachable)
+                    continue;
+
+                any = true;
+                var id = zone.Zone;
+                var chip = IntimacyStyle.Button(null, Capitalize(zone.Name), null, IntimacyStyle.Touch, fontSize: 10);
+                chip.Selected = id == _selectedZone;
+                chip.OnPressed += _ => SelectZone(id);
+                OffViewZones.AddChild(chip);
+            }
+        }
+
+        OffViewRow.Visible = any;
+    }
+
+    #endregion
+
+    #region Together
+
+    private void RebuildPositions(bool force = false)
     {
         var state = _state;
         if (state == null)
             return;
 
         var sb = new StringBuilder();
-        sb.Append(_selectedPartner).Append(state.Connected).Append(state.Position?.Id).Append(state.MyRole).Append('|');
+        sb.Append(_selectedPartner).Append(state.Connected).Append(state.Position?.Id).Append(state.MyRole).Append('|')
+            .Append(_positionCategory).Append('|').Append(_sideChoice?.Id).Append('|');
         foreach (var option in state.Positions)
             sb.Append(option.Position.Id).Append(option.BlockedA).Append('/').Append(option.BlockedB).Append(option.SizePlay).Append(';');
 
         var signature = sb.ToString();
-        if (signature == _positionSignature)
+        if (!force && signature == _positionSignature)
             return;
 
         _positionSignature = signature;
-        PositionList.RemoveAllChildren();
+        PositionGrid.RemoveAllChildren();
+        CategoryRow.RemoveAllChildren();
 
         var isDefault = state.Position is { } current && _proto.TryIndex(current, out var currentProto) && currentProto.Default;
-        LeaveButton.Visible = state.Connected && !isDefault;
-        CurrentPositionLabel.Text = state.Connected
-            ? Loc.GetString("intimacy-ui-current-position", ("position", PositionText(state)))
-            : Loc.GetString("intimacy-ui-waiting-short");
+        _leaveButton.Visible = state.Connected && !isDefault;
 
-        if (!state.Connected)
-            return;
-
-        string? lastCategory = null;
+        var options = new List<(IntimacyPositionOption Option, IntimacyPositionPrototype Proto)>();
         foreach (var option in state.Positions)
         {
-            if (!_proto.TryIndex(option.Position, out var position))
+            if (_proto.TryIndex(option.Position, out var position))
+                options.Add((option, position));
+        }
+
+        // The side picker belongs to a position that's still on offer.
+        if (_sideChoice is { } choice && options.All(o => o.Option.Position != choice))
+            _sideChoice = null;
+
+        if (!state.Connected)
+        {
+            SidePanel.Visible = false;
+            PositionGrid.AddChild(IntimacyStyle.Label(Loc.GetString("intimacy-ui-waiting-short"), IntimacyStyle.SubText, 10));
+            return;
+        }
+
+        // Category filters: one icon each, the name on hover; "all" first.
+        var categories = options.Select(o => o.Proto.Category.Id).Distinct().ToList();
+        if (_positionCategory != null && !categories.Contains(_positionCategory))
+            _positionCategory = null;
+
+        CategoryRow.AddChild(CategoryChip(null, Loc.GetString("intimacy-ui-category-all")));
+        foreach (var category in categories)
+            CategoryRow.AddChild(CategoryChip(category, Loc.GetString(category)));
+
+        foreach (var (option, position) in options)
+        {
+            if (_positionCategory != null && position.Category.Id != _positionCategory)
                 continue;
 
-            var category = Loc.GetString(position.Category);
-            if (category != lastCategory)
-            {
-                lastCategory = category;
-                PositionList.AddChild(new Label { Text = category, StyleClasses = { "LabelKeyText" }, Margin = new Thickness(0, 6, 0, 0) });
-            }
+            var name = Loc.GetString(position.Name);
+            var isCurrent = state.Position == option.Position;
+            var allBlocked = option.BlockedA != null && (position.Symmetric || option.BlockedB != null);
 
-            var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(8, 0, 0, 0) };
-            var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-            header.AddChild(new Label { Text = Loc.GetString(position.Name), FontColorOverride = Pink });
-
-            // Positions that depend on how the two compare in size: open to some pairs, locked for others.
+            var tooltip = new StringBuilder();
+            tooltip.Append(name).Append('\n').Append(Loc.GetString(position.Description));
             if (option.SizePlay)
-            {
-                var open = option.BlockedA == null || !position.Symmetric && option.BlockedB == null;
-                header.AddChild(new Label
-                {
-                    Text = Loc.GetString(open ? "intimacy-ui-size-play-open" : "intimacy-ui-size-play-locked"),
-                    ToolTip = Loc.GetString(open ? "intimacy-ui-size-play-open-tooltip" : "intimacy-ui-size-play-locked-tooltip"),
-                    FontColorOverride = Color.FromHex(open ? "#FFB86B" : "#9A9AA8"),
-                    StyleClasses = { "LabelSubText" },
-                    MouseFilter = MouseFilterMode.Stop,
-                });
-            }
+                tooltip.Append('\n').Append(Loc.GetString(allBlocked ? "intimacy-ui-size-play-locked-tooltip" : "intimacy-ui-size-play-open-tooltip"));
 
-            entry.AddChild(header);
+            if (allBlocked)
+                tooltip.Append('\n').Append(option.BlockedA);
 
-            var description = new RichTextLabel { HorizontalExpand = true };
-            description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(position.Description)));
-            entry.AddChild(description);
+            var tile = IntimacyStyle.Button(null, name, tooltip.ToString(), IntimacyStyle.Positions, fontSize: 11, tile: true);
+            tile.MinHeight = 32;
+            tile.Selected = isCurrent;
+            tile.Disabled = allBlocked && !isCurrent;
 
-            // One button per side, named only by the side the player would take ("One on top" / "One beneath"), so
-            // both always fit and can't be mistaken for each other. The tooltip spells out both sides.
-            var buttons = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
             var id = option.Position;
-            var positionName = Loc.GetString(position.Name);
-            if (position.Symmetric)
-            {
-                buttons.AddChild(ProposeButton(Loc.GetString("intimacy-ui-propose"), option.BlockedA,
-                    option.BlockedA ?? Loc.GetString("intimacy-ui-propose-symmetric-tooltip", ("position", positionName), ("partner", state.PartnerName)),
-                    id, IntimacyRoleSlot.A));
-            }
-            else
-            {
-                buttons.AddChild(new Label { Text = Loc.GetString("intimacy-ui-propose-you"), StyleClasses = { "LabelSubText" }, VerticalAlignment = VAlignment.Center });
-                foreach (var slot in new[] { IntimacyRoleSlot.A, IntimacyRoleSlot.B })
-                {
-                    var mine = Loc.GetString(position.GetRole(slot).Name);
-                    var theirs = Loc.GetString(position.GetRole(slot == IntimacyRoleSlot.A ? IntimacyRoleSlot.B : IntimacyRoleSlot.A).Name);
-                    var isCurrent = state.Position == id && state.MyRole == slot;
-                    var blocked = slot == IntimacyRoleSlot.A ? option.BlockedA : option.BlockedB;
-                    if (isCurrent)
-                        blocked = Loc.GetString("intimacy-ui-position-current");
-
-                    var tooltip = Loc.GetString("intimacy-ui-propose-as-tooltip", ("position", positionName), ("role", mine),
-                        ("partner", state.PartnerName), ("other", theirs));
-                    buttons.AddChild(ProposeButton(Capitalize(mine), blocked, blocked == null ? tooltip : $"{tooltip}\n{blocked}", id, slot));
-                }
-            }
-
-            entry.AddChild(buttons);
-            PositionList.AddChild(entry);
+            tile.OnPressed += _ => PickPosition(id);
+            PositionGrid.AddChild(tile);
         }
+
+        RebuildSidePanel(state, options);
     }
 
-    private Button ProposeButton(string text, string? blocked, string tooltip, ProtoId<IntimacyPositionPrototype> position, IntimacyRoleSlot slot)
+    private Button CategoryChip(string? category, string name)
     {
-        var button = new Button
+        var shortName = category == null || !Loc.TryGetString(category.Replace("intimacy-category-", "intimacy-category-short-"), out var brief)
+            ? name
+            : brief;
+        var chip = IntimacyStyle.Button(null, shortName, name, IntimacyStyle.Positions, expand: false, fontSize: 11);
+        chip.Selected = _positionCategory == category;
+        chip.OnPressed += _ =>
         {
-            Text = text,
-            Disabled = blocked != null,
-            ToolTip = tooltip,
-            HorizontalExpand = true,
-            ClipText = true,
+            _positionCategory = category;
+            _sideChoice = null;
+            RebuildPositions(force: true);
         };
-        button.OnPressed += _ => SendToSelected(new IntimacyProposePositionMessage(position, slot));
-        return button;
+        return chip;
+    }
+
+    /// <summary>
+    ///     A position tile was clicked: one side? Suggest it. Two? Ask which side, right above the tiles.
+    /// </summary>
+    private void PickPosition(ProtoId<IntimacyPositionPrototype> id)
+    {
+        if (_state == null || !_proto.TryIndex(id, out var position))
+            return;
+
+        if (position.Symmetric)
+        {
+            if (_state.Position != id)
+                SendToSelected(new IntimacyProposePositionMessage(id, IntimacyRoleSlot.A));
+
+            _sideChoice = null;
+            RebuildPositions(force: true);
+            return;
+        }
+
+        _sideChoice = _sideChoice == id ? (ProtoId<IntimacyPositionPrototype>?) null : id;
+        RebuildPositions(force: true);
+    }
+
+    private void RebuildSidePanel(IntimacyUiState state, List<(IntimacyPositionOption Option, IntimacyPositionPrototype Proto)> options)
+    {
+        SideTitle.RemoveAllChildren();
+        SideButtons.RemoveAllChildren();
+        var found = options.Where(o => o.Option.Position == _sideChoice).ToList();
+        SidePanel.Visible = _sideChoice != null && found.Count > 0;
+        if (!SidePanel.Visible)
+            return;
+
+        var (option, position) = found[0];
+        var positionName = Loc.GetString(position.Name);
+        SideTitle.AddChild(IntimacyStyle.Label(Loc.GetString("intimacy-ui-pick-side", ("position", positionName)),
+            IntimacyStyle.Positions, 12, bold: true));
+
+        foreach (var slot in new[] { IntimacyRoleSlot.A, IntimacyRoleSlot.B })
+        {
+            var mine = Loc.GetString(position.GetRole(slot).Name);
+            var theirs = Loc.GetString(position.GetRole(slot == IntimacyRoleSlot.A ? IntimacyRoleSlot.B : IntimacyRoleSlot.A).Name);
+            var isCurrent = state.Position == option.Position && state.MyRole == slot;
+            var blocked = isCurrent ? Loc.GetString("intimacy-ui-position-current") : slot == IntimacyRoleSlot.A ? option.BlockedA : option.BlockedB;
+            var tooltip = Loc.GetString("intimacy-ui-propose-as-tooltip", ("position", positionName), ("role", mine),
+                ("partner", state.PartnerName), ("other", theirs));
+
+            var button = IntimacyStyle.Button(null, Capitalize(mine),
+                blocked == null ? tooltip : string.Concat(tooltip, "\n", blocked), IntimacyStyle.Positions, fontSize: 12);
+            button.Disabled = blocked != null;
+            var chosen = slot;
+            var id = option.Position;
+            button.OnPressed += _ =>
+            {
+                SendToSelected(new IntimacyProposePositionMessage(id, chosen));
+                _sideChoice = null;
+                RebuildPositions(force: true);
+            };
+            SideButtons.AddChild(button);
+        }
+
+        var cancel = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-cancel"), null, null, expand: false, fontSize: 11);
+        cancel.OnPressed += _ =>
+        {
+            _sideChoice = null;
+            RebuildPositions(force: true);
+        };
+        SideButtons.AddChild(cancel);
+    }
+
+    private static string DepthName(IntimacyDepth depth, bool mouth)
+    {
+        var key = depth.ToString().ToLowerInvariant();
+        if (mouth && Loc.TryGetString($"intimacy-depth-name-mouth-{key}", out var mouthName))
+            return mouthName;
+
+        return Loc.GetString($"intimacy-depth-name-{key}");
     }
 
     private void RebuildActivities()
@@ -778,7 +1011,11 @@ public sealed partial class IntimacyWindow : FancyWindow
         var sb = new StringBuilder();
         sb.Append(_selectedPartner).Append(state.Connected).Append('|').Append(state.PartnerName).Append('|');
         if (state.Running is { } run)
-            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.ILead).Append(run.VariantName).Append(run.Grouped).Append(string.Join(',', run.Paces));
+        {
+            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.ILead).Append(run.VariantName).Append(run.Grouped)
+                .Append(string.Join(',', run.Paces)).Append(run.Depth).Append(string.Join(',', run.Depths))
+                .Append(run.IDecideDepth).Append(run.DepthText);
+        }
 
         sb.Append('|').Append(state.CanClimax).Append(state.ClimaxBlocked).Append(state.CanClimaxTogether).Append('|');
         foreach (var finish in state.Finishes)
@@ -795,46 +1032,56 @@ public sealed partial class IntimacyWindow : FancyWindow
         _activitySignature = signature;
 
         RunningPanel.Visible = state.Running != null;
-        PaceButtons.RemoveAllChildren();
         FinishGrid.RemoveAllChildren();
+        RunningTitle.RemoveAllChildren();
         if (state.Running is { } running && _proto.TryIndex(running.Activity, out var runningProto))
         {
             var activityName = Loc.GetString(runningProto.Name);
             if (running.VariantName != null)
                 activityName = Loc.GetString("intimacy-ui-activity-variant", ("activity", activityName), ("variant", running.VariantName));
 
-            RunningLabel.Text = Loc.GetString(running.ILead ? "intimacy-ui-running-you" : "intimacy-ui-running-partner",
+            var text = Loc.GetString(running.ILead ? "intimacy-ui-running-you" : "intimacy-ui-running-partner",
                 ("activity", activityName), ("partner", state.PartnerName));
             if (running.Grouped)
-                RunningLabel.Text = Loc.GetString("intimacy-ui-running-grouped", ("text", RunningLabel.Text));
+                text = Loc.GetString("intimacy-ui-running-grouped", ("text", text));
 
-            var group = new ButtonGroup(isNoneSetAllowed: false);
-            foreach (var pace in running.Paces)
-            {
-                var chosen = pace;
-                var button = new Button
+            RunningTitle.AddChild(IntimacyStyle.IconLabel(null, text, IntimacyStyle.Together, 13, bold: true, clip: true));
+
+            // Pace: from a slow tease to frantic, filled up to where it is.
+            _paces = running.Paces;
+            _paceMeter.Set(running.Paces.Select(p =>
                 {
-                    Text = Loc.GetString($"intimacy-pace-name-{pace.ToString().ToLowerInvariant()}"),
-                    ToggleMode = true,
-                    Group = group,
-                    Pressed = pace == running.Pace,
-                };
-                button.OnPressed += _ => SendToSelected(new IntimacySetPaceMessage(chosen));
-                PaceButtons.AddChild(button);
+                    var name = Loc.GetString($"intimacy-pace-name-{p.ToString().ToLowerInvariant()}");
+                    return (string.Empty, name, name);
+                }).ToList(),
+                Math.Max(0, running.Paces.IndexOf(running.Pace)));
+
+            // Depth: only while a cock is inside one of them. Whoever doesn't decide asks by clicking.
+            DepthRow.Visible = running.Depth != null;
+            if (running.Depth is { } depth)
+            {
+                _depths = running.Depths;
+                _depthMeter.Set(running.Depths.Select(d =>
+                {
+                    var name = DepthName(d, running.DepthMouth);
+                    return (string.Empty, name,
+                        running.IDecideDepth ? name : Loc.GetString("intimacy-ui-depth-ask-tooltip", ("depth", name)));
+                }).ToList(), Math.Max(0, running.Depths.IndexOf(depth)), locked: !running.IDecideDepth);
+                DepthHint.Text = running.DepthText ?? string.Empty;
+                DepthHint.FontColorOverride = running.IDecideDepth ? IntimacyStyle.Text : IntimacyStyle.Ask;
             }
 
             // Every way to finish that fits what's happening, by name: inside them, over their face... Behind the
             // Climax button, so they aren't a wall of buttons and can't be clicked by mistake.
-            ClimaxToggle.Disabled = !state.CanClimax;
-            ClimaxToggle.ToolTip = state.CanClimax ? Loc.GetString("intimacy-ui-climax-open-tooltip") : state.ClimaxBlocked;
-            if (!state.CanClimax && ClimaxToggle.Pressed)
+            _climaxToggle.Disabled = !state.CanClimax;
+            _climaxToggle.ToolTip = state.CanClimax ? Loc.GetString("intimacy-ui-climax-open-tooltip") : state.ClimaxBlocked;
+            if (!state.CanClimax && _climaxToggle.Pressed)
             {
-                ClimaxToggle.Pressed = false;
+                _climaxToggle.Pressed = false;
                 ClimaxPanel.Visible = false;
-                ClimaxToggle.Text = Loc.GetString("intimacy-ui-climax-open");
+                _climaxToggle.TextLabel.Text = Loc.GetString("intimacy-ui-climax-open");
             }
 
-            FinishLabel.Text = Loc.GetString("intimacy-ui-finish");
             TogetherBox.Visible = state.CanClimaxTogether;
             if (!state.CanClimaxTogether)
                 TogetherBox.Pressed = false;
@@ -842,15 +1089,9 @@ public sealed partial class IntimacyWindow : FancyWindow
             foreach (var finish in state.Finishes)
             {
                 var id = finish.Finish;
-                var button = new Button
-                {
-                    Text = finish.Name,
-                    ToolTip = Loc.GetString("intimacy-ui-finish-button-tooltip", ("finish", finish.Name),
-                        ("description", finish.Description ?? string.Empty)),
-                    HorizontalExpand = true,
-                    ClipText = true,
-                    ModulateSelfOverride = ClimaxTint,
-                };
+                var button = IntimacyStyle.Button(null, finish.Name,
+                    Loc.GetString("intimacy-ui-finish-button-tooltip", ("finish", finish.Name), ("description", finish.Description ?? string.Empty)),
+                    IntimacyStyle.Climax, fontSize: 11);
                 button.OnPressed += _ => SendToSelected(new IntimacyClimaxMessage(id, TogetherBox.Pressed));
                 FinishGrid.AddChild(button);
             }
@@ -859,7 +1100,8 @@ public sealed partial class IntimacyWindow : FancyWindow
         NoActivitiesLabel.Visible = state.Activities.Count == 0;
         NoActivitiesLabel.Text = Loc.GetString(state.Connected ? "intimacy-ui-no-activities" : "intimacy-ui-waiting-short");
 
-        ActivityList.RemoveAllChildren();
+        // Things to do: one tile each, icon first; what it is shows on hover.
+        ActivityGrid.RemoveAllChildren();
         foreach (var option in state.Activities)
         {
             if (!_proto.TryIndex(option.Activity, out var activity))
@@ -869,27 +1111,21 @@ public sealed partial class IntimacyWindow : FancyWindow
             if (option.VariantName != null)
                 name = Loc.GetString("intimacy-ui-activity-variant", ("activity", name), ("variant", option.VariantName));
 
-            var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-            entry.AddChild(new Label { Text = name, FontColorOverride = Pink });
-
-            var description = new RichTextLabel { HorizontalExpand = true };
-            description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(activity.Description)));
-            entry.AddChild(description);
+            var description = Loc.GetString(activity.Description);
+            var button = IntimacyStyle.Button(null, name,
+                option.Blocked != null ? string.Concat(string.Concat(name, "\n", description), "\n", option.Blocked) : string.Concat(name, "\n", description),
+                IntimacyStyle.Together, fontSize: 12);
+            button.MinHeight = 30;
+            button.Disabled = option.Blocked != null;
 
             var id = option.Activity;
             var variant = option.Variant;
-            var button = new Button
-            {
-                Text = Loc.GetString("intimacy-ui-propose"),
-                Disabled = option.Blocked != null,
-                ToolTip = option.Blocked,
-                HorizontalAlignment = HAlignment.Left,
-            };
             button.OnPressed += _ => SendToSelected(new IntimacyProposeActivityMessage(id, variant));
-            entry.AddChild(button);
-            ActivityList.AddChild(entry);
+            ActivityGrid.AddChild(button);
         }
     }
+
+    #endregion
 
     private void RebuildVoices()
     {
@@ -909,13 +1145,9 @@ public sealed partial class IntimacyWindow : FancyWindow
                 continue;
 
             var id = option.Voice;
-            var button = new Button
-            {
-                Text = Loc.GetString(voice.Name),
-                Disabled = !state.Connected,
-                ToolTip = state.Connected ? null : Loc.GetString("intimacy-ui-waiting-short"),
-                HorizontalExpand = true,
-            };
+            var button = IntimacyStyle.Button(null, Loc.GetString(voice.Name),
+                state.Connected ? null : Loc.GetString("intimacy-ui-waiting-short"), IntimacyStyle.Touch, fontSize: 11);
+            button.Disabled = !state.Connected;
             button.OnPressed += _ => SendToSelected(new IntimacyVoiceMessage(id));
             VoiceGrid.AddChild(button);
         }
@@ -936,13 +1168,9 @@ public sealed partial class IntimacyWindow : FancyWindow
             return;
 
         _groupSignature = signature;
-        TabContainer.SetTabVisible(GroupTab, show);
+        SetTabShown(GroupTab, show);
         if (!show)
-        {
-            if (Tabs.CurrentTab == GroupTab.GetPositionInParent())
-                Tabs.CurrentTab = 0;
             return;
-        }
 
         GroupMemberList.RemoveAllChildren();
         foreach (var member in group!.Members)
@@ -953,98 +1181,73 @@ public sealed partial class IntimacyWindow : FancyWindow
             if (!member.Linked)
                 text = Loc.GetString("intimacy-ui-group-member-unlinked", ("text", text));
 
-            GroupMemberList.AddChild(new Label { Text = text, FontColorOverride = member.Linked ? Pink : DimmedZone });
+            GroupMemberList.AddChild(IntimacyStyle.Label(text, member.Linked ? IntimacyStyle.Text : IntimacyStyle.Dim, 12));
         }
 
         ArrangementPanel.Visible = group.ArrangementText != null;
         ArrangementLabel.SetMessage(FormattedMessage.FromUnformatted(group.ArrangementText ?? string.Empty));
 
         GroupRunningPanel.Visible = group.Running != null;
-        GroupPaceButtons.RemoveAllChildren();
+        GroupRunningTitle.RemoveAllChildren();
         if (group.Running is { } running && _proto.TryIndex(running.Activity, out var runningProto))
         {
-            GroupRunningLabel.Text = Loc.GetString(runningProto.Name);
+            GroupRunningTitle.AddChild(IntimacyStyle.IconLabel(null, Loc.GetString(runningProto.Name), IntimacyStyle.Group, 13, bold: true, clip: true));
             GroupRunningLinks.SetMessage(FormattedMessage.FromUnformatted(running.Text));
-            var paces = new ButtonGroup(isNoneSetAllowed: false);
-            foreach (var pace in running.Paces)
-            {
-                var chosen = pace;
-                var button = new Button
+            _groupPaces = running.Paces;
+            _groupPaceMeter.Set(running.Paces.Select(p =>
                 {
-                    Text = Loc.GetString($"intimacy-pace-name-{pace.ToString().ToLowerInvariant()}"),
-                    ToggleMode = true,
-                    Group = paces,
-                    Pressed = pace == running.Pace,
-                };
-                button.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupPaceMessage(chosen));
-                GroupPaceButtons.AddChild(button);
-            }
+                    var name = Loc.GetString($"intimacy-pace-name-{p.ToString().ToLowerInvariant()}");
+                    return (string.Empty, name, name);
+                }).ToList(),
+                Math.Max(0, running.Paces.IndexOf(running.Pace)));
         }
 
-        GroupActivitiesLabel.Visible = group.Activities.Count > 0;
-        GroupActivityList.RemoveAllChildren();
+        GroupActivitiesTitle.Visible = group.Activities.Count > 0;
+        GroupActivityGrid.RemoveAllChildren();
         foreach (var option in group.Activities)
         {
             if (!_proto.TryIndex(option.Activity, out var activity))
                 continue;
 
-            var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-            entry.AddChild(new Label { Text = Loc.GetString(activity.Name), FontColorOverride = Pink });
-            var description = new RichTextLabel { HorizontalExpand = true };
-            description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(activity.Description)));
-            entry.AddChild(description);
+            var name = Loc.GetString(activity.Name);
+            var description = Loc.GetString(activity.Description);
+            var button = IntimacyStyle.Button(null, name,
+                option.Blocked != null ? string.Concat(string.Concat(name, "\n", description), "\n", option.Blocked) : string.Concat(name, "\n", description),
+                IntimacyStyle.Group, fontSize: 12);
+            button.MinHeight = 30;
+            button.Disabled = option.Blocked != null;
 
             var id = option.Activity;
-            var button = new Button
-            {
-                Text = Loc.GetString("intimacy-ui-propose-group"),
-                Disabled = option.Blocked != null,
-                ToolTip = option.Blocked,
-                HorizontalAlignment = HAlignment.Left,
-            };
             button.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyGroupActivityMessage(id));
-            entry.AddChild(button);
-            GroupActivityList.AddChild(entry);
+            GroupActivityGrid.AddChild(button);
         }
 
-        ArrangementsLabel.Visible = group.Arrangements.Count > 0;
-        ArrangementsLabel.Text = Loc.GetString(group.Arrangements.Count > 0 ? "intimacy-ui-arrangements" : "intimacy-ui-arrangements-none");
+        ArrangementsTitle.RemoveAllChildren();
+        ArrangementsTitle.AddChild(IntimacyStyle.Header(
+            Loc.GetString(group.Arrangements.Count > 0 ? "intimacy-ui-arrangements" : "intimacy-ui-arrangements-none"), IntimacyStyle.Group));
         ArrangementList.RemoveAllChildren();
         foreach (var option in group.Arrangements)
         {
             if (!_proto.TryIndex(option.Arrangement, out var arrangement))
                 continue;
 
-            var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+            var entry = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
             var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-            header.AddChild(new Label { Text = Loc.GetString(arrangement.Name), FontColorOverride = Pink });
+            var title = IntimacyStyle.IconLabel(null, Loc.GetString(arrangement.Name), IntimacyStyle.Text, 12, bold: true, clip: true);
+            title.HorizontalExpand = true;
+            title.ToolTip = Loc.GetString(arrangement.Description);
+            title.MouseFilter = MouseFilterMode.Stop;
+            header.AddChild(title);
             if (group.Arrangement == option.Arrangement)
-                header.AddChild(new Label { Text = Loc.GetString("intimacy-ui-arrangement-now"), StyleClasses = { "LabelSubText" } });
-
-            entry.AddChild(header);
-
-            var description = new RichTextLabel { HorizontalExpand = true };
-            description.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString(arrangement.Description)));
-            entry.AddChild(description);
+                header.AddChild(IntimacyStyle.Label(Loc.GetString("intimacy-ui-arrangement-now"), IntimacyStyle.Group, 10, bold: true));
 
             var key = option.Arrangement.Id;
             var index = option.Castings.Count == 0 ? 0 : _castingIndex.GetValueOrDefault(key) % option.Castings.Count;
             var casting = option.Castings.Count > 0 ? option.Castings[index] : null;
 
-            if (casting != null)
-            {
-                var castLabel = new RichTextLabel { HorizontalExpand = true };
-                castLabel.SetMessage(FormattedMessage.FromUnformatted(casting.Text));
-                entry.AddChild(castLabel);
-            }
-
-            var buttons = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
-            var suggest = new Button
-            {
-                Text = Loc.GetString("intimacy-ui-propose-group"),
-                Disabled = casting == null,
-                ToolTip = option.Blocked,
-            };
+            var suggest = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-propose-group"), option.Blocked, IntimacyStyle.Group,
+                expand: false, fontSize: 11);
+            suggest.Disabled = casting == null;
             if (casting != null)
             {
                 var id = option.Arrangement;
@@ -1052,27 +1255,35 @@ public sealed partial class IntimacyWindow : FancyWindow
                 suggest.OnPressed += _ => OnSendGroup?.Invoke(new IntimacyArrangeMessage(id, cast));
             }
 
-            buttons.AddChild(suggest);
+            header.AddChild(suggest);
 
             if (option.Castings.Count > 1)
             {
-                var other = new Button
-                {
-                    Text = Loc.GetString("intimacy-ui-other-places", ("index", index + 1), ("count", option.Castings.Count)),
-                    ToolTip = Loc.GetString("intimacy-ui-other-places-tooltip"),
-                };
+                var other = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-other-places", ("index", index + 1), ("count", option.Castings.Count)),
+                    Loc.GetString("intimacy-ui-other-places-tooltip"), IntimacyStyle.Group, expand: false, fontSize: 11);
                 other.OnPressed += _ =>
                 {
                     _castingIndex[key] = index + 1;
                     RebuildGroup();
                 };
-                buttons.AddChild(other);
+                header.AddChild(other);
             }
 
-            if (option.Blocked != null && casting == null)
-                buttons.AddChild(new Label { Text = option.Blocked, StyleClasses = { "LabelSubText" }, ClipText = true, HorizontalExpand = true });
+            entry.AddChild(header);
 
-            entry.AddChild(buttons);
+            if (casting != null)
+            {
+                var castLabel = new RichTextLabel { HorizontalExpand = true, Margin = new Thickness(28, 0, 0, 0) };
+                castLabel.SetMessage(FormattedMessage.FromUnformatted(casting.Text));
+                entry.AddChild(castLabel);
+            }
+            else if (option.Blocked != null)
+            {
+                var blocked = IntimacyStyle.Label(option.Blocked, IntimacyStyle.Dim, 10);
+                blocked.Margin = new Thickness(28, 0, 0, 0);
+                entry.AddChild(blocked);
+            }
+
             ArrangementList.AddChild(entry);
         }
     }

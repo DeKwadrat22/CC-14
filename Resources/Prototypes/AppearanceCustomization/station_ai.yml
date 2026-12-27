@@ -17,6 +17,7 @@
   name: station-ai-customization-hologram
   category: Hologram
   protoIds:
+  - StationAiHologramCharacter # Claw Command - the character the AI joined as
   - StationAiHologramFemale
   - StationAiHologramMale
   - StationAiHologramFace
@@ -117,6 +118,17 @@
       state: "ai_dead"
 
 # Holograms
+# Claw Command - holograms take the shape of the character the AI joined as (its species, markings and build,
+# recoloured as a hologram). The sprite here is only the menu preview, and what's shown if the AI has no character.
+- type: stationAiCustomization
+  id: StationAiHologramCharacter
+  name: station-ai-hologram-character
+  previewKey: Hologram
+  layerData:
+    Hologram:
+      sprite: _ClawCommand/Mobs/Silicon/holograms.rsi
+      state: ai_character
+
 - type: stationAiCustomization
   id: StationAiHologramFemale
   name: station-ai-hologram-female

@@ -1,3 +1,4 @@
+using Content.Client._ClawCommand.Silicons.StationAi; // Claw Command
 using Content.Client.Graphics;
 using Content.Shared.Chat.TypingIndicator;
 using Content.Shared.Holopad;
@@ -14,6 +15,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private StationAiHologramSystem _aiHologram = default!; // Claw Command
 
     public override void Initialize()
     {
@@ -62,7 +64,11 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         for (var i = hologramSprite.AllLayers.Count() - 1; i >= 0; i--)
             _sprite.RemoveLayer((hologram, hologramSprite), i);
 
-        if (TryComp<SpriteComponent>(target, out var targetSprite))
+        // Claw Command - a station AI hologram wearing the AI's character copies a body built from that character.
+        if (_aiHologram.TryDrawCharacter(hologram, hologramSprite))
+        {
+        }
+        else if (TryComp<SpriteComponent>(target, out var targetSprite))
         {
             // Use the target's holographic avatar (if available)
             if (TryComp<HolographicAvatarComponent>(target, out var targetAvatar) &&
@@ -103,6 +109,9 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         hologramSprite.NoRotation = true;
         hologramSprite.DirectionOverride = Direction.South;
         hologramSprite.EnableDirectionOverride = true;
+
+        // Claw Command - a station AI hologram walking about faces where it goes, stands on the floor and can lie down.
+        _aiHologram.AdjustPose(hologram, hologramSprite, holopadhologram.Offset);
 
         // Remove shading from all layers (except displacement maps)
         for (var i = 0; i < hologramSprite.AllLayers.Count(); i++)

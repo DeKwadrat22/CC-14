@@ -3,6 +3,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Systems;
 using Content.Server.Interaction;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.Labels.Components;
@@ -107,9 +108,13 @@ public sealed partial class TelephoneSystem : SharedTelephoneSystem
             ? entity.Comp.Speaker.Value
             : entity.Owner;
 
-        var name = Loc.GetString("chat-telephone-name-relay",
-            ("originalName", nameEv.VoiceName),
-            ("speaker", Name(speaker)));
+        // Claw Command - a station AI's own hologram already is the AI: "Ava (Ava)" says nothing.
+        var name = nameEv.VoiceName == Name(speaker) ||
+                   TryComp<StationAiHologramComponent>(speaker, out var aiHologram) && aiHologram.Ai == args.MessageSource
+            ? nameEv.VoiceName
+            : Loc.GetString("chat-telephone-name-relay",
+                ("originalName", nameEv.VoiceName),
+                ("speaker", Name(speaker)));
 
         var range = args.TelephoneSource.Comp.LinkedTelephones.Count > 1 ? ChatTransmitRange.HideChat : ChatTransmitRange.GhostRangeLimit;
         var volume = entity.Comp.SpeakerVolume == TelephoneVolume.Speak ? InGameICChatType.Speak : InGameICChatType.Whisper;
@@ -410,6 +415,51 @@ public sealed partial class TelephoneSystem : SharedTelephoneSystem
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Telephone message from {ToPrettyString(messageSource):user} on {source}: {message}");
 
         _replay.RecordServerMessage(chat);
+    }
+
+    /// <summary>
+    ///     Claw Command - counts as activity on a call in progress, so it doesn't hang up for being idle. Talking does this
+    ///     on its own; a station AI's hologram being walked around or used for something other than talking needs it.
+    /// </summary>
+    public void KeepCallAlive(Entity<TelephoneComponent> entity)
+    {
+        if (entity.Comp.CurrentState != TelephoneState.InCall)
+            return;
+
+        var now = _timing.CurTime;
+        entity.Comp.StateStartTime = now;
+
+        foreach (var linked in entity.Comp.LinkedTelephones)
+        {
+            if (TryComp<TelephoneComponent>(linked, out var linkedTelephone) &&
+                linkedTelephone.CurrentState == TelephoneState.InCall)
+            {
+                linkedTelephone.StateStartTime = now;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Claw Command - passes on speech that was heard on the telephone's behalf somewhere else (by a station AI's
+    ///     hologram walking around its holopad), exactly as if the telephone had heard it itself.
+    /// </summary>
+    public void RelayHeardSpeech(Entity<TelephoneComponent> entity, EntityUid source, string message)
+    {
+        if (source == entity.Owner ||
+            !IsTelephonePowered(entity) ||
+            !IsTelephoneEngaged(entity) ||
+            entity.Comp.Muted)
+            return;
+
+        // Ignore background chatter from non-player entities
+        if (!HasComp<MindContainerComponent>(source))
+            return;
+
+        // The telephone may have heard it itself this frame too
+        if (!_recentChatMessages.Add((source, message, entity)))
+            return;
+
+        SendTelephoneMessage(source, message, entity);
     }
 
     private void SetTelephoneState(Entity<TelephoneComponent> entity, TelephoneState newState)

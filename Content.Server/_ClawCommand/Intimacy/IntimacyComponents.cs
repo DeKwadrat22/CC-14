@@ -34,5 +34,6 @@ public sealed partial class IntimacyParticipantComponent : Component
     public TimeSpan NextStatus;
     public TimeSpan NextProposal;
     public TimeSpan NextTurn;
+    public TimeSpan NextDepth;
     public TimeSpan NextClimax;
 }

@@ -114,7 +114,8 @@ public sealed class IntimacyUiState
 
         sb.Append('|');
         if (Running is { } run)
-            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.ILead).Append(run.Paces.Count).Append(run.VariantName).Append(run.Grouped);
+            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.ILead).Append(run.Paces.Count).Append(run.VariantName).Append(run.Grouped)
+                .Append(run.Depth).Append(run.Depths.Count).Append(run.IDecideDepth).Append(run.DepthText);
 
         sb.Append('|');
         if (Proposal is { } prop)
@@ -229,6 +230,31 @@ public sealed class IntimacyRunningActivity
     ///     Part of something the whole group does: pace and stopping go for everyone (Group tab).
     /// </summary>
     public bool Grouped;
+
+    /// <summary>
+    ///     How deep it goes, while a cock is inside one of them (or in a mouth). Null otherwise.
+    /// </summary>
+    public IntimacyDepth? Depth;
+
+    /// <summary>
+    ///     The depths that make sense right now (knot only with a knotted cock, never in a mouth).
+    /// </summary>
+    public List<IntimacyDepth> Depths = new();
+
+    /// <summary>
+    ///     The cock goes into a mouth: depths are named for that ("Down the throat").
+    /// </summary>
+    public bool DepthMouth;
+
+    /// <summary>
+    ///     The viewer decides how deep; otherwise picking a depth asks the one who does.
+    /// </summary>
+    public bool IDecideDepth;
+
+    /// <summary>
+    ///     Who decides and why ("Alex decides: they're riding you"), for the panel.
+    /// </summary>
+    public string? DepthText;
 }
 
 [Serializable, NetSerializable]
@@ -473,6 +499,15 @@ public sealed class IntimacyRespondMessage(bool accept) : BoundUserInterfaceMess
 public sealed class IntimacySetPaceMessage(IntimacyPace pace) : BoundUserInterfaceMessage
 {
     public readonly IntimacyPace Pace = pace;
+}
+
+/// <summary>
+///     Sets how deep it goes, from whoever decides; from the other one it asks them for it instead.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class IntimacySetDepthMessage(IntimacyDepth depth) : BoundUserInterfaceMessage
+{
+    public readonly IntimacyDepth Depth = depth;
 }
 
 [Serializable, NetSerializable]

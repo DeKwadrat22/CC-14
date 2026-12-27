@@ -377,7 +377,7 @@ public sealed partial class IntimacySystem
 
         var phrases = new Dictionary<HumanoidVisualLayers, string>();
         var filter = new HashSet<HumanoidVisualLayers>(MarkingUnderwearSlots.Keys);
-        if (_visualBody.TryGatherMarkingsData(uid, filter, out _, out _, out var applied))
+        if (TryGetMarkings(uid, filter, true, out var applied))
         {
             foreach (var perOrgan in applied.Values)
             {

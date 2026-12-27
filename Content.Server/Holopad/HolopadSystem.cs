@@ -23,6 +23,8 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Linq;
 using Content.Shared.Power.EntitySystems;
+using Content.Server._ClawCommand.Silicons.StationAi; // Claw Command
+using Content.Shared._ClawCommand.Silicons.StationAi; // Claw Command
 
 namespace Content.Server.Holopad;
 
@@ -160,6 +162,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             // Switch the AI's perspective from free roaming to the target holopad
             _xform.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(source).Coordinates);
             _stationAi.SwitchRemoteEntityMode(stationAiCore, false);
+
+            // Claw Command - its hologram at this pad can walk around it with its view.
+            var projectedEv = new StationAiProjectedEvent((stationAiCore.Owner, stationAiCore.Comp), source);
+            RaiseLocalEvent(ref projectedEv);
 
             return;
         }
@@ -358,6 +364,11 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 // Name is based on the physical identity of the user
                 var ent = Identity.Entity(entity, EntityManager);
                 var name = Loc.GetString("holopad-hologram-name", ("name", ent));
+
+                // Claw Command - a station AI's character hologram already is the AI, name and all.
+                if (TryComp<StationAiHologramComponent>(receiver.Comp.Hologram.Value, out var aiHologram) &&
+                    aiHologram.Ai == entity.Owner && aiHologram.Avatar != null)
+                    name = Name(receiver.Comp.Hologram.Value);
 
                 // Force the emote, because if the user can do it, the hologram can too
                 _chat.TryEmoteWithChat(receiver.Comp.Hologram.Value, args.Emote, range, false, name, true, true);
@@ -594,6 +605,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
             holopadHologram.LinkedEntity = user;
             Dirty(linkedHolopad.Comp.Hologram.Value, holopadHologram);
+
+            // Claw Command - a hologram showing a station AI takes the AI's character, can walk, and can be interacted with.
+            var linkedEv = new HolopadHologramLinkedEvent(linkedHolopad, user?.Owner);
+            RaiseLocalEvent(linkedHolopad.Comp.Hologram.Value, ref linkedEv);
         }
     }
 
@@ -674,6 +689,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         // Switch the AI's perspective from free roaming to the target holopad
         _xform.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(entity).Coordinates);
         _stationAi.SwitchRemoteEntityMode(stationAiCore, false);
+
+        // Claw Command - its hologram at this pad can walk around it with its view.
+        var projectedEv = new StationAiProjectedEvent((stationAiCore.Owner, stationAiCore.Comp), entity);
+        RaiseLocalEvent(ref projectedEv);
 
         // Open the holopad UI if it hasn't been opened yet
         if (TryComp<UserInterfaceComponent>(entity, out var entityUserInterfaceComponent))

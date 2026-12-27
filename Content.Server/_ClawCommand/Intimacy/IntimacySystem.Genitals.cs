@@ -2,7 +2,9 @@
 
 using System.Linq;
 using Content.Shared._ClawCommand.Intimacy;
+using Content.Shared.Body;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -15,6 +17,22 @@ namespace Content.Server._ClawCommand.Intimacy;
 /// </summary>
 public sealed partial class IntimacySystem
 {
+    /// <summary>
+    ///     Claw Command - the markings on <paramref name="uid"/>'s body (as <see cref="SharedVisualBodySystem.TryGatherMarkingsData"/>
+    ///     gives them), or for a station AI's character hologram the ones its character has. <paramref name="visibleOnly"/>
+    ///     leaves out what the hologram isn't showing right now: what's worn, not what's there.
+    /// </summary>
+    private bool TryGetMarkings(EntityUid uid,
+        HashSet<HumanoidVisualLayers>? filter,
+        bool visibleOnly,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>>? applied)
+    {
+        if (_hologram.TryGetHologramMarkings(uid, filter, visibleOnly, out applied))
+            return true;
+
+        return _visualBody.TryGatherMarkingsData(uid, filter, out _, out _, out applied);
+    }
+
     private static readonly HashSet<HumanoidVisualLayers> GenitalLayers = new()
     {
         HumanoidVisualLayers.Genital,
@@ -72,7 +90,7 @@ public sealed partial class IntimacySystem
             return cached.Parts;
 
         var parts = new Dictionary<IntimacyGenitalPart, IntimacyGenitalPrototype>();
-        if (_visualBody.TryGatherMarkingsData(uid, GenitalLayers, out _, out _, out var applied))
+        if (TryGetMarkings(uid, GenitalLayers, false, out var applied))
         {
             var catalog = GenitalsByMarking;
             foreach (var perOrgan in applied.Values)
@@ -136,7 +154,7 @@ public sealed partial class IntimacySystem
     ///     ("intimacy-part-penis-knot-N", "intimacy-part-breasts-huge-N"), otherwise plainly ("intimacy-part-penis-N").
     ///     Null for zones that aren't genitals, or that this character's markings don't describe.
     /// </summary>
-    private string? GenitalName(IntimacyZonePrototype zone, EntityUid uid)
+    private string? GenitalName(IntimacyZonePrototype zone, EntityUid uid, string? skipTag = null)
     {
         if (zone.Genital is not { } part || !GenitalsOf(uid).TryGetValue(part, out var genital))
             return null;
@@ -147,7 +165,8 @@ public sealed partial class IntimacySystem
         {
             foreach (var tag in genital.Tags)
             {
-                keys.Add($"{partKey}-{tag}");
+                if (tag != skipTag)
+                    keys.Add($"{partKey}-{tag}");
             }
 
             _random.Shuffle(keys);

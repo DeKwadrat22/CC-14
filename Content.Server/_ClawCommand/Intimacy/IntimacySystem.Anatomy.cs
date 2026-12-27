@@ -18,6 +18,10 @@ public sealed partial class IntimacySystem
     private static readonly ProtoId<IntimacyZonePrototype> HandsZone = "Hands";
     private static readonly ProtoId<IntimacyZonePrototype> LipsZone = "Lips";
     private static readonly ProtoId<IntimacyZonePrototype> BellyZone = "Belly";
+    private static readonly ProtoId<IntimacyZonePrototype> BreastsZone = "Breasts";
+    private static readonly ProtoId<IntimacyZonePrototype> PenisZone = "Penis";
+    private static readonly ProtoId<IntimacyZonePrototype> BallsZone = "Balls";
+    private static readonly ProtoId<IntimacyZonePrototype> VaginaZone = "Vagina";
 
     // How often a line goes for the species when one fits.
     private const float SpeciesActionLineChance = 0.5f;
@@ -111,34 +115,64 @@ public sealed partial class IntimacySystem
     }
 
     /// <summary>
-    ///     Arguments for position lines: the two sides, and what their feet and hands are called.
+    ///     Arguments for position lines: the two sides, and their bodies (see <see cref="AddBodyArgs"/>) as
+    ///     <c>$afeet</c>, <c>$bcock</c>...
     /// </summary>
     private (string, object)[] PositionArgs(EntityUid a, EntityUid b)
     {
-        return new (string, object)[]
-        {
-            ("a", Ident(a)),
-            ("b", Ident(b)),
-            ("afeet", PartName(a, FeetZone)),
-            ("bfeet", PartName(b, FeetZone)),
-            ("ahands", PartName(a, HandsZone)),
-            ("bhands", PartName(b, HandsZone)),
-        };
+        var args = new List<(string, object)>(18) { ("a", Ident(a)), ("b", Ident(b)) };
+        AddBodyArgs(args, "a", a);
+        AddBodyArgs(args, "b", b);
+        return args.ToArray();
     }
 
     /// <summary>
-    ///     Arguments for activity lines: who it's about, the other one, and what their feet and hands are called.
+    ///     Arguments for activity lines: who it's about, the other one, and their bodies.
     /// </summary>
     private (string, object)[] ActivityArgs(EntityUid user, EntityUid target)
     {
-        return new (string, object)[]
-        {
-            ("user", Ident(user)),
-            ("target", Ident(target)),
-            ("ufeet", PartName(user, FeetZone)),
-            ("tfeet", PartName(target, FeetZone)),
-            ("uhands", PartName(user, HandsZone)),
-            ("thands", PartName(target, HandsZone)),
-        };
+        return PairArgs(user, target);
+    }
+
+    /// <summary>
+    ///     <c>$user</c> and <c>$target</c> plus both bodies, as <c>$u...</c> and <c>$t...</c>
+    ///     (see <see cref="AddBodyArgs"/>), then <paramref name="extra"/>.
+    /// </summary>
+    private (string, object)[] PairArgs(EntityUid user, EntityUid target, params (string, object)[] extra)
+    {
+        var args = new List<(string, object)>(18 + extra.Length) { ("user", Ident(user)), ("target", Ident(target)) };
+        AddBodyArgs(args, "u", user);
+        AddBodyArgs(args, "t", target);
+        args.AddRange(extra);
+        return args.ToArray();
+    }
+
+    /// <summary>
+    ///     What narration can say about one character's body, each argument named <paramref name="prefix"/> plus:
+    ///     <c>feet</c>, <c>hands</c>, <c>mouth</c> (their species' words: footpaws, paws, muzzle, beak...) and
+    ///     <c>cock</c>, <c>balls</c>, <c>pussy</c>, <c>breasts</c>: their own genitals as their markings describe
+    ///     them, now and then by size or feature ("thick knotted cock", "heavy breasts"). A character without one
+    ///     gets the plain word, so only use those in lines whose keys already say the part is there.
+    /// </summary>
+    private void AddBodyArgs(List<(string, object)> args, string prefix, EntityUid uid)
+    {
+        args.Add(($"{prefix}feet", PartName(uid, FeetZone)));
+        args.Add(($"{prefix}hands", PartName(uid, HandsZone)));
+        args.Add(($"{prefix}mouth", PartName(uid, LipsZone)));
+        args.Add(($"{prefix}cock", GenitalArg(uid, PenisZone)));
+        args.Add(($"{prefix}balls", GenitalArg(uid, BallsZone)));
+        args.Add(($"{prefix}pussy", GenitalArg(uid, VaginaZone)));
+        args.Add(($"{prefix}breasts", GenitalArg(uid, BreastsZone)));
+    }
+
+    private string GenitalArg(EntityUid uid, ProtoId<IntimacyZonePrototype> zoneId)
+    {
+        if (!_proto.TryIndex(zoneId, out var zone))
+            return zoneId.Id.ToLowerInvariant();
+
+        // Never "soft" here: these names go into lines about it being used, where a flaccid word reads wrong.
+        return GenitalName(zone, uid, skipTag: "soft") ?? (zone.Genital is { } part
+            ? Loc.GetString($"intimacy-part-{Key(part)}-1")
+            : Loc.GetString(zone.Name));
     }
 }

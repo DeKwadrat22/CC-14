@@ -71,14 +71,17 @@
   - key: vaginal
     lead: [ Penis ]
     partner: [ Vagina ]
+    penetrator: Lead
   - key: taken
     lead: [ Vagina ]
     partner: [ Penis ]
+    penetrator: Partner
   - key: scissor
     lead: [ Vagina ]
     partner: [ Vagina ]
   - key: penis
     lead: [ Penis ]
+    penetrator: Lead
 
 - type: intimacyActivity
   id: Ride
@@ -95,8 +98,10 @@
   - key: vaginal
     lead: [ Vagina ]
     partner: [ Penis ]
+    penetrator: Partner
   - key: penis
     partner: [ Penis ]
+    penetrator: Partner
 
 - type: intimacyActivity
   id: Worship
@@ -168,6 +173,8 @@
   anatomyLines:
   - key: penis
     partner: [ Penis ]
+    penetrator: Partner
+    into: Mouth
   - key: vagina
     partner: [ Vagina ]
   lineSound:
@@ -220,6 +227,7 @@
   anatomyLines:
   - key: penis
     lead: [ Penis ]
+    penetrator: Lead
   beatSound:
     collection: IntimacyPlap
 
@@ -235,6 +243,8 @@
   anatomyLines:
   - key: penis
     partner: [ Penis ]
+    penetrator: Partner
+    into: Mouth
   - key: vagina
     partner: [ Vagina ]
   lineSound:

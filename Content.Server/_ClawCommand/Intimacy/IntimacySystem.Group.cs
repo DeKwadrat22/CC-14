@@ -322,7 +322,7 @@ public sealed partial class IntimacySystem
 
         if (ArrangementBlocked(proto, cast, actor, null) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -344,7 +344,7 @@ public sealed partial class IntimacySystem
         group.Pending = proposal;
         foreach (var uid in proposal.Waiting)
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(proto.Name))),
+            PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(proto.Name))),
                 uid, uid, PopupType.Medium);
         }
 
@@ -358,7 +358,7 @@ public sealed partial class IntimacySystem
     {
         if (group.Pending is { } pending && pending.From != actor)
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-answer-first"), actor, actor, PopupType.SmallCaution);
+            PopupTo(Loc.GetString("intimacy-proposal-answer-first"), actor, actor, PopupType.SmallCaution);
             return false;
         }
 
@@ -394,7 +394,7 @@ public sealed partial class IntimacySystem
         if (!msg.Accept)
         {
             group.Pending = null;
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
+            PopupTo(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
                 pending.From, pending.From, PopupType.Medium);
             RefreshGroup(group);
             return;
@@ -417,7 +417,7 @@ public sealed partial class IntimacySystem
                 {
                     var reason = ArrangementBlocked(proto, pending.Cast, pending.From, null) ?? Loc.GetString("intimacy-arr-blocked-changed");
                     foreach (var uid in pending.Cast.Values)
-                        _popup.PopupEntity(reason, uid, uid, PopupType.SmallCaution);
+                        PopupTo(reason, uid, uid, PopupType.SmallCaution);
                     break;
                 }
 
@@ -427,7 +427,7 @@ public sealed partial class IntimacySystem
             case IntimacyProposalKind.GroupActivity when _proto.TryIndex<IntimacyGroupActivityPrototype>(pending.Id, out var activity):
                 if (GroupActivityBlocked(group, activity, pending.From) is { } activityBlocked)
                 {
-                    _popup.PopupEntity(activityBlocked, pending.From, pending.From, PopupType.SmallCaution);
+                    PopupTo(activityBlocked, pending.From, pending.From, PopupType.SmallCaution);
                     break;
                 }
 
@@ -902,7 +902,7 @@ public sealed partial class IntimacySystem
 
         if (GroupActivityBlocked(group, activity, actor) is { } blocked)
         {
-            _popup.PopupEntity(blocked, actor, actor, PopupType.SmallCaution);
+            PopupTo(blocked, actor, actor, PopupType.SmallCaution);
             return;
         }
 
@@ -932,7 +932,7 @@ public sealed partial class IntimacySystem
         group.Pending = proposal;
         foreach (var uid in proposal.Waiting)
         {
-            _popup.PopupEntity(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(activity.Name))),
+            PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(activity.Name))),
                 uid, uid, PopupType.Medium);
         }
 

@@ -7,6 +7,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Humanoid; // Claw Command
 using Content.Shared.Interaction; // Claw Command
 using Content.Shared._ClawCommand.InteractionVerbs.Events;
+using Content.Shared._ClawCommand.Silicons.StationAi; // Claw Command
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
@@ -35,6 +36,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!; // Claw Command
     [Dependency] private HumanoidProfileSystem _humanoid = default!; // Claw Command
+    [Dependency] private SharedStationAiHologramSystem _hologram = default!; // Claw Command
 
     public override void Initialize()
     {
@@ -123,6 +125,11 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         if (!TryComp<OwnInteractionVerbsComponent>(ctx.User, out var ownVerbs)
             || !force && !IsCooldownReady(proto, ctx, out _, ownVerbs))
             return false;
+
+        // Claw Command - a station AI's hologram has nothing to touch: hands-on verbs go right through it, with their
+        // own lines and none of their effects. Looking, waving and the like run as usual.
+        if (proto.DoContactInteraction && _hologram.TryPassThrough(ctx.Target, ctx.User, proto))
+            return true;
 
         // If contest advantage wasn't calculated yet, calculate it now and ensure it's in the allowed range
         var advantageOk = true;
@@ -299,7 +306,16 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             return false;
         }
 
-        if (proto.Requirement?.IsMet(ctx, proto, _deps) == false)
+        // Claw Command - verbs aimed at a station AI's hologram are offered as if aimed at the AI it shows (alive, a
+        // mind...), since the hologram itself has no body for them to check. Range is still measured to the hologram.
+        var checkCtx = ctx;
+        if (_hologram.TryGetProjectedAi(ctx.Target, out var projectedAi))
+        {
+            checkCtx = new InteractionArgs(ctx);
+            checkCtx.Target = projectedAi;
+        }
+
+        if (proto.Requirement?.IsMet(checkCtx, proto, _deps) == false)
         {
             shouldSkip = proto.HideByRequirement;
             errLocale = "interaction-verb-invalid";
@@ -307,7 +323,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         }
 
         // TODO: we skip this check since the client is not aware of actions. This should be changed, maybe make actions mixed server/client?
-        if (proto.Action?.IsAllowed(ctx, proto, _deps) != true && !_netMgr.IsClient)
+        if (proto.Action?.IsAllowed(checkCtx, proto, _deps) != true && !_netMgr.IsClient)
         {
             shouldSkip = proto.HideWhenInvalid;
             errLocale = "interaction-verb-invalid";
@@ -440,7 +456,9 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         var userPopupTarget = spec.EffectTarget is User or UserThenTarget or TargetThenUser ? performer : tgt;
         var targetPopupTarget = spec.EffectTarget is Target or UserThenTarget or TargetThenUser ? tgt : performer;
         var othersPopupTarget = spec.EffectTarget is Target or UserThenTarget ? tgt : performer;
-        var bystanderFilter = Filter.Pvs(othersPopupTarget).RemoveWhereAttachedEntity(uid => uid == performer || uid == tgt);
+        // Claw Command - a station AI hearing about its hologram gets the target's lines, not the bystanders'.
+        var tgtPlayer = _hologram.ControllerOf(tgt);
+        var bystanderFilter = Filter.Pvs(othersPopupTarget).RemoveWhereAttachedEntity(uid => uid == performer || uid == tgt || uid == tgtPlayer);
 
         // Popups
         if (_protoMgr.TryIndex(spec.Popup, out var popupProto))
@@ -464,7 +482,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             // Target popup
             var tgtKey = popupProto.TargetSuffix ?? popupProto.OthersSuffix;
             if (tgtKey is not null && performer != tgt)
-                ShowPopup(Loc.GetString($"{locBase}-{tgtKey}-popup", locParams), targetPopupTarget, Filter.Entities(tgt), false, popupProto);
+                ShowPopup(Loc.GetString($"{locBase}-{tgtKey}-popup", locParams), targetPopupTarget, Filter.Entities(tgtPlayer), false, popupProto);
 
             // Others popup
             var othersKey = popupProto.OthersSuffix;
@@ -476,7 +494,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         if (spec.Sound is { } snd)
         {
             // TODO we have a choice between having an accurate sound source or saving on an entity spawn...
-            _sfx.PlayEntity(snd, Filter.Entities(performer, tgt), tgt, false, spec.SoundParams ?? snd.Params);
+            _sfx.PlayEntity(snd, Filter.Entities(performer, tgtPlayer), tgt, false, spec.SoundParams ?? snd.Params);
 
             if (spec.SoundPerceivedByOthers)
                 _sfx.PlayEntity(snd, bystanderFilter, othersPopupTarget, false, spec.SoundParams ?? snd.Params);

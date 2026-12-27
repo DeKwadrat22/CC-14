@@ -96,6 +96,7 @@
   order: 4
   a:
     name: intimacy-role-behind
+    decidesDepth: true # Claw Command - this side decides how deep
     view: Back
     reach:
       Back:
@@ -128,6 +129,7 @@
   order: 5
   a:
     name: intimacy-role-pinning
+    decidesDepth: true # Claw Command - this side decides how deep
     view: Front
     reach:
       Front:
@@ -194,6 +196,7 @@
   order: 11
   a:
     name: intimacy-role-behind
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Kneeling
     view: Back
     size:
@@ -249,6 +252,7 @@
         tail: [ Waist, Thighs ]
   b:
     name: intimacy-role-inlap
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     reach:
@@ -288,6 +292,7 @@
         tail: [ Waist, Thighs ]
   b:
     name: intimacy-role-inlap
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     reach:
@@ -366,6 +371,7 @@
   order: 31
   a:
     name: intimacy-role-bigspoon
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Lying
     view: Back
     reach:
@@ -403,6 +409,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-ontop
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Lying
     view: Front
     size:
@@ -445,6 +452,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-astride
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     size:
@@ -540,6 +548,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-lifting
+    decidesDepth: true # Claw Command - this side decides how deep
     view: Front
     size:
     - axis: Weight
@@ -580,6 +589,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-holdingup
+    decidesDepth: true # Claw Command - this side decides how deep
     view: Front
     size:
     - axis: Weight
@@ -892,6 +902,7 @@
         tail: [ Thighs, Waist ]
   b:
     name: intimacy-role-ridingthigh
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     reach:
@@ -952,6 +963,7 @@
   order: 55
   a:
     name: intimacy-role-caging
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Lying
     view: Front
     size:
@@ -1099,6 +1111,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-astride-reverse
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     size:
@@ -1136,6 +1149,7 @@
   sizeBy: Weight
   a:
     name: intimacy-role-facesitter
+    decidesDepth: true # Claw Command - this side decides how deep
     posture: Sitting
     view: Front
     requiresBare: [ Groin ]

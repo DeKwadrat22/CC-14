@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using System.Numerics;
 using Content.Shared._ClawCommand.Intimacy;
 using Robust.Client.GameObjects;
@@ -14,7 +15,9 @@ namespace Content.Client._ClawCommand.Intimacy;
 
 /// <summary>
 ///     Claw Command - the partner, large: their live sprite (clothes, markings, blinking, wagging and all) with the
-///     body zones drawn over it. Zones that can be touched right now glow; hovering one names it, clicking selects it.
+///     body zones drawn over it, but only near the mouse. Zones that can be touched glow; the ones near the mouse are
+///     named right there, with their icons; clicking picks the one under it, and the wheel switches between parts that
+///     overlap. This is the only way to pick a part: there is no list of them to read.
 /// </summary>
 public sealed class IntimacyBodyView : Control
 {
@@ -46,6 +49,26 @@ public sealed class IntimacyBodyView : Control
     ///     Zones within this many (unscaled) pixels of the mouse are drawn, fading out towards the edge.
     /// </summary>
     private const float RevealRadius = 56f;
+
+    /// <summary>
+    ///     At most this many names are written near the mouse at once (the one under it always is).
+    /// </summary>
+    private const int MaxLabels = 5;
+
+    private static readonly Color LabelBack = Color.Black.WithAlpha(0.72f);
+    private static readonly Color LabelText = Color.FromHex("#FFE4EF");
+    private static readonly Color LabelHover = Color.FromHex("#FFFFFF");
+    private static readonly Color LabelUnreachable = Color.FromHex("#9A9AA8");
+
+    /// <summary>
+    ///     Which of the zones under the mouse is picked when several overlap; the wheel moves it along.
+    /// </summary>
+    private int _cycle;
+
+    /// <summary>
+    ///     How many zones overlap under the mouse right now (the wheel cycles through them).
+    /// </summary>
+    public int OverlapCount { get; private set; }
 
     public event Action<ProtoId<IntimacyZonePrototype>>? OnZoneClicked;
     public event Action<ProtoId<IntimacyZonePrototype>?>? OnZoneHovered;
@@ -152,33 +175,43 @@ public sealed class IntimacyBodyView : Control
         }
     }
 
-    private IntimacyZoneState? ZoneAt(Vector2 pixelPos)
+    /// <summary>
+    ///     Every zone under a point, the most specific first (higher priority, then smaller).
+    /// </summary>
+    private List<IntimacyZoneState> ZonesAt(Vector2 pixelPos)
     {
-        IntimacyZoneState? best = null;
-        var bestPriority = int.MinValue;
-        var bestArea = float.MaxValue;
-
+        var found = new List<(int Priority, float Area, IntimacyZoneState Zone)>();
         foreach (var zone in _zones)
         {
             if (!_proto.TryIndex(zone.Zone, out var proto))
                 continue;
 
+            var bestArea = float.MaxValue;
             foreach (var rect in ZoneRects(zone))
             {
-                if (!rect.Contains(pixelPos))
-                    continue;
-
-                var area = rect.Width * rect.Height;
-                if (proto.Priority > bestPriority || proto.Priority == bestPriority && area < bestArea)
-                {
-                    best = zone;
-                    bestPriority = proto.Priority;
-                    bestArea = area;
-                }
+                if (rect.Contains(pixelPos))
+                    bestArea = MathF.Min(bestArea, rect.Width * rect.Height);
             }
+
+            if (bestArea < float.MaxValue)
+                found.Add((proto.Priority, bestArea, zone));
         }
 
-        return best;
+        found.Sort((a, b) => a.Priority != b.Priority ? b.Priority.CompareTo(a.Priority) : a.Area.CompareTo(b.Area));
+        return found.Select(f => f.Zone).ToList();
+    }
+
+    /// <summary>
+    ///     The zone a click there picks: the most specific one, or the one the wheel moved to.
+    /// </summary>
+    private IntimacyZoneState? ZoneAt(Vector2 pixelPos)
+    {
+        var zones = ZonesAt(pixelPos);
+        OverlapCount = zones.Count;
+        if (zones.Count == 0)
+            return null;
+
+        return zones[(_cycle % zones.Count + zones.Count) % zones.Count];
     }
 
     private void DrawZones(DrawingHandleScreen handle)
@@ -227,6 +260,67 @@ public sealed class IntimacyBodyView : Control
                     handle.DrawRect(new UIBox2(rect.Left + 1, rect.Top + 1, rect.Right - 1, rect.Bottom - 1), edge, filled: false);
                 }
             }
+        }
+
+        DrawLabels(handle, mouse);
+    }
+
+    /// <summary>
+    ///     Names on the zones near the mouse: the one under it first and brightest, then the closest others that fit
+    ///     without covering each other.
+    /// </summary>
+    private void DrawLabels(DrawingHandleScreen handle, Vector2 mouse)
+    {
+        var radius = RevealRadius * UIScale;
+        var candidates = new List<(float Distance, IntimacyZoneState Zone, UIBox2 Rect)>();
+        foreach (var zone in _zones)
+        {
+            UIBox2? nearest = null;
+            var distance = float.MaxValue;
+            foreach (var rect in ZoneRects(zone))
+            {
+                var d = DistanceTo(rect, mouse);
+                if (d < distance)
+                {
+                    distance = d;
+                    nearest = rect;
+                }
+            }
+
+            if (nearest is { } box && (zone.Zone == _hovered || distance < radius * 0.6f))
+                candidates.Add((zone.Zone == _hovered ? -1f : distance, zone, box));
+        }
+
+        candidates.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+
+        var font = IntimacyStyle.Font(10);
+        var hoverFont = IntimacyStyle.Font(11, bold: true);
+        var placed = new List<UIBox2>();
+        var pad = 3f * UIScale;
+        foreach (var (_, zone, rect) in candidates)
+        {
+            if (placed.Count >= MaxLabels)
+                break;
+
+            var hovered = zone.Zone == _hovered;
+            var text = zone.Name;
+            var labelFont = hovered ? hoverFont : font;
+            var size = handle.GetDimensions(labelFont, text, UIScale);
+
+            // Above the zone if there's room, else below it; kept inside the view.
+            var x = Math.Clamp(rect.Center.X - size.X / 2f, pad, MathF.Max(pad, PixelSize.X - size.X - pad));
+            var y = rect.Top - size.Y - pad * 2;
+            if (y < pad)
+                y = rect.Bottom + pad;
+
+            var box = new UIBox2(x - pad, y - pad, x + size.X + pad, y + size.Y + pad);
+            if (!hovered && placed.Any(p => p.Intersects(box)))
+                continue;
+
+            placed.Add(box);
+            handle.DrawRect(box, LabelBack);
+            var color = !_connected || zone.Reachable ? (hovered ? LabelHover : LabelText) : LabelUnreachable;
+            handle.DrawString(labelFont, new Vector2(x, y), text, UIScale, color);
         }
     }
 
@@ -304,7 +398,25 @@ public sealed class IntimacyBodyView : Control
         {
             base.MouseMove(args);
             owner._mouse = args.RelativePixelPosition;
+
+            // A new spot starts at its most specific part again.
+            var under = owner.ZonesAt(args.RelativePixelPosition);
+            if (owner._hovered is { } current && under.All(z => z.Zone != current))
+                owner._cycle = 0;
+
             owner.SetHovered(owner.ZoneAt(args.RelativePixelPosition)?.Zone);
+        }
+
+        protected override void MouseWheel(GUIMouseWheelEventArgs args)
+        {
+            base.MouseWheel(args);
+            if (owner._mouse is not { } mouse || owner.ZonesAt(mouse).Count < 2)
+                return;
+
+            // Parts that overlap (groin and what's there, chest and breasts): the wheel picks between them.
+            owner._cycle += args.Delta.Y > 0 ? 1 : -1;
+            owner.SetHovered(owner.ZoneAt(mouse)?.Zone);
+            args.Handle();
         }
 
         protected override void MouseExited()

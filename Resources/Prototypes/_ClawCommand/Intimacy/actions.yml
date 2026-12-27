@@ -144,7 +144,7 @@
   intensity: 0.55
   sound:
     collection: IntimacyKiss
-  zones: [ Lips, Face, Ears, Neck, Nape, Shoulders, Arms, Hands, Chest, Belly, Back, LowerBack, Hips, Rear, Groin, Thighs, Feet, Tail, Breasts, Penis, Balls, Vagina ]
+  zones: [ Lips, Face, Hair, Ears, Neck, Nape, Shoulders, Arms, Hands, Chest, Belly, Back, LowerBack, Hips, Rear, Groin, Thighs, Feet, Tail, Breasts, Penis, Balls, Vagina ]
 
 - type: intimacyAction
   id: Lick

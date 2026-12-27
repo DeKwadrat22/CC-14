@@ -196,6 +196,47 @@ intimacy-pace-name-steady = Steady
 intimacy-pace-name-fast = Fast
 intimacy-pace-name-frantic = Frantic
 
+## The panel's layout (icons and meters).
+intimacy-ui-pace = Pace
+intimacy-ui-off-view = Out of view:
+intimacy-ui-touch-hint = Move the mouse over {$name} on the left: the parts there show their names. Click one to touch it, scroll to switch between parts that overlap.
+intimacy-ui-hover-overlap = {$text}   (scroll: {$count} parts here)
+intimacy-ui-section-activities = Things to do together
+intimacy-ui-section-positions = Positions
+intimacy-ui-you-title = You
+intimacy-ui-stance-prefix = {""}Stance:{" "}
+intimacy-ui-mood-prefix = {""}Mood:{" "}
+intimacy-ui-settings-tooltip = Settings
+intimacy-ui-consent-short = How consent works here (hover for the rules)
+intimacy-category-short-standing = Standing
+intimacy-category-short-kneeling = Kneeling
+intimacy-category-short-sitting = Sitting
+intimacy-category-short-lying = Lying
+intimacy-category-short-lifted = Lifted
+intimacy-category-short-size = Size play
+intimacy-category-short-feet = Feet
+intimacy-category-short-group = Group
+intimacy-ui-category-all = All
+intimacy-ui-pick-side = {$position}: which side do you take?
+intimacy-ui-cancel = Cancel
+
+## How deep (while a cock is inside one of them, or in a mouth).
+intimacy-ui-depth = Depth
+intimacy-depth-name-tip = Just the tip
+intimacy-depth-name-shallow = Shallow
+intimacy-depth-name-deep = Deep
+intimacy-depth-name-hilt = To the hilt
+intimacy-depth-name-knot = Knotted
+intimacy-depth-name-mouth-hilt = Down the throat
+intimacy-ui-depth-you-dominant = You decide how deep: you're in charge.
+intimacy-ui-depth-you-position = You decide how deep: you're the {$role}.
+intimacy-ui-depth-you-lead = You decide how deep: you're leading.
+intimacy-ui-depth-other-dominant = {$name} is in charge and decides how deep. Click a depth to ask for it.
+intimacy-ui-depth-other-position = {$name} decides how deep as the {$role}. Click a depth to ask for it.
+intimacy-ui-depth-other-lead = {$name} leads this and decides how deep. Click a depth to ask for it.
+intimacy-ui-depth-ask-popup = {CAPITALIZE(THE($user))} asks for it: {$depth}.
+intimacy-ui-depth-ask-tooltip = Ask for it: {$depth}
+
 intimacy-category-standing = Standing
 intimacy-category-kneeling = Kneeling
 intimacy-category-sitting = Sitting

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._ClawCommand.Intimacy;
@@ -76,6 +77,36 @@ public sealed class IntimacyTextTest
             {
                 Check(activity.ID, activity.Name);
                 Check(activity.ID, activity.Description);
+
+                // Versions where a cock goes inside need lines for every depth it can be at.
+                foreach (var lines in activity.AnatomyLines)
+                {
+                    if (lines.Penetrator == null)
+                        continue;
+
+                    foreach (var depth in Enum.GetValues<IntimacyDepth>())
+                    {
+                        if (depth == IntimacyDepth.Knot && lines.Into == IntimacyPenetration.Mouth)
+                            continue;
+
+                        // The knot depth is "tied" in running lines ("-knot-" means a knotted cock at any depth).
+                        var word = depth == IntimacyDepth.Knot ? "tied" : depth.ToString().ToLowerInvariant();
+                        Check(activity.ID, $"intimacy-activity-{activity.ID.ToLowerInvariant()}-{lines.Key}-{word}-1");
+                    }
+                }
+            }
+
+            // The depth meter's names, and the generic lines for changing depth.
+            foreach (var depth in Enum.GetValues<IntimacyDepth>())
+            {
+                var key = depth.ToString().ToLowerInvariant();
+                Check("depth", $"intimacy-depth-name-{key}");
+                foreach (var role in new[] { "giving", "taking" })
+                {
+                    Check("depth", $"intimacy-depth-body-{key}-{role}-1");
+                    if (depth != IntimacyDepth.Knot)
+                        Check("depth", $"intimacy-depth-mouth-{key}-{role}-1");
+                }
             }
 
             foreach (var mood in proto.EnumeratePrototypes<IntimacyMoodPrototype>())

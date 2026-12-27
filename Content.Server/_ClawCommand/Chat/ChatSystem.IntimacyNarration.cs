@@ -40,7 +40,13 @@ public sealed partial class ChatSystem
                 continue;
             }
 
-            if (data.Range <= range && _examineSystem.InRangeUnOccluded(source, listener, range))
+            // Someone watching through another entity sees from there: a station AI through its eye, standing in for its
+            // hologram while it projects itself at a holopad.
+            var viewer = TryComp<EyeComponent>(listener, out var eye) && eye.Target is { } watched && Exists(watched)
+                ? watched
+                : listener;
+
+            if (data.Range <= range && _examineSystem.InRangeUnOccluded(source, viewer, range))
                 _chatManager.ChatMessageToOne(ChatChannel.Subtle, message, wrappedMessage, source, false, session.Channel);
         }
     }
