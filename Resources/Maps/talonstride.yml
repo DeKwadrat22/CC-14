@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/27/2026 02:19:19
-  entityCount: 12191
+  entityCount: 12219
 maps:
 - 1
 grids:
@@ -5279,6 +5279,146 @@ entities:
       pos: 31.5,20.5
 - proto: CableApcExtension
   entities:
+  - uid: 12200
+    components:
+    - type: Transform
+      parent: 2
+      pos: 82.5,91.5
+  - uid: 12201
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,95.5
+  - uid: 12202
+    components:
+    - type: Transform
+      parent: 2
+      pos: 82.5,35.5
+  - uid: 12203
+    components:
+    - type: Transform
+      parent: 2
+      pos: 81.5,35.5
+  - uid: 12204
+    components:
+    - type: Transform
+      parent: 2
+      pos: 84.5,39.5
+  - uid: 12205
+    components:
+    - type: Transform
+      parent: 2
+      pos: 84.5,40.5
+  - uid: 12206
+    components:
+    - type: Transform
+      parent: 2
+      pos: 87.5,37.5
+  - uid: 12207
+    components:
+    - type: Transform
+      parent: 2
+      pos: 86.5,37.5
+  - uid: 12208
+    components:
+    - type: Transform
+      parent: 2
+      pos: 85.5,37.5
+  - uid: 12209
+    components:
+    - type: Transform
+      parent: 2
+      pos: 84.5,37.5
+  - uid: 12210
+    components:
+    - type: Transform
+      parent: 2
+      pos: 84.5,38.5
+  - uid: 12211
+    components:
+    - type: Transform
+      parent: 2
+      pos: 91.5,43.5
+  - uid: 12212
+    components:
+    - type: Transform
+      parent: 2
+      pos: 91.5,44.5
+  - uid: 12213
+    components:
+    - type: Transform
+      parent: 2
+      pos: 90.5,45.5
+  - uid: 12214
+    components:
+    - type: Transform
+      parent: 2
+      pos: 90.5,44.5
+  - uid: 12215
+    components:
+    - type: Transform
+      parent: 2
+      pos: 40.5,12.5
+  - uid: 12216
+    components:
+    - type: Transform
+      parent: 2
+      pos: 40.5,13.5
+  - uid: 12217
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,90.5
+  - uid: 12218
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,91.5
+  - uid: 12219
+    components:
+    - type: Transform
+      parent: 2
+      pos: 12.5,93.5
+  - uid: 12220
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,93.5
+  - uid: 12221
+    components:
+    - type: Transform
+      parent: 2
+      pos: 88.5,75.5
+  - uid: 12222
+    components:
+    - type: Transform
+      parent: 2
+      pos: 89.5,75.5
+  - uid: 12223
+    components:
+    - type: Transform
+      parent: 2
+      pos: 90.5,75.5
+  - uid: 12224
+    components:
+    - type: Transform
+      parent: 2
+      pos: 91.5,73.5
+  - uid: 12225
+    components:
+    - type: Transform
+      parent: 2
+      pos: 91.5,74.5
+  - uid: 12226
+    components:
+    - type: Transform
+      parent: 2
+      pos: 94.5,88.5
+  - uid: 12227
+    components:
+    - type: Transform
+      parent: 2
+      pos: 94.5,87.5
   - uid: 23
     components:
     - type: Transform
