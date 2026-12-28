@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/27/2026 02:19:19
-  entityCount: 12219
+  entityCount: 12217
 maps:
 - 1
 grids:
@@ -144,7 +144,7 @@ entities:
     - type: MapAtmosphere
       space: False
       mixture:
-        temperature: 213.15
+        temperature: 253.15
         volume: 2500
         moles:
           Oxygen: 21.824879
@@ -418,7 +418,7 @@ entities:
           moles:
             Oxygen: 27.225372
             Nitrogen: 102.419266
-        - temperature: 213.15
+        - temperature: 253.15
           volume: 2500
           moles:
             Oxygen: 21.824879
@@ -49077,42 +49077,6 @@ entities:
         BRING ME THE FORBIDDEN CORGI OF THE GODS
 
         AND BE BESTOWED WITH REWARDS
-  - uid: 6397
-    components:
-    - type: Transform
-      parent: 2
-      pos: 3.5050383,41.528908
-    - type: Paper
-      stampState: paper_stamp-centcom
-      stampedBy:
-      - stampedName: stamp-component-stamped-name-centcom
-        stampedColor: '#006600FF'
-      content: >-
-        THE SPARE ALL ACCESS ID card cabinet is situated inside security in the armory. All access is only easily granted when a Warden or Head of Security are present.
-
-
-        In case they aren't present but you still want all access as command: please ask some brave crew to hack into the armory with you to get the all access card!
-
-
-        We have tighter security protocols in the city due to the higher population density.
-  - uid: 7262
-    components:
-    - type: Transform
-      parent: 2
-      pos: 14.5233135,44.6977
-    - type: Paper
-      stampState: paper_stamp-centcom
-      stampedBy:
-      - stampedName: stamp-component-stamped-name-centcom
-        stampedColor: '#006600FF'
-      content: >-
-        THE SPARE ALL ACCESS ID card cabinet is situated inside security in the armory. All access is only easily granted when a Warden or Head of Security are present.
-
-
-        In case they aren't present but you still want all access as command: please ask some brave crew to hack into the armory with you to get the all access card!
-
-
-        We have tighter security protocols in the city due to the higher population density.
   - uid: 9987
     components:
     - type: Transform
@@ -71990,12 +71954,6 @@ entities:
     - type: Door
       state: Opening
       secondsUntilStateChange: -177492.45
-  - uid: 3438
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 16.5,71.5
   - uid: 3893
     components:
     - type: Transform
@@ -72121,6 +72079,14 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 84.5,91.5
+- proto: WindoorSecurityLocked
+  entities:
+  - uid: 3438
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 16.5,71.5
 - proto: WindoorServiceLocked
   entities:
   - uid: 6115

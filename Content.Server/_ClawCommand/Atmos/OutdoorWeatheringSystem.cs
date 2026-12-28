@@ -69,7 +69,8 @@ public sealed partial class OutdoorWeatheringSystem : EntitySystem
     /// <summary>
     ///     The floor tiles open air reaches: flood out from every floor tile next to open ground (a tile with no floor,
     ///     or one that counts as space), through tiles with nothing airtight on them. Doors count as walls whether open
-    ///     or not, so an open airlock never turns the station into outdoors.
+    ///     or not, so an open airlock never turns the station into outdoors, and so does a doorless doorway (a one-tile
+    ///     gap between two walls): a room behind one stays indoors.
     /// </summary>
     private void FindOutdoors(Entity<OutdoorWeatheringComponent, MapGridComponent> ent)
     {
@@ -81,7 +82,7 @@ public sealed partial class OutdoorWeatheringSystem : EntitySystem
         while (tiles.MoveNext(out var tileRef))
         {
             var indices = tileRef.Value.GridIndices;
-            if (IsOpenGround(uid, grid, indices) || IsBlocked(uid, grid, indices))
+            if (IsOpenGround(uid, grid, indices) || IsBlocked(uid, grid, indices) || IsDoorway(uid, grid, indices))
                 continue;
 
             foreach (var offset in Neighbours)
@@ -100,7 +101,8 @@ public sealed partial class OutdoorWeatheringSystem : EntitySystem
             foreach (var offset in Neighbours)
             {
                 var next = indices + offset;
-                if (weathering.Outdoors.Contains(next) || IsOpenGround(uid, grid, next) || IsBlocked(uid, grid, next))
+                if (weathering.Outdoors.Contains(next) || IsOpenGround(uid, grid, next) || IsBlocked(uid, grid, next)
+                    || IsDoorway(uid, grid, next))
                     continue;
 
                 weathering.Outdoors.Add(next);
@@ -132,6 +134,15 @@ public sealed partial class OutdoorWeatheringSystem : EntitySystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    ///     A floor tile with walls on two opposite sides: a doorway (with or without a door) or a one-wide passage.
+    /// </summary>
+    private bool IsDoorway(EntityUid uid, MapGridComponent grid, Vector2i indices)
+    {
+        return IsBlocked(uid, grid, indices + new Vector2i(1, 0)) && IsBlocked(uid, grid, indices + new Vector2i(-1, 0))
+               || IsBlocked(uid, grid, indices + new Vector2i(0, 1)) && IsBlocked(uid, grid, indices + new Vector2i(0, -1));
     }
 
     private void Weather(Entity<OutdoorWeatheringComponent> ent, EntityUid map, GasMixture planet)

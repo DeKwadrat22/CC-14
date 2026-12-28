@@ -60,7 +60,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      600: Dead
   - type: Damageable
     damageModifierSet: Hierophant
   - type: Injurable
@@ -128,7 +128,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      600: Dead
   - type: Damageable
     damageModifierSet: Hierophant
   - type: Injurable
@@ -145,14 +145,14 @@
   - type: MegafaunaAggroRadius
     radius: 7
   - type: Anger
-    totalHp: 1000
+    totalHp: 600
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.15
   - type: MobPhases
     phaseThresholds:
       0: 1
-      500: 2
+      300: 2
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity
@@ -218,7 +218,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      600: Dead
   - type: Tag
     tags:
     - CannotSuicide
@@ -244,14 +244,14 @@
   - type: MegafaunaAggroRadius
     radius: 7
   - type: Anger
-    totalHp: 1000
+    totalHp: 600
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.15
   - type: MobPhases
     phaseThresholds:
       0: 1
-      500: 2
+      300: 2
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity
@@ -322,7 +322,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      600: Dead
   - type: TileMovement
   - type: BossMusic
     soundId: Miniboss
@@ -348,14 +348,14 @@
   - type: MegafaunaAggroRadius
     radius: 7
   - type: Anger
-    totalHp: 1000
+    totalHp: 600
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.15
   - type: MobPhases
     phaseThresholds:
       0: 1
-      500: 2
+      300: 2
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity
@@ -406,7 +406,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      600: Dead
   - type: Damageable
     damageModifierSet: Hierophant
   - type: Injurable
@@ -425,14 +425,14 @@
   - type: MegafaunaAggroRadius
     radius: 7
   - type: Anger
-    totalHp: 1000
+    totalHp: 600
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.15
   - type: MobPhases
     phaseThresholds:
       0: 1
-      500: 2
+      300: 2
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity

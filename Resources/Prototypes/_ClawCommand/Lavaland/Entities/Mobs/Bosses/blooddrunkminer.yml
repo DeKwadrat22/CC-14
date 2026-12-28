@@ -62,7 +62,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      1000: Dead
   - type: Damageable
     damageModifierSet: Hierophant
   - type: Injurable
@@ -88,14 +88,14 @@
   - type: MegafaunaAggroRadius
     radius: 12
   - type: Anger
-    totalHp: 2000
+    totalHp: 1000
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.2
   - type: MobPhases
     phaseThresholds:
       0: 1
-      1000: 2
+      500: 2
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity

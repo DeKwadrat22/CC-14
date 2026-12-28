@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/23/2026 08:58:30
-  entityCount: 2517
+  entityCount: 2518
 maps: []
 grids:
 - 1
@@ -4436,6 +4436,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 11.5,15.5
+  - uid: 2518
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,15.5
   - uid: 713
     components:
     - type: Transform

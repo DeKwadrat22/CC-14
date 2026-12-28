@@ -77,7 +77,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2500: Dead
+      1500: Dead
   - type: Tag
     tags:
     - CannotSuicide
@@ -90,14 +90,14 @@
     - ActionHierophantBlink
   - type: Fauna
   - type: Anger
-    totalHp: 2500
+    totalHp: 1500
   - type: Aggressive
     forgiveRange: 25
   - type: MobPhases
     phaseThresholds:
       0:    1
-      1000: 2
-      2000: 3
+      600: 2
+      1200: 3
   - type: BossMusic
     soundId: Hierophant
   - type: TileMovement

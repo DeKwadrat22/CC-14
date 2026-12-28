@@ -61,7 +61,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2500: Dead
+      1500: Dead
   - type: Damageable
     damageModifierSet: Hierophant
   - type: Injurable
@@ -100,15 +100,15 @@
     sound:
       path: /Audio/Effects/demon_consume.ogg
   - type: Anger
-    totalHp: 2500
+    totalHp: 1500
   - type: AngerPlayerScaling
     angerScale: 1.1
     hpScale: 1.2
   - type: MobPhases
     phaseThresholds:
       0: 1
-      900: 2
-      1800: 3
+      540: 2
+      1080: 3
   - type: MegafaunaGodmode
   - type: MegafaunaRejuvenate
   - type: DamageSquareImmunity

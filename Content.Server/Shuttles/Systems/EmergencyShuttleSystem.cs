@@ -287,6 +287,17 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
             };
         }
 
+        // Claw Command - a pooled shuttle that can't reach the evac dock right now is swapped for the station's own one when that can.
+        if (_evacPool.TrySwapForOwn((stationUid, stationShuttle), stationShuttle.EmergencyShuttle.Value, targetGrid.Value, out var replacement))
+        {
+            stationShuttle.EmergencyShuttle = replacement;
+            EnsureComp<ProtectedGridComponent>(replacement.Value);
+            EnsureComp<PreventPilotComponent>(replacement.Value);
+            EnsureComp<EmergencyShuttleComponent>(replacement.Value);
+            shuttle = Comp<ShuttleComponent>(replacement.Value);
+        }
+        // Claw Command end
+
         ShuttleDockResultType resultType;
         if (_shuttle.TryFTLDock(stationShuttle.EmergencyShuttle.Value, shuttle, targetGrid.Value, out var config, DockTag))
         {
@@ -663,6 +674,9 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         EnsureComp<ProtectedGridComponent>(shuttle.Value);
         EnsureComp<PreventPilotComponent>(shuttle.Value);
         EnsureComp<EmergencyShuttleComponent>(shuttle.Value);
+        // Claw Command - remember a pooled shuttle, so it can be swapped for the station's own if the evac dock is blocked.
+        if (shuttlePath != ent.Comp1.EmergencyShuttlePath)
+            _evacPool.MarkPooled(shuttle.Value, shuttlePath);
 
         Log.Info($"Added emergency shuttle {ToPrettyString(shuttle)} for station {ToPrettyString(ent)} and centcomm {ToPrettyString(ent.Comp2.Entity)}");
     }
