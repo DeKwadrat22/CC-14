@@ -52,6 +52,7 @@
                     <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="3">
                         <CheckBox Name="AutoReactBox" />
                         <CheckBox Name="InvitesBox" />
+                        <CheckBox Name="AutoAcceptBox" />
                         <CheckBox Name="NarrationFarBox" />
                         <Label Name="ConsentHint" MouseFilter="Stop" />
                     </BoxContainer>

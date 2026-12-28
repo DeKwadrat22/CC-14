@@ -56,4 +56,11 @@ public sealed partial class ClawCCVars
     /// </summary>
     public static readonly CVarDef<bool> IntimacyNarrationFar =
         CVarDef.Create("ic.intimacy_narration_far", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Per player: say yes to every suggestion partners make in the intimacy panel (positions, activities, coming
+    /// together, group arrangements and activities, depth). Off by default; the panels still need opening on each other.
+    /// </summary>
+    public static readonly CVarDef<bool> IntimacyAutoAccept =
+        CVarDef.Create("ic.intimacy_auto_accept", false, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 }

@@ -50,6 +50,12 @@ public sealed partial class IntimacySystem
             Expires = _timing.CurTime + ProposalLifetime,
         };
 
+        if (AutoAccepts(target))
+        {
+            AcceptPending(session, target);
+            return;
+        }
+
         PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(position.Name))),
             target, target, PopupType.Medium);
 
@@ -89,6 +95,12 @@ public sealed partial class IntimacySystem
             Variant = variant,
             Expires = _timing.CurTime + ProposalLifetime,
         };
+
+        if (AutoAccepts(target))
+        {
+            AcceptPending(session, target);
+            return;
+        }
 
         PopupTo(Loc.GetString("intimacy-proposal-popup", ("user", Ident(actor)), ("what", Loc.GetString(activity.Name))),
             target, target, PopupType.Medium);
@@ -134,15 +146,28 @@ public sealed partial class IntimacySystem
             return;
         }
 
-        session.Pending = null;
-
         if (!msg.Accept)
         {
+            session.Pending = null;
             PopupTo(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
                 pending.From, pending.From, PopupType.Medium);
             RefreshBoth(session);
             return;
         }
+
+        AcceptPending(session, actor);
+    }
+
+    /// <summary>
+    ///     <paramref name="actor"/> says yes to what their partner suggested (by answering, or ahead of time with
+    ///     auto-accept on).
+    /// </summary>
+    private void AcceptPending(Session session, EntityUid actor)
+    {
+        if (session.Pending is not { } pending || pending.From == actor)
+            return;
+
+        session.Pending = null;
 
         switch (pending.Kind)
         {

@@ -98,6 +98,12 @@ public sealed partial class IntimacySystem
             Expires = _timing.CurTime + TimeSpan.FromSeconds(20),
         };
 
+        if (AutoAccepts(target))
+        {
+            AcceptPending(session, target);
+            return;
+        }
+
         PopupTo(Loc.GetString("intimacy-together-popup", ("user", Ident(actor))), target, target, PopupType.Medium);
         RefreshBoth(session);
     }

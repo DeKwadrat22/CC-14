@@ -337,8 +337,15 @@ public sealed partial class IntimacySystem
 
         foreach (var uid in cast.Values)
         {
-            if (uid != actor)
+            if (uid != actor && !AutoAccepts(uid))
                 proposal.Waiting.Add(uid);
+        }
+
+        // Everyone in it says yes to everything: nothing to wait for.
+        if (proposal.Waiting.Count == 0)
+        {
+            CompleteGroupProposal(group, proposal);
+            return;
         }
 
         group.Pending = proposal;
@@ -407,6 +414,14 @@ public sealed partial class IntimacySystem
             return;
         }
 
+        CompleteGroupProposal(group, pending);
+    }
+
+    /// <summary>
+    ///     Everyone asked said yes: do it, if it still can be done.
+    /// </summary>
+    private void CompleteGroupProposal(Group group, GroupProposal pending)
+    {
         group.Pending = null;
         switch (pending.Kind)
         {
@@ -917,11 +932,11 @@ public sealed partial class IntimacySystem
 
         foreach (var uid in Participants(activity, arrangement.Cast))
         {
-            if (uid != actor)
+            if (uid != actor && !AutoAccepts(uid))
                 proposal.Waiting.Add(uid);
         }
 
-        // Nobody else in it: nothing to ask.
+        // Nobody else in it, or everyone in it says yes to everything: nothing to ask.
         if (proposal.Waiting.Count == 0)
         {
             StartGroupActivity(group, activity, actor);

@@ -65,6 +65,7 @@ public sealed partial class IntimacyWindow : FancyWindow
     private readonly IntimacyIconButton _leaveButton;
     private readonly IntimacyIconButton _acceptButton;
     private readonly IntimacyIconButton _declineButton;
+    private readonly IntimacyIconButton _alwaysAcceptButton;
     private readonly IntimacyIconButton _groupStopButton;
     private readonly IntimacyIconButton _leaveArrangementButton;
 
@@ -160,7 +161,21 @@ public sealed partial class IntimacyWindow : FancyWindow
         _declineButton.TextLabel.Align = Label.AlignMode.Center;
         _declineButton.MinWidth = 110;
         _declineButton.OnPressed += _ => Respond(false);
+
+        // Accept this one and every one after it, without opening the settings.
+        _alwaysAcceptButton = IntimacyStyle.Button(null, Loc.GetString("intimacy-ui-always-accept"),
+            Loc.GetString("intimacy-ui-always-accept-tooltip"), AcceptTint, expand: false, fontSize: 12);
+        _alwaysAcceptButton.Strength = 0.35f;
+        _alwaysAcceptButton.TextLabel.Align = Label.AlignMode.Center;
+        _alwaysAcceptButton.MinWidth = 110;
+        _alwaysAcceptButton.OnPressed += _ =>
+        {
+            SetAutoAccept(true);
+            Respond(true);
+        };
+
         ProposalButtons.AddChild(_acceptButton);
+        ProposalButtons.AddChild(_alwaysAcceptButton);
         ProposalButtons.AddChild(_declineButton);
 
         _groupStopButton = IntimacyStyle.Button("⏹", Loc.GetString("intimacy-ui-stop"), null, null, expand: false, iconSize: 16, fontSize: 11);
@@ -257,6 +272,11 @@ public sealed partial class IntimacyWindow : FancyWindow
             _cfg.SetCVar(ClawCCVars.IntimacyInvites, args.Pressed);
             _cfg.SaveToFile();
         };
+
+        AutoAcceptBox.Text = Loc.GetString("intimacy-ui-auto-accept");
+        AutoAcceptBox.ToolTip = Loc.GetString("intimacy-ui-auto-accept-tooltip");
+        AutoAcceptBox.Pressed = _cfg.GetCVar(ClawCCVars.IntimacyAutoAccept);
+        AutoAcceptBox.OnToggled += args => SetAutoAccept(args.Pressed);
 
         NarrationFarBox.Text = Loc.GetString("intimacy-ui-narration-far");
         NarrationFarBox.ToolTip = string.Concat(Loc.GetString("intimacy-ui-narration-far-tooltip"), "\n", Loc.GetString("intimacy-ui-narration-far-hint"));
@@ -437,6 +457,7 @@ public sealed partial class IntimacyWindow : FancyWindow
         InviteStrip.RemoveAllChildren();
 
         var group = new ButtonGroup(isNoneSetAllowed: false);
+        Button? selectedButton = null;
         foreach (var partner in _partners)
         {
             var state = _states.GetValueOrDefault(partner);
@@ -446,7 +467,6 @@ public sealed partial class IntimacyWindow : FancyWindow
             {
                 ToggleMode = true,
                 Group = group,
-                Pressed = partner == _selectedPartner,
                 StyleClasses = { "OpenRight" },
                 ToolTip = state == null ? null : Loc.GetString(state.Connected ? "intimacy-ui-chip-connected" : "intimacy-ui-chip-waiting"),
             };
@@ -471,6 +491,11 @@ public sealed partial class IntimacyWindow : FancyWindow
             content.AddChild(label);
             button.AddChild(content);
 
+            // The group presses the first button that joins it on its own and refuses to un-press one directly, so the
+            // selected partner's button is pressed once they're all in (which releases the others).
+            if (partner == _selectedPartner)
+                selectedButton = button;
+
             var chosen = partner;
             button.OnPressed += _ => SelectPartner(chosen);
             chip.AddChild(button);
@@ -485,6 +510,9 @@ public sealed partial class IntimacyWindow : FancyWindow
             chip.AddChild(close);
             PartnerStrip.AddChild(chip);
         }
+
+        if (selectedButton != null)
+            selectedButton.Pressed = true;
 
         if (_group == null)
             return;
@@ -678,6 +706,7 @@ public sealed partial class IntimacyWindow : FancyWindow
             ProposalPanel.Visible = true;
             ProposalLabel.SetMessage(FormattedMessage.FromUnformatted(groupProposal.Text));
             _acceptButton.Visible = groupProposal.NeedsMyAnswer;
+            _alwaysAcceptButton.Visible = groupProposal.NeedsMyAnswer;
             _declineButton.TextLabel.Text = Loc.GetString(groupProposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
             return;
         }
@@ -689,7 +718,15 @@ public sealed partial class IntimacyWindow : FancyWindow
 
         ProposalLabel.SetMessage(FormattedMessage.FromUnformatted(proposal.Text));
         _acceptButton.Visible = !proposal.FromMe;
+        _alwaysAcceptButton.Visible = !proposal.FromMe;
         _declineButton.TextLabel.Text = Loc.GetString(proposal.FromMe ? "intimacy-ui-withdraw" : "intimacy-ui-decline");
+    }
+
+    private void SetAutoAccept(bool on)
+    {
+        _cfg.SetCVar(ClawCCVars.IntimacyAutoAccept, on);
+        _cfg.SaveToFile();
+        AutoAcceptBox.Pressed = on;
     }
 
     private void Respond(bool accept)

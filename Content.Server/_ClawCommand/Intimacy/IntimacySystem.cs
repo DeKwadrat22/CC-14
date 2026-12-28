@@ -600,6 +600,15 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
                || _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyNarrationFar);
     }
 
+    /// <summary>
+    ///     The player said yes in advance to whatever their partners suggest (<see cref="ClawCCVars.IntimacyAutoAccept"/>).
+    /// </summary>
+    private bool AutoAccepts(EntityUid uid)
+    {
+        return TryComp<ActorComponent>(Player(uid), out var actor)
+               && _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyAutoAccept);
+    }
+
     private bool AutoReacts(EntityUid uid)
     {
         return TryComp<ActorComponent>(Player(uid), out var actor)

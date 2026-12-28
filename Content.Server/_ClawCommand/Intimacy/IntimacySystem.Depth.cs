@@ -179,17 +179,28 @@ public sealed partial class IntimacySystem
         {
             me.NextDepth = now + DepthAskCooldown;
             AskDepth(session, info, actor, decider, current, msg.Depth);
+
+            // Asked of someone who says yes to everything: they give it.
+            if (AutoAccepts(decider))
+                SetDepth(session, running, info, decider, current, msg.Depth);
+
             return;
         }
 
         me.NextDepth = now + DepthCooldown;
-        running.Depth = msg.Depth;
-        running.NextLine = now + TimeSpan.FromSeconds(3);
-        NarrateDepthChange(session, running, info, actor, current, msg.Depth);
+        SetDepth(session, running, info, actor, current, msg.Depth);
+    }
+
+    private void SetDepth(Session session, RunningActivity running, DepthInfo info, EntityUid decider,
+        IntimacyDepth current, IntimacyDepth depth)
+    {
+        running.Depth = depth;
+        running.NextLine = _timing.CurTime + TimeSpan.FromSeconds(3);
+        NarrateDepthChange(session, running, info, decider, current, depth);
         RefreshBoth(session);
 
         _adminLog.Add(LogType.Intimacy, LogImpact.Low,
-            $"{ToPrettyString(actor):player} set the depth to {msg.Depth} with {ToPrettyString(session.Other(actor)):player}");
+            $"{ToPrettyString(decider):player} set the depth to {depth} with {ToPrettyString(session.Other(decider)):player}");
     }
 
     private void NarrateDepthChange(Session session, RunningActivity running, DepthInfo info, EntityUid decider,

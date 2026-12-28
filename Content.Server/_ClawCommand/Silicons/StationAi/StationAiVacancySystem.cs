@@ -10,6 +10,7 @@ using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Configuration;
@@ -24,6 +25,7 @@ namespace Content.Server._ClawCommand.Silicons.StationAi;
 /// Claw Command - frees a station AI nobody is playing: after <see cref="ClawCCVars.StationAiVacateMinutes"/> with its
 /// player ghosted, disconnected or not touching anything, the player is ghosted, the core emptied and the StationAi
 /// job slot reopened, so someone else can join as the AI from the lobby (with their own name and character).
+/// A player who leaves the AI for good (ghosting out, being respawned, moving into another body) frees it right away.
 /// Moderators can do the same at once with <c>clearai</c>.
 /// </summary>
 public sealed partial class StationAiVacancySystem : EntitySystem
@@ -55,6 +57,16 @@ public sealed partial class StationAiVacancySystem : EntitySystem
     /// </summary>
     private readonly Dictionary<NetUserId, TimeSpan> _lastAction = new();
 
+    /// <summary>
+    /// AI brains whose player just left them for good, with who it was; freed on the next update.
+    /// </summary>
+    private readonly Dictionary<EntityUid, NetUserId?> _left = new();
+
+    /// <summary>
+    /// Brains being freed right now, so the mind leaving them during that isn't taken as the player leaving.
+    /// </summary>
+    private readonly HashSet<EntityUid> _vacating = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -62,6 +74,7 @@ public sealed partial class StationAiVacancySystem : EntitySystem
         _afk.PlayerDidActionEvent += OnPlayerDidAction;
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<StationAiHeldComponent, MindRemovedMessage>(OnMindRemoved);
     }
 
     public override void Shutdown()
@@ -86,11 +99,38 @@ public sealed partial class StationAiVacancySystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
         _unattendedSince.Clear();
+        _left.Clear();
+    }
+
+    private void OnMindRemoved(Entity<StationAiHeldComponent> ent, ref MindRemovedMessage args)
+    {
+        // Ghosting with a way back (admin ghosts, observing) keeps the mind in the brain and never gets here; ghosting
+        // out, a respawn or being moved into another body does.
+        if (_vacating.Contains(ent) || TerminatingOrDeleted(ent) || !_stationAi.TryGetCore(ent.Owner, out _))
+            return;
+
+        _left[ent] = args.Mind.Comp.UserId;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        if (_left.Count > 0)
+        {
+            foreach (var (brain, user) in new Dictionary<EntityUid, NetUserId?>(_left))
+            {
+                _left.Remove(brain);
+
+                // Someone took it over in the meantime (a ghost role, an admin): keep it.
+                if (TerminatingOrDeleted(brain) || _mind.TryGetMind(brain, out _, out _))
+                    continue;
+
+                var name = Name(brain);
+                if (Vacate(brain, null, user))
+                    _chat.SendAdminAlert(Loc.GetString("station-ai-vacated-left-admin", ("name", name)));
+            }
+        }
 
         if (_timing.CurTime < _nextCheck)
             return;
@@ -168,8 +208,9 @@ public sealed partial class StationAiVacancySystem : EntitySystem
     /// job slot on its station. The next AI joins into the empty core like at round start.
     /// </summary>
     /// <param name="admin">Who did it, for the admin log; null when it was the timer.</param>
+    /// <param name="leftBy">The player who already left it (their mind is gone from the brain).</param>
     /// <returns>False if <paramref name="brain"/> isn't an AI in a core.</returns>
-    public bool Vacate(EntityUid brain, ICommonSession? admin)
+    public bool Vacate(EntityUid brain, ICommonSession? admin, NetUserId? leftBy = null)
     {
         if (!HasComp<StationAiHeldComponent>(brain) || !_stationAi.TryGetCore(brain, out var core) || core.Comp == null)
             return false;
@@ -177,7 +218,8 @@ public sealed partial class StationAiVacancySystem : EntitySystem
         var station = _station.GetOwningStation(core.Owner);
         var name = Name(brain);
 
-        NetUserId? userId = null;
+        _vacating.Add(brain);
+        NetUserId? userId = leftBy;
         if (_mind.TryGetMind(brain, out var mindId, out var mind))
         {
             userId = mind.UserId;
@@ -197,10 +239,12 @@ public sealed partial class StationAiVacancySystem : EntitySystem
 
         _adminLog.Add(LogType.Mind,
             LogImpact.Medium,
-            $"Station AI {ToPrettyString(brain):entity} ({name}) was freed {(admin != null ? $"by {admin.Name}" : "after being left unplayed")}; its core {ToPrettyString(core.Owner):entity} is open for a new AI");
+            $"Station AI {ToPrettyString(brain):entity} ({name}) was freed {(admin != null ? $"by {admin.Name}" : leftBy != null ? "after its player left it" : "after being left unplayed")}; its core {ToPrettyString(core.Owner):entity} is open for a new AI");
 
         // Deleting the brain takes it out of the core, which tears down its eye, holograms and core visuals.
         Del(brain);
+        _vacating.Remove(brain);
+        _left.Remove(brain);
         return true;
     }
 }
