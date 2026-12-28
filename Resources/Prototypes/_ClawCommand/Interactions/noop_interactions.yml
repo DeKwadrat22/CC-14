@@ -1,5 +1,6 @@
 - type: Interaction
   id: LookAt
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: BaseGlobal
   priority: 4
   requiresHands: false
@@ -18,6 +19,7 @@
 
 - type: Interaction
   id: WaveAt
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: [BaseHands, BaseGlobal]
   priority: 3
   requiresCanInteract: false

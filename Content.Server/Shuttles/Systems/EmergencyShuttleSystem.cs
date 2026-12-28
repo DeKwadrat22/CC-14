@@ -1,4 +1,5 @@
 using Content.Server._ClawCommand.CosmicCult.Events; // CLAW COMMAND
+using Content.Server._ClawCommand.Shuttles; // Claw Command
 using Content.Shared._ClawCommand.Mapping; // Claw Command
 using System.Linq;
 using System.Numerics;
@@ -56,6 +57,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private MappingMapGuardSystem _mappingGuard = default!; // Claw Command
+    [Dependency] private EvacShuttlePoolSystem _evacPool = default!; // Claw Command
     [Dependency] private AccessReaderSystem _reader = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private CommunicationsConsoleSystem _commsConsole = default!;
@@ -306,6 +308,9 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
 
             resultType = ShuttleDockResultType.NoDock;
         }
+
+        // Claw Command - the evac shuttle is rolled from a pool, so say where it ended up.
+        Log.Info($"Emergency shuttle {ToPrettyString(stationShuttle.EmergencyShuttle)} for {ToPrettyString(stationUid)}: {resultType}");
 
         return new ShuttleDockResult
         {
@@ -630,7 +635,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         }
 
         // Load escape shuttle
-        var shuttlePath = ent.Comp1.EmergencyShuttlePath;
+        var shuttlePath = _evacPool.PickShuttle((ent.Owner, ent.Comp1)); // Claw Command - evac shuttle pool
         if (!_loader.TryLoadGrid(map.MapId,
             shuttlePath,
             out var shuttle,

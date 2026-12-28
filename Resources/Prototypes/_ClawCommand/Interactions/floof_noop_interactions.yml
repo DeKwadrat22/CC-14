@@ -1,6 +1,7 @@
 # Show your interest!
 - type: Interaction
   id: CheckOut
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: BaseGlobal
   priority: -100
   requiresHands: false

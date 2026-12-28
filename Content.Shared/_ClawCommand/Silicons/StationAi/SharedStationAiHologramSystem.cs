@@ -11,6 +11,9 @@ using Content.Shared.Whitelist;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Interaction;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Standing;
+using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -29,6 +32,8 @@ namespace Content.Shared._ClawCommand.Silicons.StationAi;
 /// </remarks>
 public abstract partial class SharedStationAiHologramSystem : EntitySystem
 {
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
+
     private static readonly SpriteSpecifier AdjustIcon =
         new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/vv.svg.192dpi.png"));
 
@@ -40,7 +45,41 @@ public abstract partial class SharedStationAiHologramSystem : EntitySystem
         SubscribeLocalEvent<StationAiHologramComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<StationAiHologramComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<StationAiHologramComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<StationAiHologramComponent, DownedEvent>(OnHologramDowned);
+        SubscribeLocalEvent<StationAiHologramComponent, StoodEvent>(OnHologramStood);
+        SubscribeLocalEvent<HoloTetherComponent, RefreshMovementSpeedModifiersEvent>(OnEyeRefreshSpeed);
     }
+
+    #region Lying down
+
+    // The hologram rides on the AI's eye, which is what actually moves: while the hologram lies down the eye crawls.
+    private void OnHologramDowned(Entity<StationAiHologramComponent> ent, ref DownedEvent args)
+    {
+        _speed.RefreshMovementSpeedModifiers(Transform(ent).ParentUid);
+    }
+
+    private void OnHologramStood(Entity<StationAiHologramComponent> ent, ref StoodEvent args)
+    {
+        _speed.RefreshMovementSpeedModifiers(Transform(ent).ParentUid);
+    }
+
+    private void OnEyeRefreshSpeed(Entity<HoloTetherComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        var children = Transform(ent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            // Standing state flips before the knockdown is in place, so go by standing and the crawler's own speed.
+            if (HasComp<StationAiHologramComponent>(child)
+                && TryComp<StandingStateComponent>(child, out var standing) && !standing.Standing
+                && TryComp<CrawlerComponent>(child, out var crawler))
+            {
+                args.ModifySpeed(crawler.SpeedModifier);
+                return;
+            }
+        }
+    }
+
+    #endregion
 
     #region Public API
 

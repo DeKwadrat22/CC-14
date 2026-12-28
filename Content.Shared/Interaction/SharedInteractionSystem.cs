@@ -83,6 +83,7 @@ namespace Content.Shared.Interaction
         [Dependency] private EntityQuery<WallMountComponent> _wallMountQuery = default!;
         [Dependency] private EntityQuery<UseDelayComponent> _delayQuery = default!;
         [Dependency] private EntityQuery<ActivatableUIComponent> _uiQuery = default!;
+        [Dependency] private Content.Shared._ClawCommand.Silicons.StationAi.SharedStationAiHologramSystem _aiHologram = default!; // Claw Command
 
         /// <summary>
         /// The collision mask used by default for
@@ -589,6 +590,10 @@ namespace Content.Shared.Interaction
             if (!HasComp<NoRotateOnInteractComponent>(user) && (!TryComp(user, out InputMoverComponent? mover) || (mover.HeldMoveButtons & MoveButtons.AnyDirection) == 0x0))
             {
                 _rotateToFaceSystem.TryFaceCoordinates(user, _transform.ToMapCoordinates(coordinates).Position);
+
+                // Claw Command - a station AI showing its character turns the hologram towards what it clicks.
+                if (_aiHologram.BodyOf(user) is var body && body != user)
+                    _rotateToFaceSystem.TryFaceCoordinates(body, _transform.ToMapCoordinates(coordinates).Position);
             }
 
             return true;

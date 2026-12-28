@@ -6,6 +6,7 @@ using Content.Client.Clickable;
 using Content.Client.Interactable.Components;
 using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared.Body;
+using Content.Shared.Chat.TypingIndicator;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Inventory;
@@ -33,6 +34,7 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     [Dependency] private SharedScaleVisualsSystem _scale = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
 
     /// <summary>
     ///     The hologram tone everything is scaled from, the stock hologram colour (its brightness picks the shade).
@@ -145,6 +147,28 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         return TryComp<StationAiHologramComponent>(hologram, out var comp) && comp.Avatar != null && _dolls.ContainsKey(hologram)
             ? CharacterColour
             : 0f;
+    }
+
+    /// <summary>
+    ///     Puts the typing bubble back on a holopad hologram. The holopad rebuilds the hologram's layers every frame,
+    ///     which drops the layer the typing indicator visualizer added when the state last changed.
+    /// </summary>
+    public void RedrawTypingIndicator(EntityUid hologram, SpriteComponent sprite)
+    {
+        if (!TryComp<TypingIndicatorComponent>(hologram, out var typing)
+            || !_appearance.TryGetData<TypingIndicatorState>(hologram, TypingIndicatorVisuals.State, out var state)
+            || state == TypingIndicatorState.None
+            || !_proto.Resolve(typing.TypingIndicatorPrototype, out var proto))
+        {
+            return;
+        }
+
+        var layer = _sprite.LayerMapReserve((hologram, sprite), TypingIndicatorLayers.Base);
+        _sprite.LayerSetRsi((hologram, sprite), layer, proto.SpritePath,
+            state == TypingIndicatorState.Idle ? proto.IdleState : proto.TypingState);
+        sprite.LayerSetShader(layer, proto.Shader);
+        _sprite.LayerSetOffset((hologram, sprite), layer, proto.Offset);
+        _sprite.LayerSetVisible((hologram, sprite), layer, true);
     }
 
     /// <summary>

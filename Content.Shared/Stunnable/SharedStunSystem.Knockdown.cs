@@ -258,6 +258,9 @@ public abstract partial class SharedStunSystem
         if (playerSession.AttachedEntity is not { Valid: true } playerEnt || !Exists(playerEnt))
             return;
 
+        // Claw Command - a station AI showing its character lies its hologram down.
+        playerEnt = _aiHologram.BodyOf(playerEnt);
+
         // Claw Command - hitting this while sprinting dives instead of dropping on the spot. The
         // leap system does all its own gating (sprinting, upright, not contained, off cooldown) and
         // only returns true when a leap actually started, so anything it declines falls through to

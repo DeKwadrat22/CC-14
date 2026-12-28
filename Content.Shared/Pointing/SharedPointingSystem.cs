@@ -36,6 +36,7 @@ public abstract partial class SharedPointingSystem : EntitySystem
     [Dependency] protected ISharedPlayerManager PlayerManager = default!;
     [Dependency] private ITileDefinitionManager _tileDefinitionManager = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private Content.Shared._ClawCommand.Silicons.StationAi.SharedStationAiHologramSystem _aiHologram = default!; // Claw Command
 
     [Dependency] private EntityQuery<InventoryComponent> _inventoryQuery = default!;
 
@@ -89,7 +90,8 @@ public abstract partial class SharedPointingSystem : EntitySystem
             return false;
         }
 
-        return TryPoint(player, coordsPointed, pointed);
+        // Claw Command - a station AI showing its character points from its hologram.
+        return TryPoint(_aiHologram.BodyOf(player), coordsPointed, pointed);
     }
 
     public bool TryPoint(EntityUid pointer, EntityCoordinates coordsPointed, EntityUid pointed)

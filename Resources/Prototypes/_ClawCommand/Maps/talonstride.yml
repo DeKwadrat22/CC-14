@@ -18,7 +18,8 @@
       stationProto: StandardNanotrasenStation
       components:
         - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/_DeltaV/Shuttles/NTES_Delta.yml
+          emergencyShuttlePath: /Maps/Shuttles/Evac/ntes_propeller.yml
+          useEvacPool: false # its own evac, built for this city
         - type: StationNameSetup
           mapNameTemplate: '{0} TalonStride City {1}'
           nameGenerator:

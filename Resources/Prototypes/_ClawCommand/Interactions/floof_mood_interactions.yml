@@ -1,5 +1,6 @@
 - type: Interaction
   id: Kiss
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: [BaseGlobal, BaseMouth]
   priority: -1
   delay: 0.4
@@ -21,6 +22,7 @@
 
 - type: Interaction
   id: Lick
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: [BaseGlobal, BaseMouth]
   priority: -2
   delay: 0.7

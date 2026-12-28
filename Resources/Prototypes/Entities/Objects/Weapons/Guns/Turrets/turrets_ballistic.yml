@@ -67,6 +67,13 @@
   - type: NpcFactionMember
     factions:
     - SimpleHostile
+  # Claw Command - a small light, about a PDA's, always on while it stands, so it can be spotted in the dark.
+  - type: PointLight
+    radius: 1.6
+    energy: 0.9
+    softness: 5
+    falloff: 3
+    color: "#FF3B30"
 
 - type: entity
   parent: BaseWeaponBallisticTurret

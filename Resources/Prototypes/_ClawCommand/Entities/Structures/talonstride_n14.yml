@@ -1098,6 +1098,19 @@
 
 - type: entity
   parent: N14WindowBase
+  id: N14WindowHouseWood
+  suffix: wood
+  components:
+  - type: Airtight
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Windows/window_ruins.rsi
+    state: woodwindow
+  - type: Icon
+    sprite: _Nuclear14/Structures/Windows/window_ruins.rsi
+    state: woodwindow
+
+- type: entity
+  parent: N14WindowBase
   id: N14WindowHouseWoodBroken
   suffix: wood, broken
   components:

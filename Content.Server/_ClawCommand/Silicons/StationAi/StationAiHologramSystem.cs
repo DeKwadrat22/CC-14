@@ -3,6 +3,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._ClawCommand.Intimacy;
+using Content.Server._ClawCommand.ReferenceImages;
 using Content.Server.Chat.Systems;
 using Content.Server.Emoting.Components;
 using Content.Shared.Chat;
@@ -12,6 +13,7 @@ using Content.Shared._ClawCommand.Body;
 using Content.Shared._ClawCommand.Silicons.StationAi;
 using Content.Shared.CCVar;
 using Content.Shared.DetailExaminable;
+using Content.Shared.DoAfter;
 using Content.Shared.Emoting;
 using Content.Shared.GameTicking;
 using Content.Shared.Holopad;
@@ -25,6 +27,7 @@ using Content.Shared.Silicons.StationAi;
 using Content.Shared.Speech;
 using Content.Shared.Speech.Components;
 using Content.Shared.Standing;
+using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Telephone;
 using Robust.Shared.Configuration;
@@ -88,6 +91,7 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
         SubscribeLocalEvent<StationAiProjectedEvent>(OnProjected);
         SubscribeLocalEvent<HolopadHologramComponent, HolopadHologramLinkedEvent>(OnHologramLinked);
         SubscribeLocalEvent<StationAiCharacterComponent, StationAiHologramChoiceChangedEvent>(OnChoiceChanged);
+        SubscribeLocalEvent<StationAiCharacterComponent, ReferenceImagesAttachedEvent>(OnReferenceImagesAttached);
         SubscribeLocalEvent<StationAiHologramComponent, ComponentShutdown>(OnHologramShutdown);
         SubscribeLocalEvent<StationAiHologramComponent, MoveEvent>(OnHologramMoved);
         SubscribeLocalEvent<StationAiHologramComponent, ListenAttemptEvent>(OnListenAttempt);
@@ -97,6 +101,12 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
     }
 
     #region Character
+
+    private void OnReferenceImagesAttached(Entity<StationAiCharacterComponent> ent, ref ReferenceImagesAttachedEvent args)
+    {
+        // A hologram already up when the images arrived shows them too.
+        RefreshHolograms(ent);
+    }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
@@ -273,6 +283,8 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
             EnsureComp<HumanoidProfileComponent>(hologram);
             _humanoidProfile.ApplyProfileTo(hologram.Owner, profile);
             EnsureComp<StandingStateComponent>(hologram);
+            EnsureComp<DoAfterComponent>(hologram); // its cosmetic verbs (hug, pet...) take a moment
+            EnsureComp<CrawlerComponent>(hologram); // it can lie down like anyone else
 
             if (TryComp<DetailExaminableComponent>(ai, out var aiDetails))
             {
@@ -303,6 +315,9 @@ public sealed partial class StationAiHologramSystem : SharedStationAiHologramSys
             _standing.Stand(hologram, standing);
 
         RemComp<StandingStateComponent>(hologram);
+        RemComp<DoAfterComponent>(hologram);
+        RemComp<KnockedDownComponent>(hologram);
+        RemComp<CrawlerComponent>(hologram);
         RemComp<HumanoidProfileComponent>(hologram);
         RemComp<BodyWeightComponent>(hologram);
         RemComp<DetailExaminableComponent>(hologram);

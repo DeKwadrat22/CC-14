@@ -237,6 +237,13 @@ public sealed partial class InteractionVerbPrototype : IPrototype, IInheritingPr
     [DataField]
     public bool RequiresHands = false;
 
+    /// <summary>
+    ///     Claw Command - a station AI can use this verb through its character hologram. Only for cosmetic verbs:
+    ///     the hologram has no body, so nothing that moves, hurts or handles anything.
+    /// </summary>
+    [DataField]
+    public bool AllowHologram = false;
+
     [DataField]
     public bool RequiresConsciousness = true;
 

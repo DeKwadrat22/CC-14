@@ -200,7 +200,7 @@ public sealed partial class DockingConsoleSystem : SharedDockingConsoleSystem
 
         Log.Debug($"{ToPrettyString(args.Actor):user} is FTL-docking {ToPrettyString(shuttle):shuttle} to {ToPrettyString(grid):grid}");
 
-        _shuttle.FTLToDock(shuttle, Comp<ShuttleComponent>(shuttle), grid, priorityTag: docking.DockTag);
+        _shuttle.FTLToDock(shuttle, Comp<ShuttleComponent>(shuttle), grid, priorityTag: docking.DockTag, priorityOnly: true); // only its own docks, else open space nearby
     }
 
     /// <summary>
@@ -338,7 +338,7 @@ public sealed partial class DockingConsoleSystem : SharedDockingConsoleSystem
         }
 
         // Finally FTL
-        _shuttle.FTLToDock(shuttle.Value, Comp<ShuttleComponent>(shuttle.Value), grid, priorityTag: docking.DockTag);
+        _shuttle.FTLToDock(shuttle.Value, Comp<ShuttleComponent>(shuttle.Value), grid, priorityTag: docking.DockTag, priorityOnly: true); // only its own docks, else open space nearby
         UpdateShuttle(ent);
         UpdateUI(ent);
         Dirty(ent);

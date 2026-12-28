@@ -617,3 +617,19 @@
   thermalConductivity: 0.04
   heatCapacity: 10000
   weather: false #floofstation
+
+# --- FloorMS13TileCafe ---
+- type: tile
+  id: FloorMS13TileCafe
+  name: ms13 tile cafe
+  sprite: /Textures/_Nuclear14/Tiles/ms13/Large/tilecafe.png
+  variants: 8
+  placementVariants: [0, 1, 2, 3, 4, 5, 6, 7]
+  baseTurf: Plating
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepFloor
+  friction: 0.30
+  thermalConductivity: 0.04
+  heatCapacity: 10000
+  weather: false

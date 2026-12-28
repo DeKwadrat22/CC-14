@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Hands.Components; // Claw Command
 using Content.Shared.IdentityManagement;
 using Content.Shared.Humanoid; // Claw Command
 using Content.Shared.Interaction; // Claw Command
@@ -26,6 +27,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
 {
     private readonly InteractionAction.VerbDependencies _deps = new();
     private List<InteractionVerbPrototype> _globalProtos = default!;
+    private List<InteractionVerbPrototype> _hologramProtos = default!; // Claw Command
 
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedAudioSystem _sfx = default!;
@@ -47,6 +49,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
 
         SubscribeLocalEvent<InteractionVerbsComponent, GetVerbsEvent<InteractionVerb>>(HandleGetOthersVerbs);
         SubscribeLocalEvent<OwnInteractionVerbsComponent, GetVerbsEvent<InnateVerb>>(HandleGetOwnVerbs);
+        SubscribeLocalEvent<StationAiCharacterComponent, GetVerbsEvent<InnateVerb>>(HandleGetHologramVerbs); // Claw Command
         SubscribeLocalEvent<InteractionVerbDoAfterEvent>(HandleDoAfterCompleted);
         SubscribeNetworkEvent<InteractionVerbCooldownEvent>(HandleCooldownEvent); // Claw Command
     }
@@ -72,6 +75,11 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
     {
         _globalProtos = _protoMgr.EnumeratePrototypes<InteractionVerbPrototype>()
             .Where(v => v is { Global: true, Abstract: false })
+            .ToList();
+
+        // Claw Command
+        _hologramProtos = _protoMgr.EnumeratePrototypes<InteractionVerbPrototype>()
+            .Where(v => v is { AllowHologram: true, Abstract: false })
             .ToList();
     }
 
@@ -100,6 +108,19 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
 
         // Global verbs are added here because they should be allowed even on entities that do not define any interactions
         PopulateVerbs(verbList.Select(_protoMgr.Index).Union(_globalProtos), ev, () => new InnateVerb());
+    }
+
+    /// <summary>
+    ///     Claw Command - a station AI showing its character as a hologram can do the cosmetic verbs through it: the
+    ///     hologram is the one doing them, so reach, height and popups all go by where it stands.
+    /// </summary>
+    private void HandleGetHologramVerbs(Entity<StationAiCharacterComponent> ent, ref GetVerbsEvent<InnateVerb> ev)
+    {
+        var body = _hologram.BodyOf(ent);
+        if (body == ent.Owner || !_hologram.IsCharacterHologram(body))
+            return;
+
+        PopulateVerbs(_hologramProtos, ev, () => new InnateVerb(), performer: body);
     }
 
     private void HandleDoAfterCompleted(InteractionVerbDoAfterEvent doAfterEv)
@@ -180,8 +201,9 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             Target = ctx.Target,
             EventTarget = EntityUid.Invalid, // Raised broadcast
             Broadcast = true,
-            BreakOnHandChange = proto.RequiresHands,
-            NeedHand = proto.RequiresHands,
+            // Claw Command - a hologram has no hands to hold on with.
+            BreakOnHandChange = proto.RequiresHands && HasComp<HandsComponent>(ctx.User),
+            NeedHand = proto.RequiresHands && HasComp<HandsComponent>(ctx.User),
             RequireCanInteract = proto.RequiresCanInteract,
             Hidden = proto.DoAfter.Hidden || proto.PrivateDoAfter, // Claw Command
             Delay = wait,
@@ -242,7 +264,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             Target = GetNetEntity(cdKey),
             Verb = proto.ID,
             ExpiresAt = _gameTiming.CurTime + cd,
-        }, ctx.User);
+        }, _hologram.ControllerOf(ctx.User)); // Claw Command - a hologram's player is its AI
     }
 
     #endregion
@@ -253,13 +275,15 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
     ///     Creates verbs for all listed prototypes that match their own requirements. Uses the provided factory to create new verb instances.
     /// </summary>
     // Note: using `where T : Verb, new()` here results in a sandbox violation... Yea we peasants don't get OOP in ss14.
-    private void PopulateVerbs<T>(IEnumerable<InteractionVerbPrototype> protos, GetVerbsEvent<T> ev, Func<T> factory) where T : Verb
+    private void PopulateVerbs<T>(IEnumerable<InteractionVerbPrototype> protos, GetVerbsEvent<T> ev, Func<T> factory, EntityUid? performer = null) where T : Verb
     {
         // Don't add verbs to ghosts. Ghost system will also cancel all verbs by/on non-admin ghosts.
         if (TryComp<GhostComponent>(ev.User, out var ghostComp) && !ghostComp.CanGhostInteract)
             return;
 
-        var ownVerbs = EnsureComp<OwnInteractionVerbsComponent>(ev.User);
+        // Claw Command - performer: someone acting through another entity (a station AI through its hologram).
+        var user = performer ?? ev.User;
+        var ownVerbs = EnsureComp<OwnInteractionVerbsComponent>(user);
         foreach (var proto in protos)
         {
             DebugTools.AssertNotEqual(proto.Abstract, true, "Attempted to add a verb with an abstract prototype.");
@@ -268,7 +292,13 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             if (ev.Verbs.Any(v => v.Text == label))
                 continue;
 
-            var ctx = InteractionArgs.From(ev);
+            var ctx = performer is { } body
+                ? new InteractionArgs(body, ev.Target, null,
+                    _interaction.InRangeAndAccessible(body, ev.Target),
+                    _blocker.CanInteract(body, ev.Target),
+                    hasHands: true, // a hologram's hands are always free
+                    null)
+                : InteractionArgs.From(ev);
             var enabled = RunChecks(proto, ref ctx, out var shouldSkip, out var errLocale);
 
             if (shouldSkip)
@@ -457,8 +487,10 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         var targetPopupTarget = spec.EffectTarget is Target or UserThenTarget or TargetThenUser ? tgt : performer;
         var othersPopupTarget = spec.EffectTarget is Target or UserThenTarget ? tgt : performer;
         // Claw Command - a station AI hearing about its hologram gets the target's lines, not the bystanders'.
+        // The same for an AI doing something through its hologram.
         var tgtPlayer = _hologram.ControllerOf(tgt);
-        var bystanderFilter = Filter.Pvs(othersPopupTarget).RemoveWhereAttachedEntity(uid => uid == performer || uid == tgt || uid == tgtPlayer);
+        var userPlayer = _hologram.ControllerOf(performer);
+        var bystanderFilter = Filter.Pvs(othersPopupTarget).RemoveWhereAttachedEntity(uid => uid == performer || uid == tgt || uid == tgtPlayer || uid == userPlayer);
 
         // Popups
         if (_protoMgr.TryIndex(spec.Popup, out var popupProto))
@@ -477,7 +509,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
             // User popup
             var selfKey = popupProto.SelfSuffix ?? popupProto.OthersSuffix;
             if (selfKey is not null)
-                ShowPopup(Loc.GetString($"{locBase}-{selfKey}-popup", locParams), userPopupTarget, Filter.Entities(performer), false, popupProto);
+                ShowPopup(Loc.GetString($"{locBase}-{selfKey}-popup", locParams), userPopupTarget, Filter.Entities(userPlayer), false, popupProto);
 
             // Target popup
             var tgtKey = popupProto.TargetSuffix ?? popupProto.OthersSuffix;
@@ -494,7 +526,7 @@ public abstract partial class SharedInteractionVerbsSystem : EntitySystem
         if (spec.Sound is { } snd)
         {
             // TODO we have a choice between having an accurate sound source or saving on an entity spawn...
-            _sfx.PlayEntity(snd, Filter.Entities(performer, tgtPlayer), tgt, false, spec.SoundParams ?? snd.Params);
+            _sfx.PlayEntity(snd, Filter.Entities(userPlayer, tgtPlayer), tgt, false, spec.SoundParams ?? snd.Params);
 
             if (spec.SoundPerceivedByOthers)
                 _sfx.PlayEntity(snd, bystanderFilter, othersPopupTarget, false, spec.SoundParams ?? snd.Params);

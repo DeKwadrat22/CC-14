@@ -127,6 +127,7 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("alertLevels");
             _prototypeManager.RegisterIgnore("nukeopsRole");
             _prototypeManager.RegisterIgnore("ghostRoleRaffleDecider");
+            _prototypeManager.RegisterIgnore("evacShuttlePool"); // Claw Command - server-only evac shuttle pool
 
             _componentFactory.GenerateNetIds();
             _adminManager.Initialize();

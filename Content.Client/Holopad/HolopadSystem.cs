@@ -113,6 +113,9 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         // Claw Command - a station AI hologram walking about faces where it goes, stands on the floor and can lie down.
         _aiHologram.AdjustPose(hologram, hologramSprite, holopadhologram.Offset);
 
+        // Claw Command - the layers were just rebuilt; keep the typing bubble of whoever is speaking through it.
+        _aiHologram.RedrawTypingIndicator(hologram, hologramSprite);
+
         // Remove shading from all layers (except displacement maps)
         for (var i = 0; i < hologramSprite.AllLayers.Count(); i++)
         {

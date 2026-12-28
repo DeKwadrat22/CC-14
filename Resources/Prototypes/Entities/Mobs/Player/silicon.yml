@@ -64,6 +64,10 @@
     deviceNetId: Wireless
     receiveFrequencyId: CrewMonitor
     transmitFrequencyId: ShuttleTimer
+  # Claw Command - like the crew monitoring console: only crew sensor broadcasts from servers on this map and in range.
+  # Without it the AI also took CentComm's (and the syndicate outpost's) server broadcasts, which replaced the station's.
+  - type: WirelessNetwork
+    range: 1200
   - type: RadarConsole
     followEntity: false
   - type: CommunicationsConsole

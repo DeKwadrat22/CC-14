@@ -1,6 +1,7 @@
 # Hugging - improves the mood of the user
 - type: Interaction
   id: Hug
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: [BaseGlobal, BaseHands]
   priority: 2
   #icon: /Textures/Interface/Actions/hug.png
@@ -21,6 +22,7 @@
 # Petting someone (people) - improves the mood of the target
 - type: Interaction
   id: Pet
+  allowHologram: true # Claw Command - a station AI can do it through its hologram
   parent: [BaseGlobal, BaseHands]
   priority: 1
   #icon: /Textures/Interface/Actions/hug.png

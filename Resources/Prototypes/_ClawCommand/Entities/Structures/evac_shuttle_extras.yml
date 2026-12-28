@@ -1,0 +1,322 @@
+# Decor and supplies placed on the pooled evac shuttles (Maps/Shuttles/Evac).
+# Plain entities only; art credits are in each RSI's meta.json.
+
+# --- Signs and posters ---
+
+- type: entity
+  parent: BaseSign
+  id: SignSec
+  name: security sign
+  description: A sign indicating the Security department.
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/security_sign.rsi
+    state: sec
+
+- type: entity
+  parent: PosterBase
+  id: PosterLegitWork
+  name: "Work, Achieve, Prosper"
+  description: "A poster depicting a vaguely slime-like man with white eyes telling you to \"Work, Achieve, and Prosper.\" You can't tell why, but you swear you've seen this figure in NanoTrasen advertisements before."
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/gray_posters.rsi
+    state: posterworknanotrasen
+
+- type: entity
+  parent: PosterBase
+  id: PosterLegitEarth
+  name: "NanoTrasen And You"
+  description: "An overly optimistic poster depicting a much greener Earth with the NanoTrasen logo above. The blurb on it details the overall mission of the company. You swear Earth doesn't look like this anymore."
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/gray_posters.rsi
+    state: posterearthnanotrasen
+
+- type: entity
+  parent: PosterBase
+  id: PosterLegitGetToWork
+  name: "GET TO WORK"
+  description: "A gentle reminder to station employees to stay on task. The eyes on that sun are always watching for slackers."
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/gray_posters.rsi
+    state: work
+
+- type: entity
+  parent: PosterBase
+  id: PosterLegitCalendar
+  name: nanotrasen brand calendar
+  description: An outdated calendar bearing NanoTrasen's branding.
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/office_signs.rsi
+    state: calendar
+
+- type: entity
+  parent: PosterBase
+  id: PosterLegitEyeChart
+  name: eye exam chart
+  description: Is that third letter a P or an F?
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Wallmounts/office_signs.rsi
+    state: eyechart
+
+# --- Furniture ---
+
+- type: entity
+  name: white steel bench
+  id: BenchSteelWhiteMiddle
+  parent: BenchBaseMiddle
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Furniture/steel_bench_white.rsi
+
+- type: entity
+  id: BenchSteelWhiteLeft
+  suffix: Left
+  parent: BenchSteelWhiteMiddle
+  components:
+  - type: Sprite
+    state: left
+
+- type: entity
+  id: BenchSteelWhiteRight
+  suffix: Right
+  parent: BenchSteelWhiteMiddle
+  components:
+  - type: Sprite
+    state: right
+
+- type: entity
+  parent: BaseRailingWood
+  id: RailingWoodReinforced
+  name: reinforced wood railing
+  description: Wood railing meant to protect idiots like you from falling.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _ClawCommand/Structures/Furniture/railing_wood_reinforced.rsi
+    state: side_wood
+  - type: Icon
+    sprite: _ClawCommand/Structures/Furniture/railing_wood_reinforced.rsi
+    state: side_wood
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,-0.375"
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+
+- type: entity
+  parent: BaseRailingWood
+  id: RailingWoodReinforcedCornerSmall
+  name: reinforced wood railing
+  description: Wood railing meant to protect idiots like you from falling.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _ClawCommand/Structures/Furniture/railing_wood_reinforced.rsi
+    state: corner_small_wood
+  - type: Icon
+    sprite: _ClawCommand/Structures/Furniture/railing_wood_reinforced.rsi
+    state: corner_small_wood
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,0.25,-0.25,0.49"
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+
+# --- Plants ---
+
+- type: entity
+  id: BushPlain
+  name: plain bush
+  description: A pretty bush.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: SpriteFade
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+    sprite: _ClawCommand/Structures/Decoration/bush.rsi
+    state: base
+    drawdepth: Mobs
+  - type: Tag
+    tags:
+    - Structure
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Effects/chop.ogg
+        params:
+          variation: 0.05
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank:
+            min: 0
+            max: 1
+
+- type: entity
+  parent: BushPlain
+  id: BushHydrangea
+  name: hydrangea bush
+  description: A pretty bush, with hydrangeas!
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: hydrangea
+
+# --- Machines and storage ---
+
+- type: entity
+  parent: DisposalUnit
+  id: SpaceDisposalUnit
+  name: space disposal unit
+  description: A pneumatic waste disposal unit with warning signs telling you that it leads to space and that NT is not responsible for any injury.
+  components:
+  - type: Sprite
+    sprite: Structures/Piping/disposal.rsi
+    layers:
+    - map: [ "enum.DisposalUnitVisualLayers.Base" ]
+      state: disposal
+    - map: [ "enum.DisposalUnitVisualLayers.OverlayFlushing" ]
+      state: disposal
+      visible: false
+    - map: [ "enum.DisposalUnitVisualLayers.OverlayCharging" ]
+      state: dispover-ready
+    - map: [ "enum.DisposalUnitVisualLayers.OverlayFull" ]
+      state: dispover-full
+      visible: false
+    - map: [ "enum.DisposalUnitVisualLayers.OverlayEngaged" ]
+      state: dispover-handle
+      visible: false
+    - sprite: _ClawCommand/Structures/Piping/space_disposal.rsi
+      state: space
+
+- type: entity
+  id: ClosetWallRadiation
+  name: radiation wall closet
+  parent: BaseWallCloset
+  description: It's a storage unit for radiation equipment.
+  components:
+  - type: Sprite
+    sprite: _ClawCommand/Structures/Storage/wall_closet_radiation.rsi
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: rad
+    stateDoorOpen: rad_open
+    stateDoorClosed: rad_door
+
+- type: entity
+  id: ClosetWallRadiationFilled
+  suffix: Filled
+  parent: ClosetWallRadiation
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:EntSelector
+          id: ClothingOuterSuitRad
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: GeigerCounter
+          amount: !type:ConstantNumberSelector
+            value: 2
+
+- type: entity
+  id: BlastDoorUnlinkedBridgeOpen
+  parent: BlastDoorOpen
+  suffix: Open, Bridge
+  components:
+  - type: AccessReader
+    access: [["Command"]]
+
+# --- Supplies ---
+
+- type: entity
+  parent: BaseOilJar
+  id: OilJarGhee
+  name: jar of ghee
+  description: A large tinted glass jar with a simple label of butter sticks on it.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+      map: ["drinkCanIcon"]
+    - state: butter
+  - type: Solution
+    solution:
+      maxVol: 100
+      reagents:
+      - ReagentId: OilGhee
+        Quantity: 100
+
+- type: entity
+  parent: BoxCardboard
+  id: BoxBottleMedicineBasic
+  name: basic medicine bottle box
+  description: A box full of bottles with medicine.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ChemistryBottleBruizine
+        - id: ChemistryBottleLacerinol
+        - id: ChemistryBottlePuncturase
+        - id: ChemistryBottleDermaline
+        - id: ChemistryBottlePyrazine
+        - id: ChemistryBottleDiphenhydramine
+        - id: ChemistryBottleOmnizine
+        - id: ChemistryBottleEphedrine
+          amount: 2
+  - type: Sprite
+    layers:
+    - state: box
+    - state: bottle
+
+- type: entity
+  parent: LunchboxGeneric
+  id: LunchboxCommand
+  suffix: Command
+  components:
+  - type: Sprite
+    layers:
+    - state: command
+    - state: command-open
+      map: [ "openLayer" ]
+  - type: Item
+    heldPrefix: command

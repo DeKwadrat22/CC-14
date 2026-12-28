@@ -79,6 +79,9 @@ public sealed partial class ReferenceImageSpawnSystem : EntitySystem
             comp.DetailImages = detail;
             comp.NsfwImages = nsfw;
             Dirty(mob, comp);
+
+            var ev = new ReferenceImagesAttachedEvent();
+            RaiseLocalEvent(mob, ref ev);
         }
         catch (Exception e)
         {
@@ -86,3 +89,10 @@ public sealed partial class ReferenceImageSpawnSystem : EntitySystem
         }
     }
 }
+
+/// <summary>
+/// Raised on a character after its reference images were put on its <see cref="DetailExaminableComponent"/>.
+/// They arrive a moment after spawning, so anything that copies the details (like a station AI's hologram) refreshes.
+/// </summary>
+[ByRefEvent]
+public readonly record struct ReferenceImagesAttachedEvent;

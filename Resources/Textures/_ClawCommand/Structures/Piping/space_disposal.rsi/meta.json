@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "https://github.com/discordia-space/CEV-Eris/blob/bbe32606902c90f5290b57d905a3f31b84dc6d7d/icons/obj/pipes/disposal.dmi and modified by DrSmugleaf, conspace & space recolors by rosieposieeee (github) Ported via Panta-Rhei (https://github.com/Floof-Station/Panta-Rhei) at commit 5d6133ebffb7e6eec71479cce5d0eb58f9f3dda4.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "space"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
+using Content.Server._ClawCommand.Shuttles; // Claw Command
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Audio;
 using Robust.Shared.Audio;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Utility;
 
@@ -23,6 +25,17 @@ public sealed partial class StationEmergencyShuttleComponent : Component
     /// </summary>
     [DataField("emergencyShuttlePath", customTypeSerializer: typeof(ResPathSerializer))]
     public ResPath EmergencyShuttlePath { get; set; } = new("/Maps/Shuttles/emergency.yml");
+
+    // Claw Command - evac shuttle pool
+    /// <summary>
+    /// Whether this station rolls its evac shuttle from <see cref="EvacPool"/> (only ones that fit its evac dock).
+    /// </summary>
+    [DataField]
+    public bool UseEvacPool = true;
+
+    [DataField]
+    public ProtoId<EvacShuttlePoolPrototype> EvacPool = "Default";
+    // Claw Command end
 
     /// <summary>
     /// The announcement made when the shuttle has successfully docked with the station.

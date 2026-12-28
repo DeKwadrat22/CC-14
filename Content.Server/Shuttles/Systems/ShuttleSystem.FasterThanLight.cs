@@ -314,7 +314,8 @@ public sealed partial class ShuttleSystem
         EntityUid target,
         float? startupTime = null,
         float? hyperspaceTime = null,
-        string? priorityTag = null)
+        string? priorityTag = null,
+        bool priorityOnly = false) // Claw Command
     {
         // Claw Command - never FTL-dock onto a grid on a map that is still being mapped (not map-initialized).
         if (_mappingGuard.IsOnProtectedMap(target))
@@ -330,6 +331,12 @@ public sealed partial class ShuttleSystem
         hyperspaceTime ??= DefaultTravelTime;
 
         var config = _dockSystem.GetDockingConfig(shuttleUid, target, priorityTag);
+
+        // Claw Command - a shuttle that may only use its own docks (the mining shuttle and its DockMining ports) never
+        // takes someone else's, like arrivals: with none of its docks free it arrives in open space nearby instead.
+        if (priorityOnly && config != null && !_dockSystem.IsConfigPriority(config, priorityTag))
+            config = null;
+
         hyperspace.StartupTime = startupTime.Value;
         hyperspace.TravelTime = hyperspaceTime.Value;
         hyperspace.StateTime = StartEndTime.FromStartDuration(

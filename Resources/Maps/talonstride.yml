@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/27/2026 02:19:19
-  entityCount: 12194
+  entityCount: 12191
 maps:
 - 1
 grids:
@@ -1800,6 +1800,7 @@ entities:
     - type: TileHistory
       chunkHistory: {}
     - type: ImplicitRoof
+    - type: OutdoorWeathering
     - type: ExplosionAirtightGrid
   - uid: 11278
     components:
@@ -59332,11 +59333,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 11.5,42.5
-  - uid: 11538
-    components:
-    - type: Transform
-      parent: 2
-      pos: 16.5,51.5
   - uid: 11539
     components:
     - type: Transform
@@ -59387,11 +59383,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 50.5,41.5
-  - uid: 11701
-    components:
-    - type: Transform
-      parent: 2
-      pos: 80.5,35.5
 - proto: SpankTealPaddle
   entities:
   - uid: 4125
@@ -59400,7 +59391,7 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 13.488752,79.5293
-- proto: SpareIdCabinet
+- proto: SpareIdCabinetFilled
   entities:
   - uid: 6362
     components:
@@ -59408,13 +59399,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 4.5,41.5
-- proto: SpareIdCabinetFilled
-  entities:
-  - uid: 7261
-    components:
-    - type: Transform
-      parent: 2
-      pos: 8.5,88.5
 - proto: SpawnMobArcticFoxSeb
   entities:
   - uid: 1979

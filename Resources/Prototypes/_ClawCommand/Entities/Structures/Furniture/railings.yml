@@ -142,3 +142,28 @@
           - TableMask
         layer:
           - TableLayer
+
+- type: entity
+  parent: BaseRailingWood
+  id: RailingWoodCornerSmall
+  name: wooden railing
+  description: A wooden railing designed for grip and support along the stairs.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _Floof/Structures/Walls/railing.rsi
+    state: wood_corner_small
+  - type: Icon
+    sprite: _Floof/Structures/Walls/railing.rsi
+    state: wood_corner_small
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,0.25,-0.25,0.49"
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
