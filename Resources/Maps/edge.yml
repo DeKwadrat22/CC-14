@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/05/2026 03:18:36
-  entityCount: 18655
+  entityCount: 18659
 maps:
 - 1
 grids:
@@ -82979,6 +82979,26 @@ entities:
     - type: Transform
       parent: 2
       pos: -6.5,-76.5
+  - uid: 18670
+    components:
+    - type: Transform
+      pos: -61.5,-40.5
+      parent: 2
+  - uid: 18672
+    components:
+    - type: Transform
+      pos: -61.5,-36.5
+      parent: 2
+  - uid: 18681
+    components:
+    - type: Transform
+      pos: -59.5,-38.5
+      parent: 2
+  - uid: 18683
+    components:
+    - type: Transform
+      pos: -63.5,-38.5
+      parent: 2
 - proto: GrilleBroken
   entities:
   - uid: 17771
@@ -92621,14 +92641,84 @@ entities:
     - type: Transform
       parent: 2
       pos: -52.5,40.5
-- proto: ReinforcedWindow
-  entities:
-  - uid: 17641
+  - uid: 18665
+    components:
+    - type: Transform
+      pos: -62.5,-40.5
+      parent: 2
+  - uid: 18666
+    components:
+    - type: Transform
+      pos: -62.5,-36.5
+      parent: 2
+  - uid: 18667
+    components:
+    - type: Transform
+      pos: -60.5,-40.5
+      parent: 2
+  - uid: 18668
+    components:
+    - type: Transform
+      pos: -60.5,-36.5
+      parent: 2
+  - uid: 18669
+    components:
+    - type: Transform
+      pos: -61.5,-40.5
+      parent: 2
+  - uid: 18671
+    components:
+    - type: Transform
+      pos: -61.5,-36.5
+      parent: 2
+  - uid: 18673
+    components:
+    - type: Transform
+      pos: -63.5,-39.5
+      parent: 2
+  - uid: 18674
+    components:
+    - type: Transform
+      pos: -63.5,-40.5
+      parent: 2
+  - uid: 18675
+    components:
+    - type: Transform
+      pos: -59.5,-39.5
+      parent: 2
+  - uid: 18676
+    components:
+    - type: Transform
+      pos: -63.5,-36.5
+      parent: 2
+  - uid: 18677
+    components:
+    - type: Transform
+      pos: -63.5,-37.5
+      parent: 2
+  - uid: 18678
+    components:
+    - type: Transform
+      pos: -59.5,-40.5
+      parent: 2
+  - uid: 18679
+    components:
+    - type: Transform
+      pos: -59.5,-36.5
+      parent: 2
+  - uid: 18680
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -59.5,-38.5
       parent: 2
+  - uid: 18682
+    components:
+    - type: Transform
+      pos: -63.5,-38.5
+      parent: 2
+- proto: ReinforcedWindow
+  entities:
   - uid: 17642
     components:
     - type: Transform
@@ -92723,76 +92813,6 @@ entities:
     components:
     - type: Transform
       pos: -70.5,-33.5
-      parent: 2
-  - uid: 17661
-    components:
-    - type: Transform
-      pos: -62.5,-36.5
-      parent: 2
-  - uid: 17662
-    components:
-    - type: Transform
-      pos: -60.5,-36.5
-      parent: 2
-  - uid: 17663
-    components:
-    - type: Transform
-      pos: -59.5,-36.5
-      parent: 2
-  - uid: 17664
-    components:
-    - type: Transform
-      pos: -59.5,-39.5
-      parent: 2
-  - uid: 17665
-    components:
-    - type: Transform
-      pos: -63.5,-40.5
-      parent: 2
-  - uid: 17666
-    components:
-    - type: Transform
-      pos: -59.5,-40.5
-      parent: 2
-  - uid: 17667
-    components:
-    - type: Transform
-      pos: -63.5,-37.5
-      parent: 2
-  - uid: 17668
-    components:
-    - type: Transform
-      pos: -63.5,-36.5
-      parent: 2
-  - uid: 17669
-    components:
-    - type: Transform
-      pos: -62.5,-40.5
-      parent: 2
-  - uid: 17670
-    components:
-    - type: Transform
-      pos: -63.5,-38.5
-      parent: 2
-  - uid: 17671
-    components:
-    - type: Transform
-      pos: -61.5,-40.5
-      parent: 2
-  - uid: 17672
-    components:
-    - type: Transform
-      pos: -61.5,-36.5
-      parent: 2
-  - uid: 17673
-    components:
-    - type: Transform
-      pos: -63.5,-39.5
-      parent: 2
-  - uid: 17674
-    components:
-    - type: Transform
-      pos: -60.5,-40.5
       parent: 2
   - uid: 13209
     components:

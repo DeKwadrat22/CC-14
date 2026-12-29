@@ -363,3 +363,102 @@
     - id: ClothingMaskSadMime
     - id: ClothingMaskSexyMime
     - id: ClothingMaskScaredMime
+
+# ---------------------------------------------------------------- City maintenance loot (TalonStride's new districts)
+# Like the maintenance locker loot, but without the weapon and syndicate rolls: tools, materials, clothing odds and
+# ends, toys, snacks, smokes and minor first aid, rolled fresh every round.
+
+- type: entityTable
+  id: CityMaintFluffTable
+  table: !type:GroupSelector
+    children:
+    - id: Lighter
+    - id: CigCartonBlue
+    - id: Wristwatch
+    - id: ClothingHeadHatCake
+    - id: ClothingHeadHatSquid
+    - id: ClothingShoeSlippersDuck
+    - id: ClothingUnderSocksBee
+    - id: ClothingMaskFox
+    - id: ClothingMaskBear
+    - id: ClothingMaskRaven
+    - id: ClothingBeltSuspendersRed
+    - id: ClothingEyesEyepatch
+    - id: ClothingEyesGlasses
+    - id: ClothingHandsGlovesFingerless
+    - id: ClothingHandsGlovesColorBlack
+    - id: ClothingHeadHatBeret
+    - id: ClothingHeadHatBowlerHat
+    - id: ClothingHeadHatFedoraBrown
+    - id: ClothingHeadHatFedoraGrey
+    - id: ClothingNeckScarfStripedRed
+    - id: ClothingOuterWinterCoat
+    - id: CrayonBox
+    - id: DiceBag
+    - id: Magic9Ball
+    - id: BalloonCorgi
+    - id: Basketball
+    - id: BeachBall
+    - id: TennisBall
+    - id: ToyRubberDuck
+    - id: RubberChicken
+    - id: WhoopieCushion
+    - id: NewtonCradle
+    - id: Whistle
+    - !type:NestedSelector
+      tableId: AllPlushiesTable
+    - !type:NestedSelector
+      tableId: AllBoardGamesTable
+    - !type:NestedSelector
+      tableId: RandomSnackTable
+    - !type:NestedSelector
+      tableId: SmokablesTable
+
+- type: entityTable
+  id: CityMaintLockerLoot
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: MaintToolsTable
+      rolls: !type:RangeNumberSelector
+        range: 1, 3
+    - !type:NestedSelector
+      tableId: CityMaintFluffTable
+      rolls: !type:RangeNumberSelector
+        range: 1, 3
+    - !type:GroupSelector
+      prob: 0.3
+      children:
+      - id: Brutepack
+      - id: Ointment
+      - id: Gauze
+
+- type: entity
+  id: ClosetMaintenanceFilledCity
+  suffix: Filled, Random, No weapons
+  parent: ClosetMaintenance
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CityMaintLockerLoot
+
+- type: entity
+  id: CrateGenericSteelFilledCity
+  suffix: Filled, Random, No weapons
+  parent: CrateGenericSteel
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CityMaintLockerLoot
+
+- type: entity
+  id: CityMaintLootSpawner
+  suffix: City maintenance loot, no weapons
+  parent: MaintenanceFluffSpawner
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: CityMaintFluffTable
+      prob: 0.8

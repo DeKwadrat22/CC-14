@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/27/2026 21:20:53
-  entityCount: 25455
+  entityCount: 25474
 maps:
 - 5
 grids:
@@ -61991,6 +61991,8 @@ entities:
         - Pressed: Toggle
         24992:
         - Pressed: Toggle
+        25733:
+        - Pressed: Toggle
         24988:
         - Pressed: Toggle
         24987:
@@ -62294,6 +62296,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 66.5,-24.5
+      parent: 2
+    - type: DeviceLinkSink
+  - uid: 25733
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 66.5,-25.5
       parent: 2
     - type: DeviceLinkSink
   - uid: 24994
@@ -113374,6 +113383,51 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 5.5,63.5
       parent: 2
+  - uid: 25736
+    components:
+    - type: Transform
+      pos: 66.5,-26.5
+      parent: 2
+  - uid: 25738
+    components:
+    - type: Transform
+      pos: 66.5,-24.5
+      parent: 2
+  - uid: 25742
+    components:
+    - type: Transform
+      pos: 69.5,-28.5
+      parent: 2
+  - uid: 25747
+    components:
+    - type: Transform
+      pos: 69.5,-22.5
+      parent: 2
+  - uid: 25751
+    components:
+    - type: Transform
+      pos: 70.5,-28.5
+      parent: 2
+  - uid: 25753
+    components:
+    - type: Transform
+      pos: 68.5,-28.5
+      parent: 2
+  - uid: 25755
+    components:
+    - type: Transform
+      pos: 70.5,-22.5
+      parent: 2
+  - uid: 25757
+    components:
+    - type: Transform
+      pos: 68.5,-22.5
+      parent: 2
+  - uid: 25759
+    components:
+    - type: Transform
+      pos: 66.5,-25.5
+      parent: 2
 - proto: GrilleBroken
   entities:
   - uid: 113
@@ -120480,6 +120534,57 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 55.5,6.5
+      parent: 2
+  - uid: 25734
+    components:
+    - type: Transform
+      pos: 68.5,-23.5
+      parent: 2
+  - uid: 25739
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 70.5,-27.5
+      parent: 2
+  - uid: 25740
+    components:
+    - type: Transform
+      pos: 69.5,-23.5
+      parent: 2
+  - uid: 25743
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 68.5,-27.5
+      parent: 2
+  - uid: 25744
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 67.5,-24.5
+      parent: 2
+  - uid: 25745
+    components:
+    - type: Transform
+      pos: 70.5,-23.5
+      parent: 2
+  - uid: 25748
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 69.5,-27.5
+      parent: 2
+  - uid: 25749
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 67.5,-26.5
+      parent: 2
+  - uid: 25760
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 67.5,-25.5
       parent: 2
 - proto: PlasmaWindoorSecureEngineeringLocked
   entities:
@@ -130365,6 +130470,51 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 64.5,8.5
+      parent: 2
+  - uid: 25735
+    components:
+    - type: Transform
+      pos: 66.5,-26.5
+      parent: 2
+  - uid: 25737
+    components:
+    - type: Transform
+      pos: 66.5,-24.5
+      parent: 2
+  - uid: 25741
+    components:
+    - type: Transform
+      pos: 69.5,-28.5
+      parent: 2
+  - uid: 25746
+    components:
+    - type: Transform
+      pos: 69.5,-22.5
+      parent: 2
+  - uid: 25750
+    components:
+    - type: Transform
+      pos: 70.5,-28.5
+      parent: 2
+  - uid: 25752
+    components:
+    - type: Transform
+      pos: 68.5,-28.5
+      parent: 2
+  - uid: 25754
+    components:
+    - type: Transform
+      pos: 70.5,-22.5
+      parent: 2
+  - uid: 25756
+    components:
+    - type: Transform
+      pos: 68.5,-22.5
+      parent: 2
+  - uid: 25758
+    components:
+    - type: Transform
+      pos: 66.5,-25.5
       parent: 2
 - proto: ReinforcedWindow
   entities:
@@ -163633,11 +163783,6 @@ entities:
       parent: 2
 - proto: WindowReinforcedDirectional
   entities:
-  - uid: 24835
-    components:
-    - type: Transform
-      pos: 69.5,-23.5
-      parent: 2
   - uid: 24836
     components:
     - type: Transform
@@ -163676,11 +163821,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 66.5,-19.5
-      parent: 2
-  - uid: 24843
-    components:
-    - type: Transform
-      pos: 68.5,-23.5
       parent: 2
   - uid: 24844
     components:
@@ -163755,56 +163895,15 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 66.5,-19.5
       parent: 2
-  - uid: 24857
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 70.5,-27.5
-      parent: 2
   - uid: 24858
     components:
     - type: Transform
       pos: 61.5,-15.5
       parent: 2
-  - uid: 24859
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 69.5,-27.5
-      parent: 2
-  - uid: 24860
-    components:
-    - type: Transform
-      pos: 70.5,-23.5
-      parent: 2
   - uid: 24861
     components:
     - type: Transform
       pos: 62.5,-15.5
-      parent: 2
-  - uid: 24862
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 68.5,-27.5
-      parent: 2
-  - uid: 24863
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 67.5,-24.5
-      parent: 2
-  - uid: 24864
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 67.5,-25.5
-      parent: 2
-  - uid: 24865
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 67.5,-26.5
       parent: 2
   - uid: 129
     components:
