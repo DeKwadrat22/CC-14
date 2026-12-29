@@ -41515,9 +41515,8 @@ entities:
   - uid: 30903
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.7,-40.65
 - proto: Brutepack
   entities:
   - uid: 29650
@@ -104789,21 +104788,18 @@ entities:
   - uid: 30871
     components:
     - type: Transform
-      parent: 30848
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -24.3,-39.6
   - uid: 30872
     components:
     - type: Transform
-      parent: 30848
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -24.55,-39.3
   - uid: 30873
     components:
     - type: Transform
-      parent: 30848
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -24.75,-39.35
   - uid: 30874
     components:
     - type: Transform
@@ -105139,9 +105135,8 @@ entities:
   - uid: 30865
     components:
     - type: Transform
-      parent: 30848
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -24.7,-39.65
   - uid: 30866
     components:
     - type: Transform
@@ -105244,9 +105239,8 @@ entities:
   - uid: 30879
     components:
     - type: Transform
-      parent: 30848
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -24.35,-39.3
 - proto: FoodTinPeachesTrash
   entities:
   - uid: 30850
@@ -105300,9 +105294,8 @@ entities:
   - uid: 30909
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.3,-40.6
   - uid: 30911
     components:
     - type: Transform
@@ -105312,27 +105305,23 @@ entities:
   - uid: 30914
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.55,-40.3
   - uid: 30915
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.75,-40.35
   - uid: 30916
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.35,-40.3
   - uid: 30918
     components:
     - type: Transform
-      parent: 30883
-    - type: Physics
-      canCollide: False
+      parent: 2
+      pos: -26.5,-40.75
 - proto: FoodWatermelon
   entities:
   - uid: 19149
@@ -183221,31 +183210,28 @@ entities:
           position: 7,0
           _rotation: South
         30857:
-          position: 0,1
+          position: 3,4
           _rotation: South
         30858:
-          position: 1,1
+          position: 7,2
           _rotation: South
         30859:
           position: 2,1
           _rotation: South
         30860:
-          position: 3,1
-          _rotation: South
+          position: 4,4
+          _rotation: East
         30861:
-          position: 4,1
-          _rotation: South
+          position: 0,5
+          _rotation: East
         30862:
-          position: 7,1
-          _rotation: South
+          position: 5,5
+          _rotation: East
         30863:
           position: 0,2
           _rotation: South
         30864:
           position: 1,2
-          _rotation: South
-        30865:
-          position: 2,2
           _rotation: South
         30866:
           position: 3,2
@@ -183262,15 +183248,6 @@ entities:
         30870:
           position: 2,3
           _rotation: South
-        30871:
-          position: 3,3
-          _rotation: South
-        30872:
-          position: 4,3
-          _rotation: South
-        30873:
-          position: 5,3
-          _rotation: South
         30874:
           position: 7,3
           _rotation: South
@@ -183286,9 +183263,6 @@ entities:
         30878:
           position: 2,5
           _rotation: East
-        30879:
-          position: 7,5
-          _rotation: South
         30880:
           position: 4,5
           _rotation: East
@@ -183314,21 +183288,16 @@ entities:
           - 30862
           - 30863
           - 30864
-          - 30865
           - 30866
           - 30867
           - 30868
           - 30869
           - 30870
-          - 30871
-          - 30872
-          - 30873
           - 30874
           - 30875
           - 30876
           - 30877
           - 30878
-          - 30879
           - 30880
   - uid: 30883
     components:
@@ -183374,10 +183343,10 @@ entities:
           position: 5,1
           _rotation: South
         30896:
-          position: 6,1
+          position: 0,1
           _rotation: South
         30897:
-          position: 7,1
+          position: 1,1
           _rotation: South
         30898:
           position: 0,2
@@ -183386,17 +183355,14 @@ entities:
           position: 1,2
           _rotation: South
         30900:
-          position: 2,2
-          _rotation: South
+          position: 2,3
+          _rotation: East
         30901:
-          position: 3,2
-          _rotation: South
+          position: 4,3
+          _rotation: East
         30902:
-          position: 4,2
-          _rotation: South
-        30903:
-          position: 5,2
-          _rotation: South
+          position: 0,5
+          _rotation: East
         30904:
           position: 6,2
           _rotation: South
@@ -183412,9 +183378,6 @@ entities:
         30908:
           position: 6,3
           _rotation: South
-        30909:
-          position: 7,3
-          _rotation: South
         30910:
           position: 2,4
           _rotation: South
@@ -183427,21 +183390,9 @@ entities:
         30913:
           position: 7,4
           _rotation: East
-        30914:
-          position: 0,5
-          _rotation: South
-        30915:
-          position: 1,5
-          _rotation: South
-        30916:
-          position: 3,5
-          _rotation: South
         30917:
           position: 4,5
           _rotation: East
-        30918:
-          position: 6,5
-          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
@@ -183467,22 +183418,16 @@ entities:
           - 30900
           - 30901
           - 30902
-          - 30903
           - 30904
           - 30905
           - 30906
           - 30907
           - 30908
-          - 30909
           - 30910
           - 30911
           - 30912
           - 30913
-          - 30914
-          - 30915
-          - 30916
           - 30917
-          - 30918
 - proto: TrashBananaPeel
   entities:
   - uid: 3484

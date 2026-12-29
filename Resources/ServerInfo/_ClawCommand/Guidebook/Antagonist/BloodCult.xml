@@ -49,6 +49,54 @@
   - Use it on a cult barrier to dispel it.
   - It is also a decent weapon, and can be thrown.
 
+  You start with a dagger in your backpack. If you lose it, prepare the [bold]Summon Ritual Dagger[/bold] blood spell
+  to get a new one.
+
+  ## Drawing Runes
+
+  - 1. Hold your ritual dagger in your hand. The rune menu won't open if the dagger is still in your bag or belt.
+  - 2. Use it in hand (by default [bold]Z[/bold], or click the dagger in your active hand). A wheel of runes opens.
+  - 3. Choose a rune. You start writing it in your own blood.
+  - 4. Stand still until the bar fills. Moving or taking damage interrupts you, and you have to start over.
+  - 5. The rune appears on the tile you are standing on, and the cut costs you some health.
+
+  Things to keep in mind:
+
+  - Runes have to be drawn on a station or shuttle floor. You can't draw them in space.
+  - A minor rune takes [bold]4 seconds[/bold] and deals [bold]15 slash damage[/bold]. Drawing several in a row adds up, so
+  heal between them or have someone watch your back.
+  - The final runes take [bold]40 seconds[/bold] and hurt far more (20 slash for the apocalypse rune, 50 for dimensional
+  rending). They only show up in the menu once their requirements are met (see Final Runes below).
+  - While empowered by a Rune of Empowerment, drawing is twice as fast and costs half the blood. Draw the empowering
+  rune first.
+  - To get rid of a rune, hit it with your dagger and hold still for 4 seconds.
+  - To use a rune, click it while standing on or next to it. Cultists and constructs nearby join in, and some runes need
+  more than one of you.
+
+  ## Converting Crew
+
+  The only way to bring someone into the cult is the [bold]Rune of Offering[/bold].
+
+  - 1. Draw a Rune of Offering somewhere quiet, ideally in your base.
+  - 2. Subdue your victim. The [bold]Stun[/bold] spell stuns and mutes them, and [bold]Shadow Shackles[/bold] binds and
+  mutes them. Cuffs from the station work too.
+  - 3. Drag them onto the rune. They have to lie or stand on the rune itself, not next to it.
+  - 4. Get [bold]two cultists[/bold] (or a cultist and a construct) on or next to the rune, then click it.
+
+  The new cultist is freed from their cuffs, can speak again and is slightly healed. They hear the cult over
+  [bold]:g[/bold], get the Blood Magic action and share your objectives. Every conversion also gives the cult one more
+  revival for the Rune of Rejuvenation.
+
+  Some people can never be converted. Putting them on the rune [bold]sacrifices[/bold] them instead: their body is
+  destroyed and their soul is trapped in a soul shard, which you can put into a construct shell.
+
+  - [bold]Anyone already dead[/bold] is always sacrificed. One cultist is enough.
+  - [bold]The sacrifice target, the chaplain, mindshielded crew and anyone without a soul[/bold] (no player) can't be
+  converted. Sacrificing them while they are still alive takes [bold]three cultists[/bold].
+
+  Every sacrifice also gives the cult one more revival. Check for a mindshield before you drag someone back to base:
+  with only two cultists the rune will refuse to take them.
+
   ## Runed Metal
 
   <Box>

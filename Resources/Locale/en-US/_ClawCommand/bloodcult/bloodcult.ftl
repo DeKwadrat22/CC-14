@@ -71,6 +71,7 @@ blood-cult-spells-too-many = You can't hold any more blood spells.
 blood-cult-spells-no-empty-hand = You need a free hand to cast that.
 blood-cult-spells-muted = You can't chant the incantation while muted!
 blood-cult-spells-protected = Something shields them from your magic.
+blood-cult-aura-dispelled = You let the spell fade from your hand.
 blood-cult-twisted-construction-invalid = That can't be twisted.
 blood-cult-list-title = Choose
 

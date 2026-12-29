@@ -496,6 +496,10 @@ namespace Content.Shared.Cuffs
             if (cuff.RemoveOnUse)
             {
                 _hands.TryDrop(user, handcuff);
+                // Claw Command: mark the cuffs as worn here too. Only the do-after path used to set this, so cuffs applied
+                // straight through TryAddNewCuffs (cult shadow shackles) stayed unused and Uncuff refused to ever take them off.
+                cuff.Used = true;
+                Dirty(handcuff, cuff);
             }
             else
             {

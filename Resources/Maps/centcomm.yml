@@ -12271,11 +12271,12 @@ entities:
   - uid: 17797
     components:
     - type: Transform
-      parent: 17789
+      parent: 17788
     - type: Physics
       angularDamping: 0
       linearDamping: 0
       canCollide: False
+    - type: InsideEntityStorage
 - proto: APCBasic
   entities:
   - uid: 708
@@ -15794,11 +15795,12 @@ entities:
   - uid: 17793
     components:
     - type: Transform
-      parent: 17789
+      parent: 17788
     - type: Physics
       angularDamping: 0
       linearDamping: 0
       canCollide: False
+    - type: InsideEntityStorage
 - proto: Brutepack
   entities:
   - uid: 1294
@@ -15839,11 +15841,12 @@ entities:
   - uid: 17795
     components:
     - type: Transform
-      parent: 17789
+      parent: 17788
     - type: Physics
       angularDamping: 0
       linearDamping: 0
       canCollide: False
+    - type: InsideEntityStorage
 - proto: ButtonFrameCaution
   entities:
   - uid: 1299
@@ -44653,11 +44656,12 @@ entities:
   - uid: 17800
     components:
     - type: Transform
-      parent: 17789
+      parent: 17788
     - type: Physics
       angularDamping: 0
       linearDamping: 0
       canCollide: False
+    - type: InsideEntityStorage
 - proto: ComfyChair
   entities:
   - uid: 6810
@@ -99643,6 +99647,10 @@ entities:
           - 17805
           - 17804
           - 17789
+          - 17793
+          - 17797
+          - 17800
+          - 17795
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
@@ -100783,9 +100791,6 @@ entities:
       parent: 17788
     - type: Storage
       storedItems:
-        17793:
-          position: 0,2
-          _rotation: South
         17801:
           position: 0,1
           _rotation: South
@@ -100801,23 +100806,14 @@ entities:
         17796:
           position: 1,1
           _rotation: South
-        17795:
-          position: 1,2
-          _rotation: South
         17794:
           position: 1,0
-          _rotation: South
-        17797:
-          position: 3,2
           _rotation: South
         17798:
           position: 2,0
           _rotation: South
         17799:
           position: 2,1
-          _rotation: South
-        17800:
-          position: 2,2
           _rotation: South
     - type: ContainerContainer
       containers:
@@ -100827,16 +100823,12 @@ entities:
           ents:
           - 17791
           - 17792
-          - 17793
           - 17794
           - 17796
-          - 17797
           - 17798
           - 17799
-          - 17800
           - 17790
           - 17801
-          - 17795
     - type: Physics
       angularDamping: 0
       linearDamping: 0

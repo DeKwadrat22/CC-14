@@ -58,6 +58,20 @@ public sealed partial class BloodCultAuraSystem : EntitySystem
         SubscribeLocalEvent<ShadowShacklesAuraComponent, MapInitEvent>(OnShacklesMapInit);
         SubscribeLocalEvent<ShadowShacklesAuraComponent, MeleeHitEvent>(OnShacklesHit);
         SubscribeLocalEvent<ShadowShacklesAuraComponent, EntRemovedFromContainerMessage>(OnShacklesUsed);
+
+        // The auras are unremoveable, so using one in hand is the only way to let go of a spell with no one left to hit.
+        SubscribeLocalEvent<StunAuraComponent, UseInHandEvent>(OnDispel);
+        SubscribeLocalEvent<ShadowShacklesAuraComponent, UseInHandEvent>(OnDispel);
+    }
+
+    private void OnDispel<T>(Entity<T> aura, ref UseInHandEvent args) where T : BaseBloodCultAuraComponent
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        _popup.PopupEntity(Loc.GetString("blood-cult-aura-dispelled"), args.User, args.User);
+        QueueDel(aura);
     }
 
     private void Incant(EntityUid user, BaseBloodCultAuraComponent aura)

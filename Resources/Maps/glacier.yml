@@ -59116,6 +59116,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -25.602749,-18.354885
+    - type: Storage
+      storedItems:
+        7096:
+          position: 0,0
+          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
@@ -69310,6 +69315,26 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 8.5,13.5
+    - type: Storage
+      storedItems:
+        8683:
+          position: 0,0
+          _rotation: South
+        8684:
+          position: 1,0
+          _rotation: South
+        8685:
+          position: 2,0
+          _rotation: South
+        8687:
+          position: 3,0
+          _rotation: South
+        8688:
+          position: 4,0
+          _rotation: South
+        8686:
+          position: 5,0
+          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container

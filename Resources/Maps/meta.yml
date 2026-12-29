@@ -60607,8 +60607,8 @@ entities:
           position: 0,0
           _rotation: South
         9697:
-          position: 1,0
-          _rotation: East
+          position: 2,0
+          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
