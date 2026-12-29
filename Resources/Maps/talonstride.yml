@@ -28163,9 +28163,6 @@ entities:
         4032:
           position: 8,0
           _rotation: South
-        4033:
-          position: 8,2
-          _rotation: South
         3003:
           position: 3,0
           _rotation: South
@@ -28176,7 +28173,6 @@ entities:
       containers:
         storagebase: !type:Container
           ents:
-          - 4033
           - 4032
           - 2747
           - 4031
@@ -28477,7 +28473,8 @@ entities:
   - uid: 4033
     components:
     - type: Transform
-      parent: 4030
+      parent: 2
+      pos: 1.7556584,69.63421
     - type: Storage
       storedItems:
         4034:
@@ -28490,8 +28487,6 @@ entities:
           - 4034
           showEnts: False
           occludes: True
-    - type: Physics
-      canCollide: False
 - proto: ClothingMaskClownBanana
   entities:
   - uid: 10148
