@@ -86,6 +86,13 @@ public sealed partial class BloodCultRuleComponent : Component
     [ViewVariables]
     public EntityUid? OfferingTarget;
 
+    /// <summary>
+    /// Whether the target has been chosen. It is chosen once, when the rule starts (after every round-start cultist exists),
+    /// and is never re-rolled: a sacrificed, gibbed or deleted target counts as offered.
+    /// </summary>
+    [ViewVariables]
+    public bool OfferingTargetPicked;
+
     [ViewVariables]
     public EntityUid? CultLeader;
 
@@ -132,3 +139,9 @@ public enum BloodCultStage : byte
 /// Raised broadcast when the Dimensional Rending ritual completes.
 /// </summary>
 public sealed class BloodCultNarsieSummonedEvent : EntityEventArgs;
+
+/// <summary>
+/// Raised broadcast when the cult's sacrifice target is chosen or replaced, so every cultist's objective can follow it.
+/// </summary>
+[ByRefEvent]
+public readonly record struct BloodCultOfferingTargetChangedEvent(EntityUid? Target);

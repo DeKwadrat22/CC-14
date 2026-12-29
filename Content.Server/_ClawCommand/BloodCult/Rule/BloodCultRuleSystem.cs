@@ -90,6 +90,19 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
     {
         base.Started(uid, component, gameRule, args);
         PickRendingPlacements(component);
+
+        // Round-start cultists were made at jobs-assigned, before this rule started, so they could not get a target then.
+        // Every one of them exists now, so none of them can be picked.
+        EnsureOfferingTarget(component);
+        if (component.OfferingTarget is not { } target)
+            return;
+
+        var message = Loc.GetString("blood-cult-target-chosen", ("name", Name(target)));
+        foreach (var cultist in component.Cultists)
+        {
+            if (!TerminatingOrDeleted(cultist))
+                _antag.SendBriefing(cultist, message, Color.DarkRed, null);
+        }
     }
 
     protected override void AppendRoundEndText(Entity<BloodCultRuleComponent> rule, ref RoundEndTextAppendEvent args)
@@ -295,10 +308,36 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
     /// </summary>
     public bool IsObjectiveFinished()
     {
-        if (!TryGetTarget(out var target))
-            return true;
+        var query = QueryActiveRules();
+        while (query.MoveNext(out var rule, out _, out _))
+        {
+            // No target chosen yet: the offering can't have been made.
+            if (!rule.OfferingTargetPicked)
+                return false;
 
-        return TerminatingOrDeleted(target.Value) || !HasComp<MobStateComponent>(target) || _mobState.IsDead(target.Value);
+            // Chosen, but there was nobody to choose.
+            if (rule.OfferingTarget is not { } target)
+                return true;
+
+            return TerminatingOrDeleted(target) || !HasComp<MobStateComponent>(target) || _mobState.IsDead(target);
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The current sacrifice target of any blood cult rule, started or still waiting to start. Null until one is chosen.
+    /// </summary>
+    public EntityUid? GetOfferingTarget()
+    {
+        var query = QueryAllRules();
+        while (query.MoveNext(out var rule, out _))
+        {
+            if (rule.OfferingTargetPicked)
+                return rule.OfferingTarget;
+        }
+
+        return null;
     }
 
     public bool TryGetTarget([NotNullWhen(true)] out EntityUid? target)
@@ -345,20 +384,15 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
     }
 
     /// <summary>
-    /// Picks the sacrifice target if the cult doesn't have one yet.
+    /// Picks the sacrifice target if this cult hasn't chosen one yet. Once chosen it is never re-rolled, so offering
+    /// (gibbing) the target doesn't hand the cult a fresh one.
     /// </summary>
-    public EntityUid? EnsureOfferingTarget()
+    private void EnsureOfferingTarget(BloodCultRuleComponent rule)
     {
-        var query = QueryActiveRules();
-        while (query.MoveNext(out var rule, out _, out _))
-        {
-            if (rule.OfferingTarget == null || TerminatingOrDeleted(rule.OfferingTarget.Value))
-                SetRandomCultTarget(rule);
+        if (rule.OfferingTargetPicked)
+            return;
 
-            return rule.OfferingTarget;
-        }
-
-        return null;
+        SetRandomCultTarget(rule);
     }
 
     /// <summary>
@@ -459,7 +493,15 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
         if (!_role.MindHasRole<BloodCultRoleComponent>(mindId))
             _role.MindAddRole(mindId, rule.Comp.MindRole, mind, true);
 
-        EnsureOfferingTarget();
+        // Someone who was the target (e.g. made a cultist by an admin) can't stay the target.
+        if (rule.Comp.OfferingTarget == uid)
+            SetRandomCultTarget(rule.Comp);
+
+        // Before the rule starts (round-start cultists) the target is chosen in Started instead, once every
+        // round-start cultist exists. The objective picks it up then.
+        if (GameTicker.IsGameRuleActive(rule.Owner))
+            EnsureOfferingTarget(rule.Comp);
+
         _mind.TryAddObjective(mindId, mind, rule.Comp.Objective);
         _mind.TryAddObjective(mindId, mind, rule.Comp.SummonObjective);
 
@@ -506,6 +548,10 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
         }
 
         rule.OfferingTarget = candidates.Count > 0 ? _random.Pick(candidates) : null;
+        rule.OfferingTargetPicked = true;
+
+        var ev = new BloodCultOfferingTargetChangedEvent(rule.OfferingTarget);
+        RaiseLocalEvent(ref ev);
     }
 
     private void PickRendingPlacements(BloodCultRuleComponent rule)

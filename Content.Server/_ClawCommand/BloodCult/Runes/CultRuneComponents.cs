@@ -212,6 +212,19 @@ public sealed partial class CultRuneApocalypseComponent : Component
     public TimeSpan InvokeTime = TimeSpan.FromSeconds(20);
 
     /// <summary>
+    /// The blood price, paid by the invokers when the ritual completes. It can't be the rune's activation damage:
+    /// that lands right after the do-after starts and its BreakOnDamage cancelled the ritual every time.
+    /// </summary>
+    [DataField]
+    public DamageSpecifier? CompletionDamage;
+
+    /// <summary>
+    /// Who joined the invocation, so they pay the price when it completes.
+    /// </summary>
+    [ViewVariables]
+    public List<EntityUid> Invokers = new();
+
+    /// <summary>
     /// If the cult makes up less than this share of the players, one of the possible events also happens.
     /// </summary>
     [DataField]

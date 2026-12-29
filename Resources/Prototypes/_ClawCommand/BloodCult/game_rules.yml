@@ -158,7 +158,7 @@
   parent: BaseBloodCultObjective
   id: SummonNarsieObjective
   name: Summon Nar'Sie
-  description: Once the offering is made, gather nine others on the rune of dimensional rending and tear open the veil.
+  description: Once the offering is made, gather seven others on the rune of dimensional rending and tear open the veil.
   components:
   - type: Objective
     difficulty: 5

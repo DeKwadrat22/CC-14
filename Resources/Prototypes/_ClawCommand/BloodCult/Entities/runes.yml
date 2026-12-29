@@ -151,10 +151,11 @@
     invokePhrase: "Ta'gh fara'qha fel d'amar det!"
     triggerRendingMarkers: true
     canBeErased: false
-    activationDamage:
+  - type: CultRuneApocalypse
+    # Paid when the ritual completes, not on activation (activation damage cancelled its own do-after).
+    completionDamage:
       types:
         Slash: 35
-  - type: CultRuneApocalypse
   - type: GenericVisualizer
     visuals:
       enum.ApocalypseRuneVisuals.Used:
@@ -166,7 +167,7 @@
   parent: CultRuneBase
   id: CultRuneDimensionalRending
   name: rune of dimensional rending
-  description: Tears apart the barriers between worlds to call forth the Geometer of Blood. Needs ten invokers.
+  description: Tears apart the barriers between worlds to call forth the Geometer of Blood. Needs eight invokers.
   components:
   - type: Sprite
     sprite: _ClawCommand/BloodCult/Entities/Runes/dimensional_rending.rsi
@@ -174,7 +175,7 @@
     - state: rune
       map: [ "enum.RendingRuneVisuals.Layer" ]
   - type: CultRuneBase
-    requiredInvokers: 10
+    requiredInvokers: 8
     runeActivationRange: 1.5
     invokeChatType: Speak
     invokePhrase: "TOK-LYR RQA-NAP G'OLT-ULOFT!!!"

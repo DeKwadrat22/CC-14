@@ -403,7 +403,12 @@ public sealed partial class CultRuneSystems : EntitySystem
         };
 
         if (!_doAfter.TryStartDoAfter(doAfter, out rune.Comp.CurrentDoAfter))
+        {
             args.Cancel();
+            return;
+        }
+
+        rune.Comp.Invokers = args.Invokers.ToList();
     }
 
     private void OnApocalypseDoAfter(Entity<CultRuneApocalypseComponent> rune, ref ApocalypseRuneDoAfterEvent args)
@@ -415,6 +420,14 @@ public sealed partial class CultRuneSystems : EntitySystem
         args.Handled = true;
         rune.Comp.Used = true;
         _appearance.SetData(rune, ApocalypseRuneVisuals.Used, true);
+
+        foreach (var invoker in rune.Comp.Invokers)
+        {
+            if (!TerminatingOrDeleted(invoker))
+                _cultRune.DealDamage(invoker, rune.Comp.CompletionDamage);
+        }
+
+        rune.Comp.Invokers.Clear();
 
         _emp.EmpPulse(_transform.GetMapCoordinates(rune),
             rune.Comp.EmpRange,

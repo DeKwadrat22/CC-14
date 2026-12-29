@@ -25,9 +25,9 @@
   - 5. Convert new members, or sacrifice the unconvertable, on the rune of offering. Put the soul shards of the
   sacrificed into construct shells to raise constructs.
   - 6. Work together to find your sacrifice target, kill them and offer their body.
-  - 7. Prepare to summon Nar'Sie. She can only be summoned where the veil is thin, and the crew will fight desperately
-  to stop you. Make sure you have enough cultists and equipment to hold out.
-  - 8. Gather ten cultists and constructs on the rune of dimensional rending and invoke it.
+  - 7. Grow the cult to [bold]8 members[/bold] (constructs count) and prepare to summon Nar'Sie. The crew will fight
+  desperately to stop you, so make sure you have enough cultists and equipment to hold out.
+  - 8. Draw the rune of dimensional rending, gather eight cultists and constructs around it and invoke it.
 
   ## The cult reveals itself
 
@@ -165,9 +165,17 @@
 
   ## Final Runes
 
-  These runes can only be drawn once the sacrifice target is dead and the cult has at least ten members. They also
-  have to be drawn where the veil is thin; your briefing in the character menu tells you where. Each thin spot can only
-  be used once, so don't waste them all on apocalypse runes or you'll never be able to summon Nar'Sie!
+  The two final runes only appear in your dagger's rune menu once [bold]both[/bold] of these are true:
+
+  - 1. [bold]The sacrifice target is dead.[/bold] It doesn't matter how they died; they don't have to be offered on the rune.
+  - 2. [bold]The cult has at least 8 members.[/bold] Cultists and constructs both count (holy constructs don't).
+
+  Your briefing in the character menu tells you where the veil is thin. If it lists places, the final runes have to be
+  drawn near one of them; if it says the veil is thin everywhere, you can draw them anywhere on the station. Either way
+  the cult only gets [bold]three final runes per round[/bold], shared between both kinds, and the briefing tells you how
+  many are left. Don't waste them all on apocalypse runes or you'll never be able to summon Nar'Sie!
+
+  Drawing a final rune takes 40 seconds of standing still, and final runes can't be erased once drawn.
 
   <Box>
     <GuideEntityEmbed Entity="CultRuneApocalypse" Caption="Rune of Apocalypse"/>
@@ -187,7 +195,8 @@
     <GuideEntityEmbed Entity="CultRuneDimensionalRending" Caption="Rune of Dimensional Rending"/>
   </Box>
   Tears apart the barriers between worlds to call forth the Geometer. The whole station is told where it was drawn.
-  Ten cultists and constructs have to stand on the rune to invoke it, and the invoker has to hold still for 40 seconds
+  [bold]Eight[/bold] cultists and constructs have to stand on or right next to the rune to invoke it, and the invoker
+  has to hold still for 40 seconds
   while the crew tries to stop them. If it succeeds, Nar'Sie rises and every cultist becomes a harvester.
 
   ## Blood Magic

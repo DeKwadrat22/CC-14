@@ -46,6 +46,9 @@ blood-cultists-list-name-converted = [color=White]{$name}[/color] [color=gray](c
 
 objective-issuer-blood-cult = [color=#b51b1b]The Geometer of Blood[/color]
 objective-condition-blood-cult-sacrifice-title = Offer {$targetName}, {CAPITALIZE($job)} to Nar'Sie
+objective-condition-blood-cult-sacrifice-pending-title = Offer the one Nar'Sie chooses (revealed shortly)
+objective-condition-blood-cult-sacrifice-done-title = The chosen one has been offered to Nar'Sie
+blood-cult-target-chosen = Nar'Sie has chosen her offering: {$name}. Check your objectives.
 
 admin-verb-text-make-blood-cultist = Make Blood Cultist
 admin-verb-make-blood-cultist = Make the target into a blood cultist.
