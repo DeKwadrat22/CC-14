@@ -9,6 +9,13 @@
          together red, positions violet, climax hot pink, group teal, you gold); icons only on a few obvious small
          buttons; descriptions are tooltips. -->
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+        <!-- Closing the window (Escape, the x) while with someone asks first: it ends things with everyone in it. -->
+        <PanelContainer Name="LeavePanel" StyleClasses="BackgroundDark" Visible="False">
+            <BoxContainer Orientation="Horizontal" Margin="8 6" SeparationOverride="6">
+                <Label Name="LeaveLabel" HorizontalExpand="True" VerticalAlignment="Center" ClipText="True" />
+                <BoxContainer Name="LeaveButtons" Orientation="Horizontal" SeparationOverride="4" />
+            </BoxContainer>
+        </PanelContainer>
         <PanelContainer StyleClasses="BackgroundDark">
             <BoxContainer Orientation="Horizontal" Margin="6 4" SeparationOverride="6">
                 <BoxContainer Name="PartnerStrip" Orientation="Horizontal" SeparationOverride="4" HorizontalExpand="True" />
@@ -34,6 +41,7 @@
                     <BoxContainer Name="PositionBox" Orientation="Horizontal" HorizontalExpand="True" />
                     <Button Name="TurnButton" />
                 </BoxContainer>
+                <Label Name="VoiceLabel" />
                 <GridContainer Name="VoiceGrid" Columns="4" HSeparationOverride="3" VSeparationOverride="3" />
             </BoxContainer>
             <!-- Everything to do -->
@@ -42,9 +50,10 @@
                 <PanelContainer StyleClasses="BackgroundDark">
                     <BoxContainer Orientation="Horizontal" Margin="6 3" SeparationOverride="4">
                         <Label Name="YouLabel" VerticalAlignment="Center" />
-                        <OptionButton Name="StanceOption" MinWidth="170" Margin="6 0 0 0" />
-                        <OptionButton Name="MoodOption" MinWidth="170" />
+                        <OptionButton Name="StanceOption" MinWidth="150" Margin="6 0 0 0" />
+                        <OptionButton Name="MoodOption" MinWidth="150" />
                         <Control HorizontalExpand="True" />
+                        <BoxContainer Name="AutoAcceptHolder" Orientation="Horizontal" />
                         <Button Name="SettingsButton" ToggleMode="True" />
                     </BoxContainer>
                 </PanelContainer>
@@ -57,13 +66,30 @@
                         <Label Name="ConsentHint" MouseFilter="Stop" />
                     </BoxContainer>
                 </PanelContainer>
+                <!-- Waiting for them, or about to lose them (stepped too far apart). -->
                 <PanelContainer Name="WaitingPanel" StyleClasses="BackgroundDark">
                     <BoxContainer Name="WaitingBox" Orientation="Horizontal" Margin="8 6" HorizontalExpand="True" />
                 </PanelContainer>
+                <!-- A question to the whole group: shown to everyone in it, with who still has to answer. -->
+                <PanelContainer Name="GroupProposalPanel" StyleClasses="BackgroundDark" Visible="False">
+                    <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="4">
+                        <RichTextLabel Name="GroupProposalLabel" HorizontalExpand="True" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <BoxContainer Name="GroupProposalLeft" Orientation="Horizontal" HorizontalExpand="True" />
+                            <BoxContainer Name="GroupProposalButtons" Orientation="Horizontal" SeparationOverride="4" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </PanelContainer>
+                <!-- A question between the two of you. -->
                 <PanelContainer Name="ProposalPanel" StyleClasses="BackgroundDark">
                     <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="4">
                         <RichTextLabel Name="ProposalLabel" HorizontalExpand="True" />
-                        <BoxContainer Name="ProposalButtons" Orientation="Horizontal" SeparationOverride="4" HorizontalAlignment="Right" />
+                        <!-- Saying yes to coming together: how you finish. -->
+                        <GridContainer Name="ProposalFinishGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <BoxContainer Name="ProposalLeft" Orientation="Horizontal" HorizontalExpand="True" />
+                            <BoxContainer Name="ProposalButtons" Orientation="Horizontal" SeparationOverride="4" />
+                        </BoxContainer>
                     </BoxContainer>
                 </PanelContainer>
                 <!-- What's happening now: pace, depth, climax and stop. Outside the tabs, so it never goes away while it runs. -->
@@ -109,7 +135,7 @@
                         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                             <GridContainer Name="ActionGrid" Columns="4" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" Margin="0 0 8 0" />
                         </ScrollContainer>
-                        <Label Name="TouchHint" />
+                        <RichTextLabel Name="TouchHint" HorizontalExpand="True" />
                     </BoxContainer>
                     <!-- Together: things to do, then positions as tiles with category filters -->
                     <ScrollContainer Name="TogetherTab" HScrollEnabled="False">
@@ -117,6 +143,7 @@
                             <BoxContainer Name="ActivitiesTitle" Orientation="Horizontal" />
                             <Label Name="NoActivitiesLabel" />
                             <GridContainer Name="ActivityGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" Margin="0 0 8 0" />
+                            <Label Name="ActivitiesBlockedHint" />
                             <BoxContainer Orientation="Horizontal" SeparationOverride="6" Margin="0 8 8 0">
                                 <BoxContainer Name="PositionsTitle" Orientation="Horizontal" HorizontalExpand="True" />
                                 <BoxContainer Name="LeaveHolder" Orientation="Horizontal" />
@@ -129,7 +156,10 @@
                                     <BoxContainer Name="SideButtons" Orientation="Horizontal" SeparationOverride="4" />
                                 </BoxContainer>
                             </PanelContainer>
-                            <GridContainer Name="PositionGrid" Columns="4" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" Margin="0 0 8 0" />
+                            <GridContainer Name="PositionGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" Margin="0 0 8 0" />
+                            <!-- Positions that don't work right now (hover for why), after the ones that do. -->
+                            <Label Name="BlockedPositionsLabel" Margin="0 6 0 0" />
+                            <GridContainer Name="BlockedPositionGrid" Columns="3" HSeparationOverride="4" VSeparationOverride="4" HorizontalExpand="True" Margin="0 0 8 0" />
                         </BoxContainer>
                     </ScrollContainer>
                     <!-- Group -->

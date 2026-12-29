@@ -52,6 +52,7 @@ public sealed partial class IntimacySystem
 
         if (AutoAccepts(target))
         {
+            TellAutoAccepted(target, Loc.GetString(position.Name));
             AcceptPending(session, target);
             return;
         }
@@ -98,6 +99,7 @@ public sealed partial class IntimacySystem
 
         if (AutoAccepts(target))
         {
+            TellAutoAccepted(target, Loc.GetString(activity.Name));
             AcceptPending(session, target);
             return;
         }
@@ -109,7 +111,8 @@ public sealed partial class IntimacySystem
     }
 
     /// <summary>
-    ///     One proposal at a time, and not too many in a row.
+    ///     One proposal at a time, and not too many in a row to the same partner. A click that can't do anything says
+    ///     why instead of doing nothing.
     /// </summary>
     private bool CanPropose(Session session, EntityUid actor)
     {
@@ -119,12 +122,14 @@ public sealed partial class IntimacySystem
             return false;
         }
 
-        var me = EnsureComp<IntimacyParticipantComponent>(actor);
         var now = _timing.CurTime;
-        if (now < me.NextProposal)
+        if (session.NextProposal.TryGetValue(actor, out var next) && now < next)
+        {
+            PopupTo(Loc.GetString("intimacy-proposal-too-soon"), actor, actor, PopupType.SmallCaution);
             return false;
+        }
 
-        me.NextProposal = now + ProposalCooldown;
+        session.NextProposal[actor] = now + ProposalCooldown;
         return true;
     }
 
@@ -155,14 +160,14 @@ public sealed partial class IntimacySystem
             return;
         }
 
-        AcceptPending(session, actor);
+        AcceptPending(session, actor, msg.Finish);
     }
 
     /// <summary>
     ///     <paramref name="actor"/> says yes to what their partner suggested (by answering, or ahead of time with
-    ///     auto-accept on).
+    ///     auto-accept on). Saying yes to coming together can pick how they finish (<paramref name="finish"/>).
     /// </summary>
-    private void AcceptPending(Session session, EntityUid actor)
+    private void AcceptPending(Session session, EntityUid actor, ProtoId<IntimacyFinishPrototype>? finish = null)
     {
         if (session.Pending is not { } pending || pending.From == actor)
             return;
@@ -202,7 +207,7 @@ public sealed partial class IntimacySystem
                 break;
 
             case IntimacyProposalKind.ClimaxTogether:
-                ClimaxTogether(session, pending.From, actor, pending.Id);
+                ClimaxTogether(session, pending.From, actor, pending.Id, finish);
                 break;
         }
 

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/28/2026 17:44:15
-  entityCount: 28855
+  entityCount: 28881
 maps:
 - 780
 grids:
@@ -18959,6 +18959,146 @@ entities:
     - type: Transform
       pos: -0.5,-0.5
       parent: 11906
+- proto: AtmosDeviceFanTiny
+  entities:
+  - uid: 28856
+    components:
+    - type: Transform
+      pos: 24.5,-84.5
+      parent: 8364
+  - uid: 28857
+    components:
+    - type: Transform
+      pos: 27.5,-84.5
+      parent: 8364
+  - uid: 28858
+    components:
+    - type: Transform
+      pos: 9.5,-79.5
+      parent: 8364
+  - uid: 28859
+    components:
+    - type: Transform
+      pos: 61.5,-72.5
+      parent: 8364
+  - uid: 28860
+    components:
+    - type: Transform
+      pos: 49.5,-68.5
+      parent: 8364
+  - uid: 28861
+    components:
+    - type: Transform
+      pos: 81.5,-68.5
+      parent: 8364
+  - uid: 28862
+    components:
+    - type: Transform
+      pos: -35.5,-65.5
+      parent: 8364
+  - uid: 28863
+    components:
+    - type: Transform
+      pos: -41.5,-61.5
+      parent: 8364
+  - uid: 28864
+    components:
+    - type: Transform
+      pos: 28.5,-60.5
+      parent: 8364
+  - uid: 28865
+    components:
+    - type: Transform
+      pos: 89.5,-57.5
+      parent: 8364
+  - uid: 28866
+    components:
+    - type: Transform
+      pos: -33.5,-37.5
+      parent: 8364
+  - uid: 28867
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 93.5,-29.5
+      parent: 8364
+  - uid: 28868
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 93.5,-26.5
+      parent: 8364
+  - uid: 28869
+    components:
+    - type: Transform
+      pos: 82.5,-19.5
+      parent: 8364
+  - uid: 28870
+    components:
+    - type: Transform
+      pos: -75.5,-17.5
+      parent: 8364
+  - uid: 28871
+    components:
+    - type: Transform
+      pos: -68.5,-17.5
+      parent: 8364
+  - uid: 28872
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -79.5,-13.5
+      parent: 8364
+  - uid: 28873
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -81.5,-4.5
+      parent: 8364
+  - uid: 28874
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -81.5,9.5
+      parent: 8364
+  - uid: 28875
+    components:
+    - type: Transform
+      pos: -61.5,17.5
+      parent: 8364
+  - uid: 28876
+    components:
+    - type: Transform
+      pos: 47.5,23.5
+      parent: 8364
+  - uid: 28877
+    components:
+    - type: Transform
+      pos: -49.5,26.5
+      parent: 8364
+  - uid: 28878
+    components:
+    - type: Transform
+      pos: 26.5,27.5
+      parent: 8364
+  - uid: 28879
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -14.5,51.5
+      parent: 8364
+  - uid: 28880
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -9.5,54.5
+      parent: 8364
+  - uid: 28881
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -5.5,56.5
+      parent: 8364
 - proto: AtmosFixBlockerMarker
   entities:
   - uid: 110

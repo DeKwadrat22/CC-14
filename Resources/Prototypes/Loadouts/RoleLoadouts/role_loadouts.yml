@@ -21,7 +21,7 @@
   - CCPets # CC14
   #- CaptainJobTrinkets
   - GroupSpeciesBreathTool
-  - CCServiceWeapon # Claw Command - service weapons
+  - CCServiceWeaponOptional # Claw Command - service weapons (optional for the captain)
   - CCServiceEquipment # Claw Command - service weapons
   # Claw Command - wardrobe port
   - Glasses
@@ -1020,8 +1020,8 @@
   - CCWardrobeFootwear
 
 # Wildcards
-  - CCServiceWeapon # Claw Command - service weapons
-  - CCServiceEquipment # Claw Command - service weapons
+  - CCServiceWeaponCadet # Claw Command - service weapons (cadet list)
+  - CCServiceEquipmentCadet # Claw Command - service weapons (cadet list)
   # Claw Command - wardrobe port
   - SecurityEyewear
   - CCSecurityGloves

@@ -216,6 +216,12 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
         public RunningActivity? Activity;
 
         /// <summary>
+        ///     When each of them can suggest something to the other again. Per pair, so suggesting something to one
+        ///     partner never swallows a click meant for another.
+        /// </summary>
+        public readonly Dictionary<EntityUid, TimeSpan> NextProposal = new(2);
+
+        /// <summary>
         ///     Partners this session laid down, to stand back up when it ends.
         /// </summary>
         public readonly HashSet<EntityUid> LaidDown = new();
@@ -342,6 +348,10 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
         RefreshPanel(actor, force: true);
 
+        // That first state goes out in the same tick the panel opens, and a client can get it before it knows about the
+        // panel and drop it. Forget it was sent, so the next refresh sends it once more.
+        _lastSignature.Remove((actor, target));
+
         // They show up as someone waiting for an answer in the target's panels.
         RefreshPanel(target, force: true);
     }
@@ -358,10 +368,21 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
         _lastSignature.Remove((actor, target));
 
-        if (TryGetSession(actor, target, out var session))
-            EndSession(session, actor);
-        else
+        if (!TryGetSession(actor, target, out var session))
+        {
             RefreshPanel(target, force: true);
+            return;
+        }
+
+        // The panel only reaches so far, so walking off closes it as well: that's drifting apart, and nobody is told
+        // the other one drew back (whoever's panel happened to close first isn't the one who left).
+        var drifted = !TerminatingOrDeleted(actor) && !TerminatingOrDeleted(target) && !InLinkRange(session);
+        EndSession(session, drifted ? null : actor, drifted ? Loc.GetString("intimacy-ended-too-far") : null);
+
+        // Letting go is for both: the other side's panel on them closes too, so nobody is left waiting for someone who
+        // isn't coming back (or sees them as someone asking to join). Either can open it again.
+        if (IsOpenOn(target, actor) && !TerminatingOrDeleted(actor) && !TerminatingOrDeleted(target))
+            _ui.CloseUi(actor, IntimacyUiKey.Key, Player(target));
     }
 
     private void OnParticipantTerminating(Entity<IntimacyParticipantComponent> ent, ref EntityTerminatingEvent args)
@@ -509,6 +530,19 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
 
         RebuildGroups(session.First, session.Second);
 
+        // The others hear who isn't with them any more; the two themselves get their own line below.
+        foreach (var uid in group)
+        {
+            if (session.Has(uid) || TerminatingOrDeleted(uid))
+                continue;
+
+            foreach (var gone in new[] { session.First, session.Second })
+            {
+                if (!TerminatingOrDeleted(gone) && !GroupMembers(uid).Contains(gone))
+                    PopupTo(Loc.GetString("intimacy-group-left", ("user", Ident(gone))), uid, uid, PopupType.Medium);
+            }
+        }
+
         foreach (var uid in new[] { session.First, session.Second })
         {
             if (TerminatingOrDeleted(uid))
@@ -607,6 +641,15 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
     {
         return TryComp<ActorComponent>(Player(uid), out var actor)
                && _netCfg.GetClientCVar(actor.PlayerSession.Channel, ClawCCVars.IntimacyAutoAccept);
+    }
+
+    /// <summary>
+    ///     Tells someone who says yes to everything what was just said yes to for them, so nothing happens to them
+    ///     unannounced.
+    /// </summary>
+    private void TellAutoAccepted(EntityUid uid, string what)
+    {
+        PopupTo(Loc.GetString("intimacy-auto-accepted", ("what", what)), uid, uid, PopupType.Medium);
     }
 
     private bool AutoReacts(EntityUid uid)
@@ -816,6 +859,12 @@ public sealed partial class IntimacySystem : SharedIntimacySystem
             if (session.Pending is { } pending && now > pending.Expires)
             {
                 session.Pending = null;
+                if (!TerminatingOrDeleted(pending.From))
+                {
+                    PopupTo(Loc.GetString("intimacy-proposal-expired", ("target", Ident(session.Other(pending.From)))),
+                        pending.From, pending.From);
+                }
+
                 RefreshBoth(session);
             }
 

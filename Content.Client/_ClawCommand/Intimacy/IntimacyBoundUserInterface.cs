@@ -27,13 +27,16 @@ public sealed class IntimacyBoundUserInterface(EntityUid owner, Enum uiKey) : Bo
     {
         base.ReceiveMessage(message);
 
+        // The server sends the first state in the same tick it opens the panel, which can arrive before Open() runs:
+        // the system keeps it until the panel is attached, instead of the window staying blank.
+        _system ??= EntMan.System<IntimacySystem>();
         switch (message)
         {
             case IntimacyStateMessage state:
-                _system?.ReceiveState(Owner, state.State);
+                _system.ReceiveState(Owner, state.State);
                 break;
             case IntimacyLogMessage log:
-                _system?.ReceiveLog(log.Text);
+                _system.ReceiveLog(log.Text);
                 break;
         }
     }

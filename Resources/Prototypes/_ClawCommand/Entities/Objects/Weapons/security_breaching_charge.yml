@@ -1,0 +1,35 @@
+# _ClawCommand: C-4 for security breaching, stocked in the security equipment vendor.
+#
+# Same charge as the syndicate C4 (plastic.yml), but marked as security-restricted contraband instead of
+# syndicate contraband, so an officer carrying it on duty is in the clear. Its sale price is kept low so
+# the vendor's stock isn't a cargo money source.
+
+- type: entity
+  parent: [ BasePlasticExplosive, BaseSecurityContraband ]
+  id: C4SecurityIssued
+  name: C-4 breaching charge
+  description: Composition C-4 issued to security for breaching doors and walls. Stick it on, set the timer and stand back.
+  suffix: Security Issued
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Bombs/c4.rsi
+    state: icon
+    layers:
+    - state: icon
+      map: ["base"]
+  - type: Clothing
+    sprite: Objects/Weapons/Bombs/c4.rsi
+    slots:
+    - HEAD
+    quickEquip: false
+    equipDelay: 3
+    unequipDelay: 6
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: Objects/Weapons/Bombs/c4gift.rsi
+  - type: StaticPrice
+    price: 100

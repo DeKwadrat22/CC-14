@@ -23,7 +23,12 @@ public sealed partial class IntimacySystem
 {
     private static readonly TimeSpan GroupProposalLifetime = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan CastingCacheLifetime = TimeSpan.FromSeconds(1);
-    private const int MaxCastingsShown = 6;
+
+    /// <summary>
+    ///     How many ways of placing the group each arrangement offers: enough for every place the viewer could take,
+    ///     with a choice of where the others go.
+    /// </summary>
+    private const int MaxCastingsShown = 8;
     private static readonly Regex SlotIdPattern = new("^[a-z]+$", RegexOptions.Compiled);
 
     private sealed class Group
@@ -32,6 +37,12 @@ public sealed partial class IntimacySystem
         public Arrangement? Arrangement;
         public GroupProposal? Pending;
         public GroupRunning? Activity;
+
+        /// <summary>
+        ///     When each member can suggest something to the whole group again (apart from what they suggest to one
+        ///     partner, so neither swallows the other's click).
+        /// </summary>
+        public readonly Dictionary<EntityUid, TimeSpan> NextProposal = new();
     }
 
     private sealed class Arrangement
@@ -176,20 +187,83 @@ public sealed partial class IntimacySystem
                     running.Owner = heir;
                 }
 
-                // Same people: a question waiting for answers can still be answered.
-                if (old.Pending != null && heir.Members.Count == old.Members.Count && heir.Members.All(old.Members.Contains))
-                    heir.Pending = old.Pending;
-
                 FitLinksToArrangement(heir);
                 continue;
             }
 
+            // Whatever the group was doing is over: everyone who was in it hears so, not just the pair that changed.
+            var ended = new List<string>(2);
             if (old.Activity is { Ended: false } orphaned)
+            {
+                if (_proto.TryIndex(orphaned.Id, out var orphanedProto))
+                    ended.Add(Loc.GetString(orphanedProto.Name));
+
                 EndGroupActivity(old, orphaned, null, silent: true);
+            }
 
             if (old.Arrangement is { } broken)
+            {
+                if (_proto.TryIndex(broken.Id, out var brokenProto))
+                    ended.Add(Loc.GetString(brokenProto.Name));
+
                 EndArrangement(old, broken, null);
+            }
+
+            foreach (var what in ended)
+            {
+                foreach (var uid in old.Members)
+                {
+                    if (!TerminatingOrDeleted(uid))
+                        PopupTo(Loc.GetString("intimacy-group-ended", ("what", what)), uid, uid, PopupType.Medium);
+                }
+            }
         }
+
+        // A question still waiting for answers goes on in whichever group still holds everyone it's about; otherwise
+        // whoever asked hears it lapsed, instead of it vanishing.
+        foreach (var old in oldGroups)
+        {
+            if (old.Pending is not { } pending || newGroups.Any(g => g.Pending == pending))
+                continue;
+
+            var home = pending.Kind == IntimacyProposalKind.Arrangement
+                ? newGroups.FirstOrDefault(g => g.Pending == null
+                                                && g.Members.Contains(pending.From)
+                                                && pending.Cast.Values.All(g.Members.Contains))
+                : newGroups.FirstOrDefault(g => g.Pending == null
+                                                && g.Members.Contains(pending.From)
+                                                && g.Arrangement != null
+                                                && g.Arrangement == old.Arrangement);
+
+            if (home != null)
+            {
+                home.Pending = pending;
+                continue;
+            }
+
+            if (TerminatingOrDeleted(pending.From))
+                continue;
+
+            var name = GroupProposalName(pending);
+            foreach (var uid in pending.Waiting.Append(pending.From))
+            {
+                if (!TerminatingOrDeleted(uid))
+                    PopupTo(Loc.GetString("intimacy-group-proposal-dropped", ("what", name)), uid, uid, PopupType.Medium);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     The name of what a group question is about ("Spit-roast").
+    /// </summary>
+    private string GroupProposalName(GroupProposal pending)
+    {
+        if (pending.Kind == IntimacyProposalKind.Arrangement && _proto.TryIndex<IntimacyArrangementPrototype>(pending.Id, out var arrangement))
+            return Loc.GetString(arrangement.Name);
+
+        return _proto.TryIndex<IntimacyGroupActivityPrototype>(pending.Id, out var activity)
+            ? Loc.GetString(activity.Name)
+            : pending.Id;
     }
 
     /// <summary>
@@ -337,7 +411,12 @@ public sealed partial class IntimacySystem
 
         foreach (var uid in cast.Values)
         {
-            if (uid != actor && !AutoAccepts(uid))
+            if (uid == actor)
+                continue;
+
+            if (AutoAccepts(uid))
+                TellAutoAccepted(uid, Loc.GetString(proto.Name));
+            else
                 proposal.Waiting.Add(uid);
         }
 
@@ -359,22 +438,27 @@ public sealed partial class IntimacySystem
     }
 
     /// <summary>
-    ///     One group proposal at a time, and not too many in a row.
+    ///     One group proposal at a time, and not too many in a row. A click that can't do anything says why.
     /// </summary>
     private bool CanProposeToGroup(Group group, EntityUid actor)
     {
         if (group.Pending is { } pending && pending.From != actor)
         {
-            PopupTo(Loc.GetString("intimacy-proposal-answer-first"), actor, actor, PopupType.SmallCaution);
+            PopupTo(pending.Waiting.Contains(actor)
+                    ? Loc.GetString("intimacy-proposal-answer-first")
+                    : Loc.GetString("intimacy-group-proposal-wait", ("user", Ident(pending.From))),
+                actor, actor, PopupType.SmallCaution);
             return false;
         }
 
-        var me = EnsureComp<IntimacyParticipantComponent>(actor);
         var now = _timing.CurTime;
-        if (now < me.NextProposal)
+        if (group.NextProposal.TryGetValue(actor, out var next) && now < next)
+        {
+            PopupTo(Loc.GetString("intimacy-proposal-too-soon"), actor, actor, PopupType.SmallCaution);
             return false;
+        }
 
-        me.NextProposal = now + ProposalCooldown;
+        group.NextProposal[actor] = now + ProposalCooldown;
         return true;
     }
 
@@ -403,6 +487,17 @@ public sealed partial class IntimacySystem
             group.Pending = null;
             PopupTo(Loc.GetString("intimacy-proposal-declined", ("target", Ident(actor))),
                 pending.From, pending.From, PopupType.Medium);
+
+            var what = GroupProposalName(pending);
+            foreach (var uid in group.Members)
+            {
+                if (uid != actor && uid != pending.From && !TerminatingOrDeleted(uid))
+                {
+                    PopupTo(Loc.GetString("intimacy-group-proposal-declined", ("target", Ident(actor)), ("what", what)),
+                        uid, uid, PopupType.Medium);
+                }
+            }
+
             RefreshGroup(group);
             return;
         }
@@ -754,6 +849,8 @@ public sealed partial class IntimacySystem
             var fill = Math.Min(slots.Count, group.Members.Count);
             string? firstReason = null;
 
+            // Every way that works, by the place the viewer would take.
+            var byPlace = new Dictionary<int, List<IntimacyCasting>>();
             foreach (var order in Permutations(group.Members, fill))
             {
                 if (!order.Contains(viewer))
@@ -769,13 +866,38 @@ public sealed partial class IntimacySystem
                     continue;
                 }
 
-                option.Castings.Add(new IntimacyCasting
+                var mySlot = cast.First(c => c.Value == viewer).Key;
+                var place = proto.Slots.FindIndex(s => s.Id == mySlot);
+                if (!byPlace.TryGetValue(place, out var list))
+                {
+                    list = new List<IntimacyCasting>();
+                    byPlace[place] = list;
+                }
+
+                list.Add(new IntimacyCasting
                 {
                     Cast = proto.Slots.Select(s => cast.TryGetValue(s.Id, out var uid) ? GetNetEntity(uid) : NetEntity.Invalid).ToList(),
                     Text = CastingText(proto, cast, group, viewer),
+                    MyPlace = Loc.GetString(proto.Slots[place].Name),
                 });
+            }
 
-                if (option.Castings.Count >= MaxCastingsShown)
+            // One way for each place first, in the arrangement's order, then second ways, and so on: the list always
+            // shows every place the viewer could have, not many ways of the same one.
+            var places = byPlace.Keys.OrderBy(k => k).ToList();
+            for (var round = 0; option.Castings.Count < MaxCastingsShown; round++)
+            {
+                var added = false;
+                foreach (var place in places)
+                {
+                    if (round >= byPlace[place].Count || option.Castings.Count >= MaxCastingsShown)
+                        continue;
+
+                    option.Castings.Add(byPlace[place][round]);
+                    added = true;
+                }
+
+                if (!added)
                     break;
             }
 
@@ -932,7 +1054,12 @@ public sealed partial class IntimacySystem
 
         foreach (var uid in Participants(activity, arrangement.Cast))
         {
-            if (uid != actor && !AutoAccepts(uid))
+            if (uid == actor)
+                continue;
+
+            if (AutoAccepts(uid))
+                TellAutoAccepted(uid, Loc.GetString(activity.Name));
+            else
                 proposal.Waiting.Add(uid);
         }
 
@@ -1271,6 +1398,12 @@ public sealed partial class IntimacySystem
             if (group.Pending is { } pending && now > pending.Expires)
             {
                 group.Pending = null;
+                if (!TerminatingOrDeleted(pending.From))
+                {
+                    PopupTo(Loc.GetString("intimacy-group-proposal-expired", ("what", GroupProposalName(pending))),
+                        pending.From, pending.From, PopupType.Medium);
+                }
+
                 RefreshGroup(group);
             }
 
@@ -1432,21 +1565,25 @@ public sealed partial class IntimacySystem
                 Pace = running.Pace,
                 Paces = runningProto.Paces,
                 Text = string.Join("\n", links),
+                Mine = arrangement?.Cast.ContainsValue(actor) == true,
             };
         }
 
         if (group.Pending is { } pending)
         {
-            var name = pending.Kind == IntimacyProposalKind.Arrangement && _proto.TryIndex<IntimacyArrangementPrototype>(pending.Id, out var proposed)
-                ? Loc.GetString(proposed.Name)
-                : _proto.TryIndex<IntimacyGroupActivityPrototype>(pending.Id, out var proposedActivity)
-                    ? Loc.GetString(proposedActivity.Name)
-                    : pending.Id;
+            var name = GroupProposalName(pending);
 
-            var cast = pending.Kind == IntimacyProposalKind.Arrangement
-                       && _proto.TryIndex<IntimacyArrangementPrototype>(pending.Id, out var castProto)
-                ? CastingText(castProto, pending.Cast, group, actor)
-                : string.Empty;
+            // What saying yes would mean: who goes where, or what each pair would do.
+            string? details = null;
+            if (pending.Kind == IntimacyProposalKind.Arrangement
+                && _proto.TryIndex<IntimacyArrangementPrototype>(pending.Id, out var castProto))
+            {
+                details = CastingText(castProto, pending.Cast, group, actor);
+            }
+            else if (_proto.TryIndex<IntimacyGroupActivityPrototype>(pending.Id, out var proposedActivity))
+            {
+                details = GroupActivityPreview(proposedActivity, pending.Cast, actor);
+            }
 
             var waiting = string.Join(", ", pending.Waiting.Select(uid => uid == actor
                 ? Loc.GetString("intimacy-ui-you")
@@ -1457,11 +1594,39 @@ public sealed partial class IntimacySystem
                 FromMe = pending.From == actor,
                 NeedsMyAnswer = pending.Waiting.Contains(actor),
                 Text = Loc.GetString(pending.From == actor ? "intimacy-group-proposal-mine" : "intimacy-group-proposal-theirs",
-                    ("user", Identity.Name(pending.From, EntityManager, actor)), ("what", name), ("cast", cast), ("waiting", waiting)),
+                    ("user", Identity.Name(pending.From, EntityManager, actor)), ("what", name)),
+                Details = details,
+                Waiting = pending.Waiting.Count == 0 ? string.Empty : Loc.GetString("intimacy-group-proposal-waiting", ("waiting", waiting)),
             };
         }
 
         return state;
+    }
+
+    /// <summary>
+    ///     What each pair would do in a group activity, one line each ("Sam with you: Make love"), as
+    ///     <paramref name="viewer"/> reads it.
+    /// </summary>
+    private string? GroupActivityPreview(IntimacyGroupActivityPrototype activity, Dictionary<string, EntityUid> cast, EntityUid viewer)
+    {
+        string Who(EntityUid uid) => uid == viewer ? Loc.GetString("intimacy-ui-you") : Identity.Name(uid, EntityManager, viewer);
+
+        var lines = new List<string>(activity.Links.Count);
+        foreach (var link in activity.Links)
+        {
+            if (!cast.TryGetValue(link.Lead, out var lead)
+                || !cast.TryGetValue(link.Partner, out var partner)
+                || !TryGetSession(lead, partner, out _)
+                || LinkActivity(link, lead, partner, viewer, out _) is not { } linkActivity)
+            {
+                continue;
+            }
+
+            lines.Add(Loc.GetString("intimacy-ui-group-link", ("lead", Who(lead)), ("partner", Who(partner)),
+                ("activity", Loc.GetString(linkActivity.Name))));
+        }
+
+        return lines.Count == 0 ? null : string.Join("\n", lines);
     }
 
     #endregion

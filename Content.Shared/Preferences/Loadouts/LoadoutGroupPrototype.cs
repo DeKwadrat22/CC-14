@@ -51,6 +51,13 @@ public sealed partial class LoadoutGroupPrototype : IPrototype, IInheritingProto
     [DataField]
     public bool Hidden;
 
+    /// <summary>
+    /// Claw Command - this group's bag items are packed before every other group's (and before the job's own
+    /// tools), so duty gear like a sidearm and its ammo never gets pushed out of a full backpack by extras.
+    /// </summary>
+    [DataField]
+    public bool SpawnFirst;
+
     // Claw Command - a set, so groups composed from overlapping parent pools don't list an item twice.
     [AlwaysPushInheritance]
     [DataField(required: true)]

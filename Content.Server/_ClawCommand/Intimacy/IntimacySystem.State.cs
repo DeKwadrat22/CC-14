@@ -362,6 +362,7 @@ public sealed partial class IntimacySystem
         state.Position = position.ID;
         state.MyRole = session.RoleOf(actor);
         state.CanTurnPartner = position.CanTurnPartner;
+        state.Drifting = DriftText(session, actor, partner);
 
         var reach = GetReach(role, state.View);
         var abilities = GetAbilities(actor);
@@ -397,6 +398,7 @@ public sealed partial class IntimacySystem
 
         // In a group arrangement the pair's position belongs to the group: nothing to pick here.
         var arrangementLock = ArrangementLock(session);
+        state.GroupLocked = arrangementLock != null;
         foreach (var option in Positions)
         {
             if (option.GroupOnly || option.ID == position.ID && option.Symmetric)
@@ -512,6 +514,21 @@ public sealed partial class IntimacySystem
                 Blocked = blocked,
             });
         }
+    }
+
+    /// <summary>
+    ///     Why the two are about to lose each other (the few seconds before a link that stopped being valid ends),
+    ///     worded as something to fix while there's still a moment. Null while all is well.
+    /// </summary>
+    private string? DriftText(Session session, EntityUid actor, EntityUid partner)
+    {
+        if (session.InvalidSince == null)
+            return null;
+
+        if (!CanTakePart(actor, out var reason) || !CanTakePart(partner, out reason))
+            return reason;
+
+        return InLinkRange(session) ? null : Loc.GetString("intimacy-ui-drifting", ("target", Ident(partner)));
     }
 
     private string WaitingReason(EntityUid actor, EntityUid partner)

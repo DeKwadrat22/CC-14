@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/27/2026 21:18:30
-  entityCount: 13987
+  entityCount: 13995
 maps:
 - 1
 grids:
@@ -6947,6 +6947,47 @@ entities:
       parent: 2
 - proto: AtmosDeviceFanTiny
   entities:
+  - uid: 13988
+    components:
+    - type: Transform
+      pos: 36.5,-46.5
+      parent: 2
+  - uid: 13989
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -54.5,-43.5
+      parent: 2
+  - uid: 13990
+    components:
+    - type: Transform
+      pos: -26.5,-42.5
+      parent: 2
+  - uid: 13991
+    components:
+    - type: Transform
+      pos: -26.5,-41.5
+      parent: 2
+  - uid: 13992
+    components:
+    - type: Transform
+      pos: 54.5,-23.5
+      parent: 2
+  - uid: 13993
+    components:
+    - type: Transform
+      pos: 60.5,-23.5
+      parent: 2
+  - uid: 13994
+    components:
+    - type: Transform
+      pos: -27.5,8.5
+      parent: 2
+  - uid: 13995
+    components:
+    - type: Transform
+      pos: -24.5,8.5
+      parent: 2
   - uid: 385
     components:
     - type: Transform

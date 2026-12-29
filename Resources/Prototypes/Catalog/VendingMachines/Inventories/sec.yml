@@ -23,6 +23,7 @@
     SecurityBola: 6
     ClothingLongcoatSec: 1 # Claw Command - Floof longcoat
     ShadekinRestraints: 5 # Claw Command - shadekin restraints
+    C4SecurityIssued: 4 # Claw Command - breaching charges
   # security officers need to follow a diet regimen!
   contrabandInventory:
     WeaponMeleeNeedle: 2

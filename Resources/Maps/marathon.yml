@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/28/2026 23:02:57
-  entityCount: 23885
+  entityCount: 23904
 maps:
 - 5350
 grids:
@@ -14426,6 +14426,102 @@ entities:
       parent: 30
 - proto: AtmosDeviceFanTiny
   entities:
+  - uid: 23887
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -85.5,-60.5
+      parent: 30
+  - uid: 23888
+    components:
+    - type: Transform
+      pos: -23.5,-57.5
+      parent: 30
+  - uid: 23889
+    components:
+    - type: Transform
+      pos: -11.5,-57.5
+      parent: 30
+  - uid: 23890
+    components:
+    - type: Transform
+      pos: 6.5,-55.5
+      parent: 30
+  - uid: 23891
+    components:
+    - type: Transform
+      pos: 6.5,-53.5
+      parent: 30
+  - uid: 23892
+    components:
+    - type: Transform
+      pos: -50.5,-39.5
+      parent: 30
+  - uid: 23893
+    components:
+    - type: Transform
+      pos: -37.5,-39.5
+      parent: 30
+  - uid: 23894
+    components:
+    - type: Transform
+      pos: 18.5,-39.5
+      parent: 30
+  - uid: 23895
+    components:
+    - type: Transform
+      pos: 20.5,-39.5
+      parent: 30
+  - uid: 23896
+    components:
+    - type: Transform
+      pos: -63.5,-18.5
+      parent: 30
+  - uid: 23897
+    components:
+    - type: Transform
+      pos: 26.5,-18.5
+      parent: 30
+  - uid: 23898
+    components:
+    - type: Transform
+      pos: 34.5,-15.5
+      parent: 30
+  - uid: 23899
+    components:
+    - type: Transform
+      pos: 48.5,16.5
+      parent: 30
+  - uid: 23900
+    components:
+    - type: Transform
+      pos: 15.5,30.5
+      parent: 30
+  - uid: 23901
+    components:
+    - type: Transform
+      pos: 54.5,30.5
+      parent: 30
+  - uid: 23902
+    components:
+    - type: Transform
+      pos: -0.5,41.5
+      parent: 30
+  - uid: 23903
+    components:
+    - type: Transform
+      pos: -68.5,43.5
+      parent: 30
+  - uid: 23904
+    components:
+    - type: Transform
+      pos: -18.5,46.5
+      parent: 30
+  - uid: 23905
+    components:
+    - type: Transform
+      pos: -0.5,60.5
+      parent: 30
   - uid: 9123
     components:
     - type: Transform

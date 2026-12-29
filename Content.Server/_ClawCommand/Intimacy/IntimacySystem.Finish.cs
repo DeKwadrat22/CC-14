@@ -100,6 +100,7 @@ public sealed partial class IntimacySystem
 
         if (AutoAccepts(target))
         {
+            TellAutoAccepted(target, Loc.GetString("intimacy-auto-accepted-together", ("user", Ident(actor))));
             AcceptPending(session, target);
             return;
         }
@@ -110,9 +111,10 @@ public sealed partial class IntimacySystem
 
     /// <summary>
     ///     The partner said yes to coming together: both finish at once, the proposer the way they chose, the partner
-    ///     the first way open to them.
+    ///     the way they picked when saying yes (<paramref name="partnerFinish"/>), else the first way open to them.
     /// </summary>
-    private void ClimaxTogether(Session session, EntityUid proposer, EntityUid partner, string finishId)
+    private void ClimaxTogether(Session session, EntityUid proposer, EntityUid partner, string finishId,
+        ProtoId<IntimacyFinishPrototype>? partnerFinish = null)
     {
         if (ClimaxBlocked(session, proposer) is { } blocked || ClimaxBlocked(session, partner) is { } theirs)
             return;
@@ -122,7 +124,13 @@ public sealed partial class IntimacySystem
             ? chosen
             : DefaultFinish(session, proposer);
 
-        var other = DefaultFinish(session, partner);
+        // Coming together means letting go: holding back at the edge isn't one of the choices.
+        var other = partnerFinish is { } picked
+                    && _proto.TryIndex(picked, out var pickedProto)
+                    && pickedProto.Release != IntimacyRelease.None
+                    && AvailableFinishes(session, partner).Contains(pickedProto)
+            ? pickedProto
+            : DefaultFinish(session, partner);
         if (mine == null || other == null)
             return;
 

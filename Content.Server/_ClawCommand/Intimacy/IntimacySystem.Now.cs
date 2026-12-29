@@ -28,16 +28,20 @@ public sealed partial class IntimacySystem
         var partnerName = Identity.Name(partner, EntityManager, actor);
         string Who(EntityUid uid) => uid == actor ? Loc.GetString("intimacy-now-you") : Identity.Name(uid, EntityManager, actor);
 
+        // With more than one partner, the lines about this one say who they're about.
+        var inGroup = GroupMembers(actor).Count > 2;
+        string With(string text) => inGroup ? Loc.GetString("intimacy-now-with", ("name", partnerName), ("text", text)) : text;
+
         // Where they are.
         var position = _proto.Index(session.Position);
         var positionName = Loc.GetString(position.Name);
-        Add(state, IntimacyNowKind.Position, position.Symmetric
+        Add(state, IntimacyNowKind.Position, With(position.Symmetric
             ? positionName
             : Loc.GetString("intimacy-now-position",
                 ("position", positionName),
                 ("mine", Loc.GetString(position.GetRole(session.RoleOf(actor)).Name)),
                 ("partner", partnerName),
-                ("theirs", Loc.GetString(position.GetRole(session.RoleOf(partner)).Name))));
+                ("theirs", Loc.GetString(position.GetRole(session.RoleOf(partner)).Name)))));
 
         // What they're doing together.
         if (session.Activity is { } running && _proto.TryIndex(running.Id, out var activity))
@@ -50,14 +54,14 @@ public sealed partial class IntimacySystem
             var lead = running.Lead == actor
                 ? Loc.GetString("intimacy-now-lead-you")
                 : Loc.GetString("intimacy-now-lead-them", ("name", Identity.Name(running.Lead, EntityManager, actor)));
-            Add(state, IntimacyNowKind.Doing, TryGetDepthInfo(session, running, out var depthInfo)
+            Add(state, IntimacyNowKind.Doing, With(TryGetDepthInfo(session, running, out var depthInfo)
                 ? Loc.GetString("intimacy-now-doing-depth", ("activity", name), ("lead", lead), ("pace", pace),
                     ("depth", DepthName(running.Depth, depthInfo.Into)))
-                : Loc.GetString("intimacy-now-doing", ("activity", name), ("lead", lead), ("pace", pace)));
+                : Loc.GetString("intimacy-now-doing", ("activity", name), ("lead", lead), ("pace", pace))));
         }
         else
         {
-            Add(state, IntimacyNowKind.Doing, Loc.GetString("intimacy-now-nothing"));
+            Add(state, IntimacyNowKind.Doing, With(Loc.GetString("intimacy-now-nothing")));
         }
 
         // The latest touches, newest first, while they're fresh.

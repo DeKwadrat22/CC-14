@@ -59,6 +59,17 @@ public sealed partial class StationSpawningSystem : EntitySystem
     private bool _equippingPlayer;
 
     /// <summary>
+    /// Claw Command - which part of a piece of starting gear to hand out: everything, only what is worn or held,
+    /// or only what goes into bags.
+    /// </summary>
+    public enum GearPass : byte
+    {
+        All,
+        Worn,
+        Stored,
+    }
+
+    /// <summary>
     /// Claw Command - where stray gear can go after the backpack (see <see cref="StowGear"/>).
     /// </summary>
     private static readonly string[] PocketSlots = { "pocket1", "pocket2" };
@@ -75,9 +86,32 @@ public sealed partial class StationSpawningSystem : EntitySystem
     [PublicAPI]
     public void EquipRoleLoadout(EntityUid entity, RoleLoadout loadout, RoleLoadoutPrototype roleProto)
     {
+        // Claw Command - worn gear (bags included) first, then what goes into the bags: duty gear before the rest,
+        // so a backpack full of extras pushes the extras out, never the sidearm or its ammo.
+        EquipRoleLoadout(entity, loadout, roleProto, GearPass.Worn);
+        EquipRoleLoadout(entity, loadout, roleProto, GearPass.Stored, spawnFirst: true);
+        EquipRoleLoadout(entity, loadout, roleProto, GearPass.Stored, spawnFirst: false);
+
+        EquipRoleName(entity, loadout, roleProto);
+    }
+
+    /// <summary>
+    /// Claw Command - one part of a role loadout: its worn gear or its stored gear, optionally only the groups that
+    /// do (or don't) have <see cref="LoadoutGroupPrototype.SpawnFirst"/>.
+    /// </summary>
+    [PublicAPI]
+    public void EquipRoleLoadout(EntityUid entity, RoleLoadout loadout, RoleLoadoutPrototype roleProto, GearPass pass, bool? spawnFirst = null)
+    {
         // Order loadout selections by the order they appear on the prototype.
         foreach (var group in loadout.SelectedLoadouts.OrderBy(x => roleProto.Groups.FindIndex(e => e == x.Key)))
         {
+            if (spawnFirst != null
+                && ProtoMan.TryIndex(group.Key, out var groupProto)
+                && groupProto.SpawnFirst != spawnFirst.Value)
+            {
+                continue;
+            }
+
             foreach (var items in group.Value)
             {
                 if (!ProtoMan.TryIndex(items.Prototype, out var loadoutProto))
@@ -86,11 +120,9 @@ public sealed partial class StationSpawningSystem : EntitySystem
                     continue;
                 }
 
-                EquipStartingGear(entity, loadoutProto, raiseEvent: false, customization: LoadoutItemCustomization.From(items)); // Claw Command
+                EquipStartingGear(entity, loadoutProto, raiseEvent: false, customization: LoadoutItemCustomization.From(items), pass: pass);
             }
         }
-
-        EquipRoleName(entity, loadout, roleProto);
     }
 
     /// <summary>
@@ -140,29 +172,29 @@ public sealed partial class StationSpawningSystem : EntitySystem
             _colorPaint.Paint(item, color);
     }
 
-    public void EquipStartingGear(EntityUid entity, LoadoutPrototype loadout, bool raiseEvent = true, LoadoutItemCustomization? customization = null) // Claw Command - customization
+    public void EquipStartingGear(EntityUid entity, LoadoutPrototype loadout, bool raiseEvent = true, LoadoutItemCustomization? customization = null, GearPass pass = GearPass.All) // Claw Command - customization, pass
     {
-        EquipStartingGear(entity, loadout.StartingGear, raiseEvent, customization);
-        EquipStartingGear(entity, (IEquipmentLoadout) loadout, raiseEvent, customization);
+        EquipStartingGear(entity, loadout.StartingGear, raiseEvent, customization, pass);
+        EquipStartingGear(entity, (IEquipmentLoadout) loadout, raiseEvent, customization, pass);
     }
 
     /// <summary>
     /// <see cref="EquipStartingGear(Robust.Shared.GameObjects.EntityUid,System.Nullable{Robust.Shared.Prototypes.ProtoId{Content.Shared.Roles.StartingGearPrototype}},bool)"/>
     /// </summary>
     [PublicAPI]
-    public void EquipStartingGear(EntityUid entity, ProtoId<StartingGearPrototype>? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null) // Claw Command - customization
+    public void EquipStartingGear(EntityUid entity, ProtoId<StartingGearPrototype>? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null, GearPass pass = GearPass.All) // Claw Command - customization, pass
     {
         ProtoMan.Resolve(startingGear, out var gearProto);
-        EquipStartingGear(entity, gearProto, raiseEvent, customization);
+        EquipStartingGear(entity, gearProto, raiseEvent, customization, pass);
     }
 
     /// <summary>
     /// <see cref="EquipStartingGear(Robust.Shared.GameObjects.EntityUid,System.Nullable{Robust.Shared.Prototypes.ProtoId{Content.Shared.Roles.StartingGearPrototype}},bool)"/>
     /// </summary>
     [PublicAPI]
-    public void EquipStartingGear(EntityUid entity, StartingGearPrototype? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null) // Claw Command - customization
+    public void EquipStartingGear(EntityUid entity, StartingGearPrototype? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null, GearPass pass = GearPass.All) // Claw Command - customization, pass
     {
-        EquipStartingGear(entity, (IEquipmentLoadout?) startingGear, raiseEvent, customization);
+        EquipStartingGear(entity, (IEquipmentLoadout?) startingGear, raiseEvent, customization, pass);
     }
 
     /// <summary>
@@ -172,14 +204,15 @@ public sealed partial class StationSpawningSystem : EntitySystem
     /// <param name="startingGear">Starting gear to use.</param>
     /// <param name="raiseEvent">Should we raise the event for equipped. Set to false if you will call this manually</param>
     [PublicAPI]
-    public void EquipStartingGear(EntityUid entity, IEquipmentLoadout? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null) // Claw Command - customization
+    public void EquipStartingGear(EntityUid entity, IEquipmentLoadout? startingGear, bool raiseEvent = true, LoadoutItemCustomization? customization = null, GearPass pass = GearPass.All) // Claw Command - customization, pass
     {
         if (startingGear == null)
             return;
 
         var xform = _xformQuery.GetComponent(entity);
 
-        if (_inventory.TryGetSlots(entity, out var slotDefinitions))
+        // Claw Command - the worn pass (slots and hands) and the stored pass (bag contents) can run separately.
+        if (pass != GearPass.Stored && _inventory.TryGetSlots(entity, out var slotDefinitions))
         {
             foreach (var slot in slotDefinitions)
             {
@@ -213,7 +246,7 @@ public sealed partial class StationSpawningSystem : EntitySystem
             }
         }
 
-        if (_handsQuery.TryComp(entity, out var handsComponent))
+        if (pass != GearPass.Stored && _handsQuery.TryComp(entity, out var handsComponent)) // Claw Command - pass
         {
             var inhand = startingGear.Inhand;
             var coords = xform.Coordinates;
@@ -237,7 +270,7 @@ public sealed partial class StationSpawningSystem : EntitySystem
             }
         }
 
-        if (startingGear.Storage.Count > 0)
+        if (pass != GearPass.Worn && startingGear.Storage.Count > 0) // Claw Command - pass
         {
             var coords = _xformSystem.GetMapCoordinates(entity);
             _inventoryQuery.TryComp(entity, out var inventoryComp);
@@ -533,15 +566,29 @@ public sealed partial class StationSpawningSystem : EntitySystem
         _equippingPlayer = true; // Claw Command
         try
         {
+            // Claw Command - everything worn first (the bags come from the loadout), then the bags are filled:
+            // flagged duty gear (service weapons, ammo), the job's own tools, then every other pick. A bag that
+            // runs out of room pushes out the extras rather than the sidearm.
+            var startingGear = prototype?.StartingGear != null
+                ? ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear)
+                : null;
+
+            if (loadout != null)
+                EquipRoleLoadout(entity.Value, loadout, roleProto!, GearPass.Worn);
+
+            if (startingGear != null)
+                EquipStartingGear(entity.Value, startingGear, raiseEvent: false, pass: GearPass.Worn);
+
+            if (loadout != null)
+                EquipRoleLoadout(entity.Value, loadout, roleProto!, GearPass.Stored, spawnFirst: true);
+
+            if (startingGear != null)
+                EquipStartingGear(entity.Value, startingGear, raiseEvent: false, pass: GearPass.Stored);
+
             if (loadout != null)
             {
-                EquipRoleLoadout(entity.Value, loadout, roleProto!);
-            }
-
-            if (prototype?.StartingGear != null)
-            {
-                var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
-                EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
+                EquipRoleLoadout(entity.Value, loadout, roleProto!, GearPass.Stored, spawnFirst: false);
+                EquipRoleName(entity.Value, loadout, roleProto!);
             }
         }
         finally

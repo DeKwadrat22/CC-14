@@ -5,6 +5,8 @@
 ## Joining and leaving.
 
 intimacy-group-joined = {CAPITALIZE(THE($user))} joins you.
+intimacy-group-left = {CAPITALIZE(THE($user))} isn't with the group any more.
+intimacy-group-ended = {$what} is over: the group changed.
 intimacy-invite-popup-group = {CAPITALIZE(THE($user))} wants to join you.
 intimacy-invite-chat-group = {CAPITALIZE(THE($user))} wants to join your intimate moment. To let them in, press their name at the top of your intimacy panel (or examine them and press the heart). To decline, just ignore it.
 intimacy-too-many-panels = You already have the panel open on three people.
@@ -25,8 +27,8 @@ intimacy-group-flourish-self-busy-4 = , breathless from {THE($other)} and greedy
 ## Window.
 
 intimacy-ui-title-group = Intimacy - {$name} and {$count ->
-    [2] one more
-   *[other] {$count} others
+    [1] one more
+   *[other] {$count} more
 }
 intimacy-ui-partners = With:
 intimacy-ui-tab-group = Group
@@ -34,7 +36,7 @@ intimacy-ui-you = you
 intimacy-ui-chip-connected = Together. Click to see them.
 intimacy-ui-chip-waiting = Waiting for them to open the panel on you too.
 intimacy-ui-chip-asks = {$name} (asks you)
-intimacy-ui-chip-close = Let go of just them. Everyone else stays.
+intimacy-ui-chip-close = Let go of just them: it ends for both of you, and everyone else stays.
 intimacy-ui-chip-invite = + {$name}
 intimacy-ui-chip-invite-tooltip = {$name} opened the panel on you. Click to open it back and let them in.
 intimacy-ui-chip-link = + {$name}
@@ -43,7 +45,7 @@ intimacy-ui-chip-link-tooltip = {$name} is with your group but not with you yet.
 ## Together tab.
 
 intimacy-ui-activity-variant = {$activity}: {$variant}
-intimacy-ui-running-grouped = {$text} (with the group, see the Group tab)
+intimacy-ui-running-grouped = {$text} · group
 intimacy-ui-finish = Choose how you climax:
 intimacy-ui-finish-hint = Clicking one makes you climax that way, right away.
 intimacy-ui-finish-button-tooltip = Climax now: {$finish}. {$description}
@@ -58,11 +60,18 @@ intimacy-proposal-together-theirs = {CAPITALIZE(THE($user))} is right at the edg
 ## Group tab.
 
 intimacy-ui-group-members = Everyone here
-intimacy-ui-group-member-status = {$name}: {$status}
-intimacy-ui-group-member-unlinked = {$text} (not with you yet)
+intimacy-ui-group-member-with-you = with you
+intimacy-ui-group-member-waiting = waiting for them to open it back on you
+intimacy-ui-group-member-not-linked = not with you yet
+intimacy-ui-group-member-asks = wants to join you
+intimacy-ui-group-open = Open on them
+intimacy-ui-group-let-in = Let them in
 intimacy-ui-group-watching = watching from close by
 intimacy-ui-group-activities = Together, all at once
-intimacy-ui-group-climax-hint = To finish, pick the one you're with at the top: their Together tab has the ways to finish.
+intimacy-ui-group-activities-later = after you arrange yourselves (below)
+intimacy-ui-group-climax-hint = To finish: Climax... at the top, with whoever's portrait is picked.
+intimacy-ui-group-watcher-locked = Only people with a place in it set the pace.
+intimacy-ui-group-wait-proposal = One question at a time: answer, or wait for, the one above first.
 intimacy-ui-group-link = {$lead} with {$partner}: {$activity}
 intimacy-ui-arrangements = Arrange yourselves
 intimacy-ui-arrangements-none = Arrangements need three of you.
@@ -70,15 +79,23 @@ intimacy-ui-arrangement-current = Now: {$arrangement}. {$cast}
 intimacy-ui-arrangement-now = (now)
 intimacy-ui-leave-arrangement = Everyone ease out
 intimacy-ui-propose-group = Suggest to everyone
-intimacy-ui-other-places = Other places ({$index}/{$count})
-intimacy-ui-other-places-tooltip = Who takes which place. Everyone with a place has to say yes.
+intimacy-ui-propose-group-tooltip = Ask everyone with a place in it: it starts once they all say yes.
+intimacy-ui-your-place = Your place:
+intimacy-ui-your-place-tooltip = Take this place; where everyone else goes follows below.
+intimacy-ui-swap-others = Swap others ({$index}/{$count})
+intimacy-ui-swap-others-tooltip = Another way of placing everyone else, with you staying where you are.
 intimacy-ui-casting-you = you: {$slot}
 intimacy-ui-casting-other = {$name}: {$slot}
 intimacy-ui-casting-you-watch = you watch
 intimacy-ui-casting-watch = {$name} watches
 
-intimacy-group-proposal-mine = You suggested {$what}. {$cast} Waiting for: {$waiting}.
-intimacy-group-proposal-theirs = {$user} suggests {$what}. {$cast} Waiting for: {$waiting}.
+intimacy-group-proposal-mine = You suggested {$what}.
+intimacy-group-proposal-theirs = {$user} suggests {$what}.
+intimacy-group-proposal-waiting = Waiting for: {$waiting}
+intimacy-group-proposal-wait = Wait until everyone has answered {THE($user)}'s suggestion.
+intimacy-group-proposal-declined = {CAPITALIZE(THE($target))} said no to {$what}.
+intimacy-group-proposal-expired = Not everyone answered in time: {$what}.
+intimacy-group-proposal-dropped = The suggestion ({$what}) lapsed: the group changed.
 
 ## Why something can't happen in a group.
 

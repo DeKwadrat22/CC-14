@@ -48,6 +48,17 @@ public sealed class IntimacyUiState
 
     public bool CanTurnPartner;
 
+    /// <summary>
+    ///     The pair's position belongs to the group's arrangement: easing out of it eases everyone out.
+    /// </summary>
+    public bool GroupLocked;
+
+    /// <summary>
+    ///     The link is about to end (they stepped too far apart, someone dozed off...): why, while there's still a
+    ///     moment to fix it. Null when all is well.
+    /// </summary>
+    public string? Drifting;
+
     public List<IntimacyZoneState> Zones = new();
     public List<IntimacyPositionOption> Positions = new();
     public List<IntimacyActivityOption> Activities = new();
@@ -89,7 +100,7 @@ public sealed class IntimacyUiState
         var sb = new StringBuilder(512);
         sb.Append(Connected).Append('|').Append(Waiting).Append('|').Append(PartnerName).Append('|').Append(PartnerSize).Append('|')
             .Append(MyStance).Append(MyMood?.Id).Append(PartnerStance).Append(PartnerMood?.Id).Append('|')
-            .Append(Position?.Id).Append(MyRole).Append(View).Append(CanTurnPartner).Append('|')
+            .Append(Position?.Id).Append(MyRole).Append(View).Append(CanTurnPartner).Append(GroupLocked).Append(Drifting).Append('|')
             .Append(CanClimax).Append(ClimaxBlocked).Append(CanClimaxTogether).Append('|');
 
         foreach (var finish in Finishes)
@@ -358,11 +369,11 @@ public sealed class IntimacyGroupState
 
         sb.Append('|');
         if (Running is { } run)
-            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.Text);
+            sb.Append(run.Activity.Id).Append(run.Pace).Append(run.Text).Append(run.Mine);
 
         sb.Append('|');
         if (Proposal is { } prop)
-            sb.Append(prop.Text).Append(prop.FromMe).Append(prop.NeedsMyAnswer);
+            sb.Append(prop.Text).Append(prop.Details).Append(prop.Waiting).Append(prop.FromMe).Append(prop.NeedsMyAnswer);
 
         return sb.ToString();
     }
@@ -413,6 +424,11 @@ public sealed class IntimacyCasting
     ///     "you: in the middle · Sam: behind · Alex: in front".
     /// </summary>
     public string Text = string.Empty;
+
+    /// <summary>
+    ///     The place the viewer takes in it ("in the middle"), so the panel can offer a choice of place first.
+    /// </summary>
+    public string MyPlace = string.Empty;
 }
 
 [Serializable, NetSerializable]
@@ -433,12 +449,31 @@ public sealed class IntimacyGroupRunning
     ///     Who does what with whom ("Sam takes you · you pleasure Alex with your mouth").
     /// </summary>
     public string Text = string.Empty;
+
+    /// <summary>
+    ///     The viewer has a place in it, so they can set its pace and stop it.
+    /// </summary>
+    public bool Mine;
 }
 
 [Serializable, NetSerializable]
 public sealed class IntimacyGroupProposalState
 {
+    /// <summary>
+    ///     Who suggests what ("Sam suggests Spit-roast").
+    /// </summary>
     public string Text = string.Empty;
+
+    /// <summary>
+    ///     Who takes which place, or what each pair would do. Null when there's nothing to add.
+    /// </summary>
+    public string? Details;
+
+    /// <summary>
+    ///     Who still has to say yes ("Waiting for: you, Alex").
+    /// </summary>
+    public string Waiting = string.Empty;
+
     public bool FromMe;
 
     /// <summary>
@@ -525,9 +560,14 @@ public sealed class IntimacyProposeActivityMessage(ProtoId<IntimacyActivityProto
 ///     Accept or decline the partner's proposal, or withdraw one's own.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class IntimacyRespondMessage(bool accept) : BoundUserInterfaceMessage
+public sealed class IntimacyRespondMessage(bool accept, ProtoId<IntimacyFinishPrototype>? finish = null) : BoundUserInterfaceMessage
 {
     public readonly bool Accept = accept;
+
+    /// <summary>
+    ///     Saying yes to coming together: how the one answering finishes. Null: the first way open to them.
+    /// </summary>
+    public readonly ProtoId<IntimacyFinishPrototype>? Finish = finish;
 }
 
 [Serializable, NetSerializable]

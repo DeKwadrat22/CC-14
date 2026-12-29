@@ -40,6 +40,9 @@
   storage:
     back:
     - WeaponPistolMk58CCIssued
+    # Claw Command - the default sidearm always comes with its two matching .35 magazines.
+    - MagazinePistol
+    - MagazinePistol
 - type: loadout
   id: CCServiceMk58Rubber
   storage:
@@ -364,13 +367,16 @@
 - type: loadoutGroup
   id: CCServiceWeapon
   name: loadout-group-cc-service-weapon
-  minLimit: 0
+  # Claw Command - security roles always carry a service weapon; with nothing picked it's the first entry,
+  # the Mk58 (which comes with two magazines). Packed into the bag before every other pick.
+  minLimit: 1
   maxLimit: 1
+  spawnFirst: true
   loadouts:
+  - CCServiceMk58
   - CCServiceTruncheon
   - CCServiceEnergyCutlass
   - CCServiceDisabler
-  - CCServiceMk58
   - CCServiceMk58Rubber
   - CCServiceInspector
   - CCServiceInspectorRubber
@@ -402,6 +408,7 @@
   name: loadout-group-cc-service-equipment
   minLimit: 0
   maxLimit: 3
+  spawnFirst: true # Claw Command - ammo goes into the bag before the extras
   loadouts:
   - CCServiceEquipCombatKnife
   - CCServiceEquipFlash
@@ -425,9 +432,63 @@
   name: loadout-group-barkeep-weapon
   minLimit: 0
   maxLimit: 1
+  spawnFirst: true # Claw Command - packed before the extras
   loadouts:
   - BarkeepWeaponDoubleBarrel
   - BarkeepWeaponMosin
   - BarkeepWeaponRepeater
   - BarkeepWeaponArgenti
   - BarkeepWeaponBrassKnuckles
+
+# ---------------------------------------------------------------------------
+# Claw Command - the captain's copy of the service weapons: optional, nothing forced.
+# ---------------------------------------------------------------------------
+- type: loadoutGroup
+  parent: CCServiceWeapon
+  id: CCServiceWeaponOptional
+  minLimit: 0
+
+# ---------------------------------------------------------------------------
+# Claw Command - security cadets: no Viper, no Python, nothing that fires or comes loaded with .45 magnum.
+# ---------------------------------------------------------------------------
+- type: loadoutGroup
+  id: CCServiceWeaponCadet
+  name: loadout-group-cc-service-weapon
+  minLimit: 1
+  maxLimit: 1
+  spawnFirst: true
+  loadouts:
+  - CCServiceMk58
+  - CCServiceMk58Rubber
+  - CCServiceTruncheon
+  - CCServiceEnergyCutlass
+  - CCServiceDisabler
+  - CCServiceSvalinn
+  - CCServiceSvalinnPDW
+  - CCServiceEnergyGunMini
+  - CCServiceEnergyGunPistol
+  - CCServicePollock
+  - CCServiceK38Master
+  - CCServiceFitz
+  - CCServiceArgenti
+  - CCServiceArgentiRubber
+
+- type: loadoutGroup
+  id: CCServiceEquipmentCadet
+  name: loadout-group-cc-service-equipment
+  minLimit: 0
+  maxLimit: 3
+  spawnFirst: true
+  loadouts:
+  - CCServiceEquipCombatKnife
+  - CCServiceEquipFlash
+  - CCServiceEquipMagazinePistol
+  - CCServiceEquipMagazinePistolSpare
+  - CCServiceEquipMagazinePistolRubber
+  - CCServiceEquipMagazinePistolRubberSpare
+  - CCServiceEquipSpeedLoaderRifleHeavy
+  - CCServiceEquipSpeedLoaderRifleHeavySpare
+  - CCServiceEquipSpeedLoaderRifleHeavyRubber
+  - CCServiceEquipSpeedLoaderRifleHeavyRubberSpare
+  - CCServiceEquipSpeedLoaderSpecial
+  - CCServiceEquipSpeedLoaderSpecialSpare
